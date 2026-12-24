@@ -14,6 +14,8 @@ export const LOOKS = {
   wizard: { skin: SKIN, hair: pal('5a5a68 9a9aa8 dcdce4'), body: pal('1c2460 30409a 5068d0 88a4f0'), vest: pal('3a1c60 6236a0 9060d0'), legs: pal('1c2460 30409a 5068d0'), boots: WOOD, robe: true, hat: 'pointed', hatCols: pal('1c2460 30409a 5068d0 88a4f0') },
   cleric: { skin: SKIN, hair: pal('3a1c10 6a3418 a05c2c'), body: pal('8a8496 b8b4c0 e4e0e4 ffffff'), vest: GOLD, legs: pal('8a8496 b8b4c0 e4e0e4'), boots: WOOD, robe: true, hat: 'circlet', hatCols: GOLD },
   elder: { skin: SKIN, hair: pal('8a8a98 bcbcc8 f0f0f4'), body: pal('4a2c1a 704626 9c6a3a c89454'), vest: GOLD, legs: pal('4a2c1a 704626 9c6a3a'), boots: WOOD, robe: true, hat: 'bald', beard: true },
+  merchant: { skin: SKIN, hair: pal('24160e 4a2c18 7a4a28'), body: pal('1c4038 2c6c58 48a080 90dcb0'), vest: GOLD, legs: pal('3a2a4c 5c4478 8468a4'), boots: WOOD, robe: true, beard: true },
+  innkeeper: { skin: SKIN, hair: pal('6a2010 b04820 e88040'), body: pal('6a2440 a03c60 d0688c f4a8bc'), vest: pal('a8a4b0 dcd8e0 ffffff'), legs: pal('6a2440 a03c60 d0688c'), boots: WOOD, robe: true },
 };
 
 /** Walk sheet: rows down, left, right and up, four frames each. */

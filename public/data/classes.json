@@ -26,6 +26,7 @@
     "stats": { "str": 16, "dex": 13, "con": 15, "int": 8, "wis": 10, "cha": 10 },
     "equipment": { "weapon": "longsword", "chest": "chain_mail", "backpack": "adventurers_satchel" },
     "inventory": {},
+    "coins": 15,
     "tame_types": ["beast", "construct"],
     "abilities": [
       {
@@ -64,6 +65,7 @@
     "stats": { "str": 8, "dex": 14, "con": 13, "int": 16, "wis": 12, "cha": 10 },
     "equipment": { "weapon": "quarterstaff", "backpack": "adventurers_satchel" },
     "inventory": {},
+    "coins": 15,
     "tame_types": ["beast", "elemental", "fey"],
     "abilities": [
       {
@@ -101,6 +103,7 @@
     "stats": { "str": 13, "dex": 10, "con": 14, "int": 8, "wis": 16, "cha": 12 },
     "equipment": { "weapon": "mace", "chest": "chain_shirt", "backpack": "adventurers_satchel" },
     "inventory": {},
+    "coins": 15,
     "tame_types": ["beast", "undead"],
     "abilities": [
       {

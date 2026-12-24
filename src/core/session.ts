@@ -1,6 +1,6 @@
 import { classMaxHp } from '../rules/combat';
 import { generateMap, WILD_PREFIX } from '../rules/generate';
-import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, PlaceDef } from '../rules/data';
+import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, PlaceDef, Timed } from '../rules/data';
 import { seededRng, type Rng } from '../rules/dice';
 import type { Direction } from './input';
 import { readShortcuts } from './shortcuts';
@@ -29,6 +29,7 @@ export interface Session {
   xp: number;
   hp: number;
   inventory: Record<string, number>;
+  coins: number;
   equipment: Equipment;
   position: Position;
   lastSafeHub: Position;
@@ -60,7 +61,7 @@ export function createSession(data: GameData, rng: Rng = Math.random): Session {
   const biome = data.biomes.village_outskirts;
   const start: Position = { biome: biome.id, ...data.maps[biome.map!].wake! };
   return {
-    mode: 'guest', rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, equipment: { ...cls.equipment },
+    mode: 'guest', rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, coins: 0, equipment: { ...cls.equipment },
     position: { ...start }, lastSafeHub: { ...start }, generated: null, spentPowers: [], questItems: [], completedBiomes: [], visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
     knownPlaces: [biome.id], introSeen: false, summonsSeen: false, justRespawned: false,
   };
@@ -84,7 +85,9 @@ export function chooseClass(s: Session, data: GameData, classId: string): void {
   if (s.level < 1 || hasClass(s)) throw new Error('A class can be chosen once, from level 1');
   s.classId = classId;
   s.equipment = { ...cls.equipment };
+  s.coins += cls.coins ?? 0;
   s.hp = maxHp(s, data);
+  markSafeHub(s, data);
   discoverNext(s, data);
 }
 
@@ -104,7 +107,22 @@ export function currentMap(s: Session, data: GameData): MapDef {
   if (!biome.map) return s.generated!;
   const def = data.maps[biome.map];
   const { gate } = def;
-  return gate && hasClass(s) ? { ...def, rows: def.rows.map((r) => r.replaceAll(gate.tile, gate.open)) } : def;
+  const now = hasClass(s) ? 'after_class' : 'before_class';
+  const present = <T extends Timed>(list: T[]): T[] => list.filter((e) => !e.when || e.when === now);
+  const map = { ...def, objects: present(def.objects), examine: present(def.examine), spawns: present(def.spawns), npcs: present(def.npcs) };
+  if (!hasClass(s)) return map;
+  return { ...map, wake: def.inn ?? def.wake, rows: gate ? def.rows.map((r) => r.replaceAll(gate.tile, gate.open)) : def.rows };
+}
+
+/** A biome as it is now. The village changes once the player has a class. */
+export function biomeNow(s: Session, data: GameData, id = s.position.biome): BiomeDef {
+  const biome = data.biomes[id];
+  return hasClass(s) ? { ...biome, ...biome.after_class } : biome;
+}
+
+/** Makes the current safe place the one where a defeated hero wakes up. */
+function markSafeHub(s: Session, data: GameData): void {
+  s.lastSafeHub = { biome: s.position.biome, ...currentMap(s, data).wake! };
 }
 
 /** Enters a biome. A generated one gets a new map with fresh monsters, and its key item only if never found. */
@@ -118,14 +136,15 @@ export function travel(s: Session, data: GameData, biomeId: string, arrival: 'st
   const map = s.generated ?? data.maps[biome.map!];
   s.position = { biome: biomeId, ...map[arrival] };
   if (!biome.hub) return;
-  s.lastSafeHub = { biome: biomeId, ...map.wake! };
+  markSafeHub(s, data);
   discoverNext(s, data);
 }
 
-/** A rest in a safe place brings back hit points and every ability. */
+/** A rest in a safe place brings back hit points and every ability, and makes it the place to wake up in. */
 export function rest(s: Session, data: GameData): void {
   s.hp = maxHp(s, data);
   s.spentPowers = [];
+  markSafeHub(s, data);
 }
 
 /** Why the player cannot travel to a known place from the map, or null. */

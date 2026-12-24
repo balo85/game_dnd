@@ -1,4 +1,4 @@
-import { chooseClass, completeBiome, grantXp, startGuestSession, travel, type GameData } from './session';
+import { chooseClass, completeBiome, currentMap, grantXp, startGuestSession, travel, type GameData } from './session';
 
 /** Development shortcuts in the page address. Production builds ignore them. */
 export function readShortcuts(): URLSearchParams {
@@ -13,13 +13,14 @@ export function readShortcuts(): URLSearchParams {
  *   4  Whispering Woods, level 1, as a warrior or as the given class.
  *   5  Dawn Shrine, with the woods completed. Class as in step 4.
  *   6  Sunlit Meadows, at level 2.
+ *   7  Village, in front of the merchant, at level 2 with 60 gold coins.
  * From step 3 on, `&level=N` starts a hero with a class at that level.
- * `&hp=N` starts it wounded.
+ * `&hp=N` starts it wounded, `&coins=N` sets the purse.
  */
 export function openingScene(data: GameData): 'title' | 'overworld' {
   const params = readShortcuts();
   const step = Number(params.get('step'));
-  if (![2, 3, 4, 5, 6].includes(step)) return 'title';
+  if (![2, 3, 4, 5, 6, 7].includes(step)) return 'title';
   const session = startGuestSession(data);
   if (step >= 3) {
     if (session.level < 1) grantXp(session, data, data.levels[1]);
@@ -31,7 +32,7 @@ export function openingScene(data: GameData): 'title' | 'overworld' {
     if (classId && data.classes[classId]?.role_key) {
       chooseClass(session, data, classId);
       session.summonsSeen = true;
-      const level = Number(params.get('level') ?? (step === 6 ? 2 : 1));
+      const level = Number(params.get('level') ?? (step >= 6 ? 2 : 1));
       if (data.levels[level] > session.xp) grantXp(session, data, data.levels[level] - session.xp);
     }
     const hp = Number(params.get('hp'));
@@ -43,10 +44,18 @@ export function openingScene(data: GameData): 'title' | 'overworld' {
       completeBiome(session, data);
       travel(session, data, 'dawn_shrine');
     }
-    if (step === 6) {
+    if (step >= 6) {
       session.visited.push('dawn_shrine');
       travel(session, data, 'sunlit_meadows');
     }
+    if (step === 7) {
+      session.visited.push('sunlit_meadows');
+      travel(session, data, 'village_outskirts');
+      const merchant = currentMap(session, data).npcs.find((n) => n.service === 'shop')!;
+      Object.assign(session.position, { x: merchant.x, y: merchant.y + 1, facing: 'up' });
+      session.coins = 60;
+    }
+    if (params.has('coins')) session.coins = Number(params.get('coins'));
   }
   return 'overworld';
 }

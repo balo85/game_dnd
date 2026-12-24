@@ -3,6 +3,7 @@ import type { ActionEvent, Direction } from '../core/input';
 import { t } from '../core/i18n';
 import { currentSession, exitLocked, hasClass, maxHp, nextLevelXp, type Session } from '../core/session';
 import type { Line } from '../rules/data';
+import { BagScreen } from './bag';
 import { BestiaryScreen } from './bestiary';
 import { h } from './dom';
 import { DialogScreen, MenuScreen } from './menu';
@@ -85,6 +86,8 @@ export class WorldScreen implements Screen {
 
   onFocus(): void {
     (document.activeElement as HTMLElement | null)?.blur();
+    // Potions and gear can change while a menu is open.
+    this.refresh(currentSession());
     this.host.setPaused(false);
   }
 
@@ -96,6 +99,7 @@ export class WorldScreen implements Screen {
     if (repeat) return;
     if (action === 'confirm') this.host.onInteract();
     else if (action === 'menu') this.ctx.ui.push(new PauseScreen(this.ctx, this.host));
+    else if (action === 'bag') this.ctx.ui.push(new BagScreen(this.ctx, currentSession()));
     else if (action === 'map') this.ctx.ui.push(new WorldMapScreen(this.ctx, currentSession(), (id) => this.host.onTravel(id)));
     else if (action === 'up' || action === 'down' || action === 'left' || action === 'right') this.host.onDirection(action);
   }
@@ -107,6 +111,7 @@ export class PauseScreen extends MenuScreen {
     const resume = this.button('ui.pause.resume', () => ctx.ui.close(this), 'btn-primary');
     const open = (key: string, screen: () => Screen): HTMLButtonElement => this.button(key, () => ctx.ui.push(screen()));
     const sheet = open('ui.pause.sheet', () => new SheetScreen(ctx, currentSession()));
+    const bag = open('ui.pause.bag', () => new BagScreen(ctx, currentSession()));
     const map = open('ui.pause.map', () => new WorldMapScreen(ctx, currentSession(), (id) => {
       ctx.ui.close(this);
       host.onTravel(id);
@@ -116,10 +121,10 @@ export class PauseScreen extends MenuScreen {
     const quit = this.button('ui.pause.quit', () => ctx.ui.push(new DialogScreen(ctx, {
       title: 'ui.quit.title', body: 'ui.quit.body', confirm: 'ui.quit.confirm', cancel: 'ui.common.cancel', onConfirm: () => host.onQuit(),
     })));
-    this.rows = [[resume], [sheet, map], [bestiary, settings], [quit]];
+    this.rows = [[resume], [sheet, bag], [map, bestiary], [settings], [quit]];
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-label', t('ui.pause.title'));
-    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('ui.pause.title')), resume, h('div', 'pair', {}, sheet, map, bestiary, settings), quit));
+    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('ui.pause.title')), resume, h('div', 'pair', {}, sheet, bag, map, bestiary), settings, quit));
   }
 
   protected override cancel(): void {

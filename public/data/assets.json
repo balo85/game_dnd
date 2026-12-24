@@ -92,7 +92,31 @@
     "meadows_rock": "assets/tiles/meadows/rock.png",
     "meadows_sunflowers": "assets/tiles/meadows/sunflowers.png",
     "battle_meadows": "assets/tiles/meadows/battle.png",
-    "brass_astrolabe": "assets/sprites/items/brass_astrolabe.png"
+    "brass_astrolabe": "assets/sprites/items/brass_astrolabe.png",
+    "pitchfork": "assets/sprites/items/pitchfork.png",
+    "minor_healing_potion": "assets/sprites/items/minor_healing_potion.png",
+    "greater_healing_potion": "assets/sprites/items/greater_healing_potion.png",
+    "longsword": "assets/sprites/items/longsword.png",
+    "greatsword": "assets/sprites/items/greatsword.png",
+    "dagger": "assets/sprites/items/dagger.png",
+    "mace": "assets/sprites/items/mace.png",
+    "quarterstaff": "assets/sprites/items/quarterstaff.png",
+    "greataxe": "assets/sprites/items/greataxe.png",
+    "light_crossbow": "assets/sprites/items/light_crossbow.png",
+    "chain_shirt": "assets/sprites/items/chain_shirt.png",
+    "chain_mail": "assets/sprites/items/chain_mail.png",
+    "scale_mail": "assets/sprites/items/scale_mail.png",
+    "half_plate": "assets/sprites/items/half_plate.png",
+    "splint": "assets/sprites/items/splint.png",
+    "plate": "assets/sprites/items/plate.png",
+    "adventurers_satchel": "assets/sprites/items/adventurers_satchel.png",
+    "adventurers_pack": "assets/sprites/items/adventurers_pack.png",
+    "bag_of_holding": "assets/sprites/items/bag_of_holding.png",
+    "gold_coin": "assets/sprites/items/gold_coin.png",
+    "sign_inn": "assets/tiles/village/sign_inn.png",
+    "sign_shop": "assets/tiles/village/sign_shop.png",
+    "merchant": "assets/sprites/npcs/merchant.png",
+    "innkeeper": "assets/sprites/npcs/innkeeper.png"
   },
   "sheets": {
     "portal": {
@@ -149,7 +173,8 @@
     "victory": "assets/audio/music/theme_victory",
     "forest": "assets/audio/music/theme_forest",
     "shrine": "assets/audio/music/theme_shrine",
-    "meadows": "assets/audio/music/theme_meadows"
+    "meadows": "assets/audio/music/theme_meadows",
+    "village": "assets/audio/music/theme_village"
   },
   "sfx": {
     "ui_move": "assets/audio/sfx/ui_move.wav",
@@ -172,6 +197,7 @@
     "flee": "assets/audio/sfx/flee.wav",
     "defeat": "assets/audio/sfx/defeat.wav",
     "spell_cast": "assets/audio/sfx/spell_cast.wav",
-    "key_item": "assets/audio/sfx/key_item.wav"
+    "key_item": "assets/audio/sfx/key_item.wav",
+    "coins": "assets/audio/sfx/coins.wav"
   }
 }

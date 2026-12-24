@@ -60,6 +60,10 @@ describe('game data', () => {
     }
   });
 
+  it('gives every item an icon', () => {
+    for (const i of tables[1] as unknown as ItemDef[]) expect(assets.images, i.id).toHaveProperty(i.sprite!);
+  });
+
   it('translates every key used in code and has no unused keys', () => {
     const code = globSync('src/**/*.ts').map((f) => readFileSync(f, 'utf8')).join('\n');
     const used = new Set([...code.matchAll(/'((?:ui|app|prologue|world|combat)\.[a-z0-9_.]+)'/g)].map((m) => m[1]));

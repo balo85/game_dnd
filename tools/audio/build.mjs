@@ -186,6 +186,21 @@ function meadows() {
   return s;
 }
 
+/** Homely waltz in F major for the village at peace. */
+function village() {
+  const s = new Song(96, 48);
+  const ch = [['F3', 'A3', 'C4'], ['C3', 'G3', 'C4'], ['D3', 'A3', 'D4'], ['A#2', 'F3', 'A#3'], ['F3', 'A3', 'C4'], ['G3', 'A#3', 'D4'], ['C3', 'G3', 'C4'], ['F3', 'A3', 'C4']];
+  for (let bar = 0; bar < 16; bar++) {
+    const c = ch[bar % 8];
+    s.pad(bar * 3, c, 3, 0.028, 3);
+    s.string(bar * 3, c[0], 1, 0.1); s.string(bar * 3 + 1, c[1], 0.8, 0.06); s.string(bar * 3 + 2, c[2], 0.8, 0.06);
+    s.drum(bar * 3, 0.12, 76); s.tick(bar * 3 + 1, 0.06); s.tick(bar * 3 + 2, 0.06);
+  }
+  const mel = [[0, 'C5', 1], [1, 'F5', 1], [2, 'A5', 1], [3, 'G5', 2], [5, 'E5', 1], [6, 'F5', 1], [7, 'D5', 2], [9, 'A#4', 1], [10, 'D5', 1], [11, 'F5', 1], [12, 'A5', 2], [14, 'C6', 1], [15, 'A#5', 1], [16, 'G5', 1], [17, 'D5', 1], [18, 'E5', 1], [19, 'G5', 1], [20, 'C5', 1], [21, 'F5', 3]];
+  mel.forEach(([a, n, d]) => { s.flute(a, n, d, 0.11); s.harp(a + 24, n, 0.16, -0.2); s.flute(a + 24, n, d, 0.05, 0.2); });
+  return s;
+}
+
 function sfx(name, dur, fn, peak = 0.7) {
   // Own noise seed per effect, so adding one never alters the others.
   seed = [...name].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -199,7 +214,7 @@ const sq = (p) => (Math.sin(p) > 0 ? 1 : -1);
 const lowNoise = () => { let z = 0; return (k) => { z += (rnd() * 2 - 1 - z) * k; return z; }; };
 
 const tmp = mkdtempSync(join(tmpdir(), 'game-audio-'));
-try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); forest().save('theme_forest', tmp, 0.55); shrine().save('theme_shrine', tmp, 0.5); meadows().save('theme_meadows', tmp, 0.55); } finally { rmSync(tmp, { recursive: true }); }
+try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); forest().save('theme_forest', tmp, 0.55); shrine().save('theme_shrine', tmp, 0.5); meadows().save('theme_meadows', tmp, 0.55); village().save('theme_village', tmp, 0.55); } finally { rmSync(tmp, { recursive: true }); }
 
 sfx('ui_move', 0.05, (t) => sq(TAU * 520 * t) * Math.exp(-t * 60), 0.22);
 sfx('ui_click', 0.13, (t) => sq(TAU * (t < 0.045 ? 620 : 930) * t) * Math.exp(-t * 22), 0.32);
@@ -222,3 +237,4 @@ sfx('level_up', 1.4, (t) => [392, 523.3, 659.3, 784, 1046.5, 1318.5].reduce((a, 
 sfx('encounter', 0.6, (t) => sq(TAU * (220 + 440 * ((t * 6) % 1)) * t) * (1 - t / 0.6), 0.32);
 sfx('flee', 0.4, (t) => [0, 0.09, 0.18, 0.27].reduce((a, d, i) => { const s = t - d; return s < 0 ? a : a + Math.sin(TAU * (260 + i * 60) * s) * Math.exp(-s * 40); }, 0), 0.5);
 sfx('defeat', 1.5, (t) => [392, 349.2, 311.1, 233.1].reduce((a, f, i) => { const s = t - i * 0.25; return s < 0 ? a : a + (Math.sin(TAU * f * s) + 0.4 * Math.sin(TAU * f / 2 * s)) * Math.exp(-s * 3); }, 0), 0.5);
+sfx('coins', 0.45, (t) => [0, 0.06, 0.13, 0.19].reduce((a, d, i) => { const s = t - d; return s < 0 ? a : a + (Math.sin(TAU * (2100 + i * 310) * s) + 0.5 * Math.sin(TAU * (3400 + i * 470) * s)) * Math.exp(-s * 26); }, 0), 0.4);

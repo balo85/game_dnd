@@ -161,6 +161,15 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .btn-ability:focus::before { content: none !important; }
 .speaker { position: absolute; left: calc(var(--u) * 14); bottom: calc(var(--u) * 106); padding: calc(var(--u) * 3) calc(var(--u) * 9); z-index: 1; background: #0f1230; border: calc(var(--u) * 2) solid #c89454; font-weight: 400; font-size: calc(var(--u) * 19); line-height: 1; color: var(--gold); }
 
+.purse { align-items: center; font-size: calc(var(--u) * 18); }
+.coins { display: flex; align-items: center; gap: calc(var(--u) * 4); color: var(--gold); }
+.page h3 { font-weight: 400; font-size: calc(var(--u) * 17); color: #c4bbe0; padding: calc(var(--u) * 4) 0; }
+.page .list { padding: calc(var(--u) * 3); }
+.btn-item { padding: calc(var(--u) * 3) calc(var(--u) * 8); }
+.btn-item > span { flex: 1; min-width: 0; }
+.btn-item > b { font-size: calc(var(--u) * 17); white-space: nowrap; }
+.btn-item.dim { opacity: 0.6; }
+
 /* --- Status plates --- */
 .plate { position: absolute; padding: calc(var(--u) * 5) calc(var(--u) * 8); background: #0f1230e6; border: calc(var(--u) * 2) solid var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 2) #4a5a9a; font-size: calc(var(--u) * 17); line-height: 1.05; }
 .plate b { font-weight: 400; color: var(--gold); }
@@ -231,7 +240,7 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .deck-icon { min-width: 84px; height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; font-size: 19px; background: #2a2540; border: 2px solid var(--ink); box-shadow: inset 0 0 0 2px #4a4270; touch-action: none; }
 .deck-icon .icon { width: 24px; height: 24px; }
 .deck-icon.held { filter: brightness(1.4); }
-#app:not(:has(.screen-world:last-child)) .deck-icon[data-action='map'], .deck-icon:disabled { opacity: 0.4; cursor: default; }
+#app:not(:has(.screen-world:last-child)) .deck-icon:is([data-action='map'], [data-action='bag']) { opacity: 0.4; cursor: default; }
 [data-mode='landscape-deck'] .deck { position: absolute; inset: 0; pointer-events: none; grid-template: 'pad ab' 1fr 'pad bar' auto / 1fr 1fr; align-items: center;
   padding: 8px calc(env(safe-area-inset-right) + 12px) 8px calc(env(safe-area-inset-left) + 12px); }
 [data-mode='landscape-deck'] :is(.dpad, .round, .deck-icon) { pointer-events: auto; }

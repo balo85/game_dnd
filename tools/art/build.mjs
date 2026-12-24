@@ -9,6 +9,7 @@ import * as M from './map.mjs';
 import * as R from './forest.mjs';
 import * as D from './shrine.mjs';
 import * as E from './meadows.mjs';
+import * as I from './items.mjs';
 
 const out = (img, file) => img.save(`public/assets/${file}.png`);
 
@@ -60,3 +61,7 @@ for (const n of [1, 2]) { out(E.path(n), `tiles/meadows/path_${n}`); out(E.hill(
 for (const side of ['n', 'e', 's', 'w']) out(E.edge(side), `tiles/meadows/edge_${side}`);
 for (const k of ['wheat', 'tree', 'column', 'wall', 'rock', 'sunflowers', 'battle']) out(E[k](), `tiles/meadows/${k}`);
 out(E.bandit(), 'sprites/monsters/bandit'); out(E.centipede(), 'sprites/monsters/giant_centipede'); out(E.wasp(), 'sprites/monsters/giant_wasp'); out(E.astrolabe(), 'sprites/items/brass_astrolabe');
+for (const k of Object.keys(I.items)) out(I.icon(k), `sprites/items/${k}`);
+for (const k of ['inn', 'shop']) out(I.sign(k), `tiles/village/sign_${k}`);
+for (const k of ['merchant', 'innkeeper']) out(H.standing(H.LOOKS[k]), `sprites/npcs/${k}`);
+out(U.key('I'), 'ui/keys/key_i');

@@ -15,6 +15,7 @@
       ]
     },
     "hub": { "respawn_key": "world.respawn_village" },
+    "after_class": { "bgm": "village", "particles": "motes", "hub": { "respawn_key": "world.respawn_inn" } },
     "objective_key": "ui.hud.objective_woods",
     "tiles": "",
     "particles": "embers"

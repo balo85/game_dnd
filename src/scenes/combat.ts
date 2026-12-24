@@ -1,5 +1,6 @@
 import { t } from '../core/i18n';
-import { currentSession, gearOf, grantXp, hasClass, maxHp, nextLevelXp, respawn, type Session } from '../core/session';
+import { rollCoins } from '../core/inventory';
+import { biomeNow, currentSession, gearOf, grantXp, hasClass, maxHp, nextLevelXp, respawn, type Session } from '../core/session';
 import { classKit, Combat, HEALTHY, monsterFighter, playerFighter, RESISTANCE_MULTIPLIER, type CombatEvent, type Fighter, type Side } from '../rules/combat';
 import type { ClassDef, MonsterDef } from '../rules/data';
 import type { Roll } from '../rules/dice';
@@ -42,7 +43,7 @@ export class CombatScene extends BackdropScene {
     this.session = currentSession();
     this.cls = data.classes[this.session.classId];
     this.monster = data.monsters[this.request.monster];
-    const biome = data.biomes[this.session.position.biome];
+    const biome = biomeNow(this.session, data);
     if (!this.session.unlockedBestiary.includes(this.monster.id)) this.session.unlockedBestiary.push(this.monster.id);
 
     this.add.image(0, 0, biome.battle_background!).setOrigin(0);
@@ -224,6 +225,12 @@ export class CombatScene extends BackdropScene {
       const before = s.level;
       const levelUp = grantXp(s, this.ctx.data, this.monster.xp_reward);
       await this.screen.prompt(t(capped ? 'combat.victory_max' : 'combat.victory', { monster: this.monsterName, xp: this.monster.xp_reward }));
+      const coins = rollCoins(this.monster, s.rng);
+      if (coins) {
+        s.coins += coins;
+        this.ctx.audio.playSfx('coins');
+        await this.screen.prompt(t('combat.coins', { coins }));
+      }
       if (levelUp) {
         this.ctx.audio.playSfx('level_up');
         this.show('player', { hp: s.hp, maxHp: maxHp(s, this.ctx.data) });

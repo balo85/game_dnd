@@ -47,6 +47,10 @@
     {
       "speaker_key": "npc.elder_aldous.name",
       "text_key": "dialogue.aldous_gift.2"
+    },
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_gift.3"
     }
   ],
   "aldous_after": [

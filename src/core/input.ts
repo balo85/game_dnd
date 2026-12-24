@@ -1,7 +1,7 @@
 import { Emitter } from './events';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
-export type Action = Direction | 'confirm' | 'cancel' | 'menu' | 'map' | 'speed';
+export type Action = Direction | 'confirm' | 'cancel' | 'menu' | 'map' | 'bag' | 'speed';
 export type InputDevice = 'keyboard' | 'touch' | 'mouse';
 export interface ActionEvent {
   action: Action;
@@ -15,7 +15,7 @@ export const KEY_BINDINGS: Readonly<Record<string, Action>> = {
   KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
   Enter: 'confirm', NumpadEnter: 'confirm', Space: 'confirm', KeyZ: 'confirm',
   Escape: 'cancel', Backspace: 'cancel', KeyX: 'cancel',
-  KeyM: 'menu', Tab: 'menu', KeyF: 'speed',
+  KeyM: 'menu', Tab: 'menu', KeyI: 'bag', KeyF: 'speed',
 };
 
 const DIRECTIONS: readonly Action[] = ['up', 'down', 'left', 'right'];

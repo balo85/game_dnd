@@ -104,7 +104,7 @@ export abstract class MenuScreen implements Screen {
 
 export interface DialogOptions {
   title: string;
-  /** Values for the placeholders in the title. */
+  /** Values for the placeholders in the title and body. */
   params?: Record<string, string | number>;
   body: string;
   confirm: string;
@@ -130,7 +130,7 @@ export class DialogScreen extends MenuScreen {
     this.el.setAttribute('role', 'dialog');
     const title = t(options.title, options.params);
     this.el.setAttribute('aria-label', title);
-    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, title), h('p', '', {}, t(options.body)), yes, no));
+    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, title), h('p', '', {}, t(options.body, options.params)), yes, no));
   }
 
   protected override cancel(): void {

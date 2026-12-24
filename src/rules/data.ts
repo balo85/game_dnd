@@ -59,6 +59,8 @@ export interface ClassDef {
   tame_types: string[];
   abilities: AbilityDef[];
   inventory: Record<string, number>;
+  /** Gold received together with the class. */
+  coins?: number;
 }
 
 export interface MonsterAttack { id: string; name_key: string; type: string; damage_dice: string; damage_bonus: number; to_hit_bonus: number; /** Added to the damage, such as venom. */ extra_dice?: string }
@@ -83,8 +85,8 @@ export interface MonsterDef {
 export interface ItemDef {
   id: string;
   name_key: string;
-  type: 'weapon' | 'armor' | 'backpack' | 'consumable' | 'quest';
-  /** Image key, for items that lie on the map. */
+  type: 'weapon' | 'armor' | 'backpack' | 'consumable' | 'quest' | 'currency';
+  /** Image key. */
   sprite?: string;
   slot?: Slot;
   /** Armor class of worn armor, with the most Dexterity it lets through. */
@@ -93,6 +95,14 @@ export interface ItemDef {
   damage_dice?: string;
   damage_type?: string;
   heal_dice?: string;
+  /** In gold coins. Things without a price cannot be traded. */
+  price?: number;
+  /** Pieces that share one bag slot. One when absent. */
+  stack?: number;
+  /** Bag slots a backpack adds. */
+  slots?: number;
+  /** Classes trained to use it. Everyone when absent. */
+  classes?: string[];
 }
 
 /** One monster that may appear. Weakened ones fled from the village attack. */
@@ -118,6 +128,8 @@ export interface BiomeDef {
   particles: 'embers' | 'fireflies' | 'motes';
   /** Safe place: a defeated hero wakes up in the last one entered. */
   hub?: { respawn_key: string };
+  /** What is different once the player has a class. */
+  after_class?: Partial<Pick<BiomeDef, 'bgm' | 'particles' | 'hub'>>;
   /** What to do here, for places without a key item. */
   objective_key?: string;
   /** Needed to leave through the far exit. */
@@ -158,6 +170,9 @@ export interface Spot { x: number; y: number; facing: 'up' | 'down' | 'left' | '
 /** Tiles that lead to the neighbouring place of the journey. */
 export interface ExitDef { x: number; y: number; w: number; h: number; to: 'previous' | 'next' }
 
+/** Present only before or after the class choice. */
+export interface Timed { when?: 'before_class' | 'after_class' }
+
 export interface MapDef {
   tile_size: number;
   rows: string[];
@@ -167,19 +182,33 @@ export interface MapDef {
   end: Spot;
   /** Where a defeated hero wakes up, in safe places. */
   wake?: Spot;
+  /** Replaces the wake spot once the inn is open. */
+  inn?: Spot;
   /** Tiles to face in order to rest. */
   rest?: { x: number; y: number; w: number; h: number };
   exits: ExitDef[];
   /** Tiles that become walkable once the player has a class. */
   gate?: { tile: string; open: string };
   quest_item?: { item: string; x: number; y: number };
-  objects: { key: string; x: number; y: number }[];
-  examine: { x: number; y: number; w: number; h: number; text_key: string }[];
-  spawns: { id: string; monster: string; x: number; y: number; weakened?: boolean }[];
+  objects: (Timed & { key: string; x: number; y: number })[];
+  examine: (Timed & { x: number; y: number; w: number; h: number; text_key: string })[];
+  spawns: (Timed & { id: string; monster: string; x: number; y: number; weakened?: boolean })[];
   npcs: NpcDef[];
 }
 
-export interface NpcDef { id: string; name_key: string; sprite: string; x: number; y: number; /** Player level that makes them appear. */ min_level: number }
+export interface NpcDef extends Timed {
+  id: string;
+  name_key: string;
+  sprite: string;
+  x: number;
+  y: number;
+  /** Player level that makes them appear. */
+  min_level: number;
+  service?: 'inn' | 'shop';
+  greeting_key?: string;
+  /** Item ids a merchant sells. */
+  stock?: string[];
+}
 
 /** One box of dialogue. */
 export interface Line { speaker_key?: string; text_key: string; params?: Record<string, string | number> }

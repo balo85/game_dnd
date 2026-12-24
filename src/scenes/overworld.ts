@@ -1,7 +1,8 @@
 import type { Direction } from '../core/input';
-import { chooseClass, completeBiome, currentMap, currentSession, exitLocked, hasClass, neighbour, rest, travel, type Session } from '../core/session';
+import { biomeNow, chooseClass, completeBiome, currentMap, currentSession, exitLocked, hasClass, neighbour, rest, travel, type Session } from '../core/session';
 import type { BiomeDef, ExitDef, Line, MapDef, NpcDef } from '../rules/data';
 import { GridMap, rollGrassEncounter, STEP } from '../rules/world';
+import { ShopScreen } from '../ui/bag';
 import { ClassSelectScreen } from '../ui/class-select';
 import { t } from '../core/i18n';
 import { DialogScreen } from '../ui/menu';
@@ -43,7 +44,7 @@ export class OverworldScene extends GameScene {
     this.setup();
     this.session = currentSession();
     const { data } = this.ctx;
-    this.biome = data.biomes[this.session.position.biome];
+    this.biome = biomeNow(this.session, data);
     this.map = new GridMap(currentMap(this.session, data));
     this.moving = this.leaving = false;
     this.queued = null;
@@ -169,10 +170,10 @@ export class OverworldScene extends GameScene {
   }
 
   /** Golden flash, then a message. The message pauses the scene, so it waits for the flash to end. */
-  private celebrate(lines: Line[]): void {
+  private celebrate(lines: Line[], onDone?: () => void): void {
     const show = (): void => {
       this.leaving = false;
-      this.ctx.ui.push(new MessageScreen(this.ctx, lines));
+      this.ctx.ui.push(new MessageScreen(this.ctx, lines, onDone));
     };
     if (this.calm) {
       show();
@@ -208,11 +209,11 @@ export class OverworldScene extends GameScene {
     return true;
   }
 
-  private askToRest(): void {
-    this.ctx.ui.push(new DialogScreen(this.ctx, { title: 'ui.rest.title', body: 'ui.rest.body', confirm: 'ui.rest.confirm', cancel: 'ui.common.cancel', onConfirm: () => this.rest() }));
+  private askToRest(title = 'ui.rest.title', body = 'ui.rest.body', rested = 'world.rested'): void {
+    this.ctx.ui.push(new DialogScreen(this.ctx, { title, body, confirm: 'ui.rest.confirm', cancel: 'ui.common.cancel', onConfirm: () => this.rest(rested) }));
   }
 
-  private rest(): void {
+  private rest(text_key: string): void {
     const cam = this.cameras.main;
     const { speed } = this.ctx.settings.value;
     this.leaving = true;
@@ -222,7 +223,7 @@ export class OverworldScene extends GameScene {
       this.hud.refresh(this.session);
       cam.once('camerafadeincomplete', () => {
         this.leaving = false;
-        this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key: 'world.rested' }]));
+        this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key }]));
       });
       cam.fadeIn(700 / speed);
     });
@@ -230,13 +231,18 @@ export class OverworldScene extends GameScene {
   }
 
   private goTo(biome: string, arrival: 'start' | 'end'): void {
+    this.redraw(biome, () => travel(this.session, this.ctx.data, biome, arrival));
+  }
+
+  /** Fades out, applies a change and draws the map again. */
+  private redraw(biome: string, change: () => void): void {
     this.leaving = true;
     this.hero.anims.stop();
     // The new theme fades in while the screen fades out.
-    this.ctx.audio.playMusic(this.ctx.data.biomes[biome].bgm);
+    this.ctx.audio.playMusic(biomeNow(this.session, this.ctx.data, biome).bgm);
     const cam = this.cameras.main;
     cam.once('camerafadeoutcomplete', () => {
-      travel(this.session, this.ctx.data, biome, arrival);
+      change();
       this.scene.start('overworld');
     });
     cam.fadeOut(350 / this.ctx.settings.value.speed);
@@ -251,8 +257,11 @@ export class OverworldScene extends GameScene {
       this.startCombat(roamer, roamer.spawnId);
       return;
     }
-    if (this.npcAt(x + dx, y + dy)) {
-      this.talkToElder();
+    const npc = this.npcAt(x + dx, y + dy)?.def;
+    if (npc) {
+      if (npc.service === 'shop') this.ctx.ui.push(new ShopScreen(this.ctx, this.session, npc));
+      else if (npc.service === 'inn') this.askToRest('ui.inn.title', npc.greeting_key, 'world.rested_inn');
+      else this.talkToElder();
       return;
     }
     if (this.map.restsAt(x + dx, y + dy)) {
@@ -278,7 +287,7 @@ export class OverworldScene extends GameScene {
       this.hero.setTexture(this.heroSheet, this.idleFrame(this.session.position.facing));
       for (const n of this.npcs) n.marker.destroy();
       this.hud.refresh(this.session);
-      this.celebrate([...data.dialogue[`aldous_${id}`], ...data.dialogue.aldous_gift]);
+      this.celebrate([...data.dialogue[`aldous_${id}`], ...data.dialogue.aldous_gift], () => this.redraw(this.biome.id, () => {}));
     }))));
   }
 
@@ -298,8 +307,8 @@ export class OverworldScene extends GameScene {
 
   // --- Characters ---
 
-  private npcAt(x: number, y: number): boolean {
-    return this.npcs.some((n) => n.x === x && n.y === y);
+  private npcAt(x: number, y: number): (typeof this.npcs)[number] | undefined {
+    return this.npcs.find((n) => n.x === x && n.y === y);
   }
 
   private spawnNpc(def: NpcDef): (typeof this.npcs)[number] {

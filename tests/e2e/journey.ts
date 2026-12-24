@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { MapDef } from '../../src/rules/data';
 import { data } from '../unit/data';
-import { dismissMessages, fight, walkTo, world } from './helpers';
+import { combat, dismissMessages, fight, walkTo, world } from './helpers';
 
 export { data };
 
@@ -16,6 +16,12 @@ export async function fast(page: Page): Promise<void> {
 
 /** Walks to a tile, fighting on the way. Returns false when a defeat sends the hero to another place. */
 export async function reach(page: Page, to: { x: number; y: number }, grid?: MapDef): Promise<boolean> {
+  // Grass can start a fight just after the previous walk ended.
+  if (await combat(page).count()) {
+    await fight(page);
+    await page.waitForTimeout(450);
+    await dismissMessages(page);
+  }
   const from = await biome(page);
   while (!(await walkTo(page, to, grid))) {
     await fight(page);
