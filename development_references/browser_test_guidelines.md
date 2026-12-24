@@ -64,3 +64,4 @@ With 2 CPUs the mobile tests are much slower than on GitHub and many reach their
 
 - **2026-12-24, fights in the village.** Two tests waited for a wandering rat to cross the road and timed out when it walked away. They now walk in tall grass.
 - **2026-12-24, typing speed and brewing.** Two tests measured real time and failed only on GitHub. They now use the simulated clock.
+- **2026-12-24, dice in a fight.** One test read the attack roll after a screenshot, when the damage dice could already be on screen. It now stops the clock while it reads.

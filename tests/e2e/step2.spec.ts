@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { combat, dismissMessages, enterVillage, fight, position, press, shot, walkTo, watchProblems, world } from './helpers';
+import { combat, dismissMessages, enterVillage, fight, position, press, shot, walkTo, watchProblems, world, stopTime } from './helpers';
 
 watchProblems();
 
@@ -34,6 +34,8 @@ test('walking, bumping and examining', async ({ page }, info) => {
 });
 
 test('a fight shows dice, armor class and the four actions', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await page.clock.install();
   await enterVillage(page, 3);
   await dismissMessages(page);
   await meetRat(page);
@@ -53,13 +55,17 @@ test('a fight shows dice, armor class and the four actions', async ({ page }, in
   await shot(page, info, 'items');
   await page.getByRole('button', { name: 'Indietro', exact: true }).click();
 
+  // The dice stay on screen for a moment only, so the clock stands still while they are read.
+  await stopTime(page);
   await attack.click();
+  for (let i = 0; i < 100 && !(await page.locator('.dice-result').textContent({ timeout: 100 }).catch(() => '')); i++) await page.clock.runFor(50);
   await expect(page.locator('.die.d20')).toBeVisible();
   await expect(page.locator('.dice-math')).toHaveText(/^\d+ \+ 2 = \d+ contro CA 10$/);
   await shot(page, info, 'dice');
   const [, d20, total] = /^(\d+) \+ 2 = (\d+)/.exec((await page.locator('.dice-math').textContent())!)!.map(Number);
   expect(total).toBe(d20 + 2);
   await expect(page.locator('.dice-result')).toHaveText(d20 === 20 ? 'Colpo critico!' : d20 === 1 ? 'Fallimento critico!' : total >= 10 ? 'Colpito!' : 'Mancato');
+  await page.clock.resume();
 });
 
 test('fleeing or finishing a fight returns to the map', async ({ page }) => {
