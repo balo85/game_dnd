@@ -1,4 +1,10 @@
 [
-  { "id": "pitchfork", "name_key": "item.pitchfork.name", "type": "weapon", "slot": "weapon", "ability": "str", "damage_dice": "1d8", "damage_type": "physical" },
-  { "id": "minor_healing_potion", "name_key": "item.minor_healing_potion.name", "type": "consumable", "heal_dice": "2d4+2" }
+  {"id": "pitchfork", "name_key": "item.pitchfork.name", "type": "weapon", "slot": "weapon", "ability": "str", "damage_dice": "1d8", "damage_type": "physical"},
+  {"id": "minor_healing_potion", "name_key": "item.minor_healing_potion.name", "type": "consumable", "heal_dice": "2d4+2"},
+  {"id": "longsword", "name_key": "item.longsword.name", "type": "weapon", "slot": "weapon", "ability": "str", "damage_dice": "1d8", "damage_type": "physical"},
+  {"id": "mace", "name_key": "item.mace.name", "type": "weapon", "slot": "weapon", "ability": "str", "damage_dice": "1d6", "damage_type": "physical"},
+  {"id": "quarterstaff", "name_key": "item.quarterstaff.name", "type": "weapon", "slot": "weapon", "ability": "str", "damage_dice": "1d6", "damage_type": "physical"},
+  {"id": "chain_mail", "name_key": "item.chain_mail.name", "type": "armor", "slot": "chest", "armor": {"base": 16, "dex_cap": 0}},
+  {"id": "chain_shirt", "name_key": "item.chain_shirt.name", "type": "armor", "slot": "chest", "armor": {"base": 13, "dex_cap": 2}},
+  {"id": "adventurers_satchel", "name_key": "item.adventurers_satchel.name", "type": "backpack", "slot": "backpack"}
 ]

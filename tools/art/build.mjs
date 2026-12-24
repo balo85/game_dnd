@@ -4,6 +4,8 @@ import * as S from './scenery.mjs';
 import * as F from './figures.mjs';
 import * as U from './ui.mjs';
 import * as W from './world.mjs';
+import * as H from './heroes.mjs';
+import * as M from './map.mjs';
 
 const out = (img, file) => img.save(`public/assets/${file}.png`);
 
@@ -36,3 +38,8 @@ for (const k of ['red', 'blue', 'brown']) out(W.building(k), `tiles/oakhaven/hou
 out(W.building('temple'), 'tiles/oakhaven/temple'); out(W.battle(), 'tiles/oakhaven/battle');
 out(W.villagerSheet(), 'sprites/characters/villager');
 for (const n of [4, 6, 8, 20]) out(W.die(n), `ui/dice_d${n}`);
+
+for (const k of ['warrior', 'wizard', 'cleric']) { out(H.walkSheet(H.LOOKS[k]), `sprites/characters/${k}`); out(H.battleBack(k), `sprites/characters/${k}_back`); }
+out(H.standing(H.LOOKS.elder), 'sprites/npcs/elder_aldous');
+for (const k of H.spellNames) out(H.spell(k), `effects/spell_${k}`);
+out(H.questMarker(), 'ui/quest_marker'); out(M.worldMap(), 'ui/world_map'); out(M.mapFog(), 'ui/map_fog');

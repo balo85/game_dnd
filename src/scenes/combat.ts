@@ -1,9 +1,9 @@
 import { t } from '../core/i18n';
-import { currentSession, grantXp, respawn, type Session } from '../core/session';
-import { Combat, monsterFighter, playerFighter, RESISTANCE_MULTIPLIER, type CombatEvent, type Side } from '../rules/combat';
+import { currentSession, gearOf, grantXp, hasClass, MAX_LEVEL, respawn, type Session } from '../core/session';
+import { classKit, Combat, monsterFighter, playerFighter, RESISTANCE_MULTIPLIER, type CombatEvent, type Side } from '../rules/combat';
 import type { ClassDef, MonsterDef } from '../rules/data';
 import type { Roll } from '../rules/dice';
-import { CombatScreen, type DiceView } from '../ui/combat';
+import { CombatScreen, type DiceView, type Die } from '../ui/combat';
 import { backdropScroll, BackdropScene } from './base';
 import type { CombatRequest } from './overworld';
 
@@ -11,6 +11,7 @@ import type { CombatRequest } from './overworld';
 const STAND = { enemy: { x: 268, y: 402 }, player: { x: 92, y: 568 } };
 const FIGHTER_SCALE = 2;
 
+const faces = (roll: Roll): Die[] => roll.rolls.map((value) => ({ sides: roll.sides, value }));
 const signed = (n: number): string => (n < 0 ? `− ${-n}` : `+ ${n}`);
 
 /** Plays a fight: the rules decide what happens, this scene shows it. */
@@ -50,8 +51,8 @@ export class CombatScene extends BackdropScene {
     };
     for (const side of ['enemy', 'player'] as const) this.tweens.add({ targets: this.sprites[side], x: STAND[side].x, duration: 480, ease: 'Cubic.out' });
 
-    this.combat = new Combat(playerFighter(this.cls, data.items[this.cls.weapon], this.session.hp), monsterFighter(this.monster, biome.condition), this.session.rng);
-    this.screen = new CombatScreen(this.ctx, this.session.inventory, () => { if (this.pending) this.pending.left = 0; });
+    this.combat = new Combat(playerFighter(this.cls, gearOf(this.session, data), this.session.hp), monsterFighter(this.monster, biome.condition), this.session.rng, classKit(this.cls, this.session.level));
+    this.screen = new CombatScreen(this.ctx, this.session.inventory, hasClass(this.session) ? () => this.combat.options() : null, () => { if (this.pending) this.pending.left = 0; });
     this.syncPlates();
     ui.reset(this.screen);
     this.cameras.main.fadeIn(250);
@@ -103,13 +104,15 @@ export class CombatScene extends BackdropScene {
       } else if (e.type === 'attack') await this.showAttack(e);
       else if (e.type === 'damage') await this.showDamage(e);
       else if (e.type === 'heal') await this.showHeal(e);
+      else if (e.type === 'item' || e.type === 'ability') await this.announce(e);
+      else if (e.type === 'armor') await this.showArmor(e.ac);
       else if (e.type === 'flee') await this.showFlee(e);
     }
   }
 
   private async rollDice(view: DiceView, hold = 750): Promise<void> {
     this.ctx.audio.playSfx('dice_roll');
-    this.screen.spin(view.sides, view.rolls.length);
+    this.screen.spin(view.dice);
     await this.wait(600);
     this.screen.settle(view);
     await this.wait(hold);
@@ -122,25 +125,30 @@ export class CombatScene extends BackdropScene {
     await this.wait(500);
     const good = e.result === 'hit' || e.result === 'critical';
     const math = t('combat.dice.versus_ac', { math: `${e.d20} ${signed(e.bonus)} = ${e.total}`, ac: e.ac });
-    await this.rollDice({ sides: 20, rolls: [e.d20], math, result: t(`combat.result.${e.result}`), tone: e.result === 'critical' ? 'great' : good ? 'good' : 'bad' });
-    this.lunge(e.side);
-    await this.wait(130);
+    await this.rollDice({ dice: [{ sides: 20, value: e.d20 }], math, result: t(`combat.result.${e.result}`), tone: e.result === 'critical' ? 'great' : good ? 'good' : 'bad' });
+    if (e.spell) await this.castAt(e.damageType);
+    else {
+      this.lunge(e.side);
+      await this.wait(130);
+    }
     this.ctx.audio.playSfx(good ? (e.result === 'critical' ? 'critical_hit' : 'sword_hit') : 'attack_miss');
     if (good) this.recoil(e.side === 'player' ? 'enemy' : 'player', e.result === 'critical');
     else await this.wait(350);
   }
 
-  private rollMath(roll: Roll): string {
-    const sum = roll.rolls.join(' + ') + (roll.bonus ? ` ${signed(roll.bonus)}` : '');
-    return sum === String(roll.total) ? sum : `${sum} = ${roll.total}`;
+  private rollMath(roll: Roll, extra?: Roll): string {
+    const sum = [...roll.rolls, ...(extra?.rolls ?? [])].join(' + ') + (roll.bonus ? ` ${signed(roll.bonus)}` : '');
+    const total = String(roll.total + (extra?.total ?? 0));
+    return sum === total ? sum : `${sum} = ${total}`;
   }
 
   private async showDamage(e: Extract<CombatEvent, { type: 'damage' }>): Promise<void> {
     const weak = e.multiplier > 1;
-    const math = this.rollMath(e.roll) + (e.multiplier === 1 ? '' : ` × ${String(e.multiplier).replace('.', ',')} = ${e.amount}`);
+    if (e.target === 'enemy') this.learnWeakness(e.damageType);
+    const math = this.rollMath(e.roll, e.extra) + (e.multiplier === 1 ? '' : ` × ${String(e.multiplier).replace('.', ',')} = ${e.amount}`);
     await this.wait(200);
     await this.rollDice({
-      sides: e.roll.sides, rolls: e.roll.rolls, math: t('combat.dice.damage', { math }),
+      dice: [...faces(e.roll), ...(e.extra ? faces(e.extra) : [])], math: t('combat.dice.damage', { math }),
       result: weak ? t('combat.result.weakness') : e.multiplier <= RESISTANCE_MULTIPLIER ? t('combat.result.resistance') : undefined, tone: weak ? 'great' : 'bad',
     }, 550);
     this.setHp(e.target, e.hp);
@@ -150,9 +158,7 @@ export class CombatScene extends BackdropScene {
   }
 
   private async showHeal(e: Extract<CombatEvent, { type: 'heal' }>): Promise<void> {
-    this.screen.log(t('combat.uses_item', { item: t(this.ctx.data.items[e.itemId].name_key) }));
-    await this.wait(500);
-    await this.rollDice({ sides: e.roll.sides, rolls: e.roll.rolls, math: t('combat.dice.heal', { math: this.rollMath(e.roll) }) }, 600);
+    await this.rollDice({ dice: faces(e.roll), math: t('combat.dice.heal', { math: this.rollMath(e.roll) }) }, 600);
     this.ctx.audio.playSfx('heal');
     this.setHp(e.target, e.hp);
     this.pop(e.target, `+${e.amount}`, 'healed');
@@ -160,11 +166,37 @@ export class CombatScene extends BackdropScene {
     await this.wait(900);
   }
 
+  private async announce(e: Extract<CombatEvent, { type: 'item' | 'ability' }>): Promise<void> {
+    this.screen.log(e.type === 'item' ? t('combat.uses_item', { item: t(e.nameKey) }) : t('combat.uses_ability', { name: t(this.cls.name_key), ability: t(e.nameKey) }));
+    await this.wait(600);
+  }
+
+  private async showArmor(ac: number): Promise<void> {
+    this.ctx.audio.playSfx('spell_cast');
+    this.setHp('player', this.combat.player.hp);
+    this.pop('player', t('ui.hud.ac', { ac }), 'healed');
+    this.screen.log(t('combat.armor', { ac }));
+    await this.wait(1000);
+  }
+
+  /** Sends the spell's projectile from the player to the enemy. */
+  private async castAt(damageType: string): Promise<void> {
+    this.ctx.audio.playSfx('spell_cast');
+    const orb = this.add.image(STAND.player.x + 60, STAND.player.y - 170, `spell_${damageType}`).setScale(FIGHTER_SCALE);
+    this.tweens.add({ targets: orb, x: STAND.enemy.x, y: STAND.enemy.y - 60, angle: this.calm ? 0 : 360, duration: 380, ease: 'Quad.in', onComplete: () => orb.destroy() });
+    await this.wait(380);
+  }
+
+  private learnWeakness(damageType: string): void {
+    const found = (this.session.foundWeaknesses[this.monster.id] ??= []);
+    if (this.monster.weaknesses.includes(damageType) && !found.includes(damageType)) found.push(damageType);
+  }
+
   private async showFlee(e: Extract<CombatEvent, { type: 'flee' }>): Promise<void> {
     this.screen.log(t('combat.flee_try'));
     await this.wait(400);
     const math = t('combat.dice.versus_dc', { math: `${e.d20} ${signed(e.bonus)} = ${e.total}`, dc: e.dc });
-    await this.rollDice({ sides: 20, rolls: [e.d20], math, result: t(e.success ? 'combat.result.success' : 'combat.result.failure'), tone: e.success ? 'good' : 'bad' });
+    await this.rollDice({ dice: [{ sides: 20, value: e.d20 }], math, result: t(e.success ? 'combat.result.success' : 'combat.result.failure'), tone: e.success ? 'good' : 'bad' });
     this.screen.log(t(e.success ? 'combat.flee_success' : 'combat.flee_fail', { monster: this.monsterName }));
     if (e.success) {
       this.ctx.audio.playSfx('flee');
@@ -180,8 +212,10 @@ export class CombatScene extends BackdropScene {
       this.tweens.add({ targets: this.sprites.enemy, y: STAND.enemy.y + 60, alpha: 0, duration: 500, ease: 'Quad.in' });
       this.ctx.audio.playMusic('victory');
       if (this.request.spawnId) s.defeated.push(this.request.spawnId);
+      if (!s.beaten.includes(this.monster.id)) s.beaten.push(this.monster.id);
+      const capped = s.level >= MAX_LEVEL;
       const levelUp = grantXp(s, this.cls, this.monster.xp_reward);
-      await this.screen.prompt(t('combat.victory', { monster: this.monsterName, xp: this.monster.xp_reward }));
+      await this.screen.prompt(t(capped ? 'combat.victory_max' : 'combat.victory', { monster: this.monsterName, xp: this.monster.xp_reward }));
       if (levelUp) {
         this.ctx.audio.playSfx('level_up');
         this.setHp('player', s.hp);

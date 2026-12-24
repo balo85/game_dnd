@@ -1,87 +1,7 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+import { combat, dismissMessages, enterVillage, fight, position, press, shot, walkTo, watchProblems, world } from './helpers';
 
-const map = JSON.parse(readFileSync('public/data/maps/oakhaven.json', 'utf8')) as { rows: string[]; legend: Record<string, { blocked?: boolean }> };
-const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
-const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const;
-type Dir = keyof typeof KEYS;
-
-let problems: string[] = [];
-test.beforeEach(({ page }) => {
-  problems = [];
-  page.on('pageerror', (e) => problems.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' || /^(Missing translation|Audio unavailable)/.test(m.text())) problems.push(m.text()); });
-  page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
-});
-test.afterEach(() => expect(problems).toEqual([]));
-
-const shot = (page: Page, info: TestInfo, name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
-const world = (page: Page) => page.locator('.screen-world');
-const combat = (page: Page) => page.locator('.screen-combat');
-const press = (page: Page, dir: Dir) => page.keyboard.press(KEYS[dir], { delay: 50 });
-
-async function enterVillage(page: Page, seed: number): Promise<void> {
-  await page.goto(`/?seed=${seed}`);
-  await page.getByRole('button', { name: 'Gioca come Ospite' }).click();
-  await page.getByRole('button', { name: "Inizia l'avventura" }).click();
-  await page.getByTestId('speed').click();
-  await page.getByRole('button', { name: 'Salta' }).click();
-  await page.getByRole('button', { name: 'Salta il prologo' }).click();
-  await expect(page.locator('.screen-message')).toBeVisible();
-}
-async function dismissMessages(page: Page): Promise<void> {
-  while (await page.locator('.screen-message').count()) {
-    await page.keyboard.press('Enter');
-    await page.waitForTimeout(60);
-  }
-}
-const position = (page: Page) => world(page).evaluate((el: HTMLElement) => ({ x: Number(el.dataset.x), y: Number(el.dataset.y) }));
-
-function route(from: { x: number; y: number }, to: { x: number; y: number }): Dir[] {
-  const seen = new Map<string, Dir[]>([[`${from.x},${from.y}`, []]]);
-  const queue = [from];
-  for (const p of queue) {
-    const path = seen.get(`${p.x},${p.y}`)!;
-    if (p.x === to.x && p.y === to.y) return path;
-    for (const dir of Object.keys(STEP) as Dir[]) {
-      const next = { x: p.x + STEP[dir][0], y: p.y + STEP[dir][1] };
-      const key = `${next.x},${next.y}`;
-      if (seen.has(key) || map.legend[map.rows[next.y]?.[next.x]]?.blocked !== undefined) continue;
-      seen.set(key, [...path, dir]);
-      queue.push(next);
-    }
-  }
-  throw new Error('No route');
-}
-/** Walks towards a tile. Returns false when a fight starts on the way. */
-async function walkTo(page: Page, to: { x: number; y: number }): Promise<boolean> {
-  for (let i = 0; i < 120; i++) {
-    if (await combat(page).count() || !(await world(page).count())) return false;
-    const path = route(await position(page), to);
-    if (!path.length) return true;
-    await press(page, path[0]);
-    await page.waitForTimeout(75);
-  }
-  throw new Error('Walk took too long');
-}
-/** Attacks until the fight is over, drinking a potion when hurt. */
-async function fight(page: Page): Promise<void> {
-  await expect(combat(page)).toBeVisible();
-  while (await combat(page).count()) {
-    const attack = page.getByRole('button', { name: 'Attacca' });
-    if (await attack.isVisible()) {
-      const hp = Number(/PF (\d+)/.exec((await page.locator('.plate-player').textContent()) ?? '')?.[1]);
-      if (hp <= 3) {
-        await page.getByRole('button', { name: 'Oggetto' }).click();
-        const potion = page.getByRole('button', { name: /Pozione curativa minore/ });
-        if (await potion.count()) await potion.click();
-        else await attack.click();
-      } else await attack.click();
-    } else await page.keyboard.press('Enter');
-    await page.waitForTimeout(40);
-  }
-  await expect(world(page)).toBeVisible();
-}
+watchProblems();
 
 test('walking, bumping and examining', async ({ page }, info) => {
   await enterVillage(page, 1);
@@ -169,9 +89,8 @@ test('playing the village reaches level 1', async ({ page }, info) => {
   test.setTimeout(150_000);
   await enterVillage(page, 11);
   await dismissMessages(page);
-  const done = page.getByRole('dialog', { name: 'Livello 1!' });
   const grass = [{ x: 20, y: 22 }, { x: 22, y: 23 }];
-  for (let i = 0; !(await done.count()); i++) {
+  for (let i = 0; !(await world(page).filter({ hasText: 'Liv. 1' }).count()); i++) {
     if (!(await walkTo(page, grass[i % 2]))) {
       if (await combat(page).count() || !(await world(page).count())) await fight(page);
       await page.waitForTimeout(450);
@@ -179,9 +98,7 @@ test('playing the village reaches level 1', async ({ page }, info) => {
     }
   }
   await shot(page, info, 'level-1');
-  await page.getByRole('button', { name: 'Continua a esplorare' }).click();
-  await expect(world(page)).toContainText('Liv. 1');
-  await expect(world(page)).toContainText('Livello 1 raggiunto');
+  await expect(world(page)).toContainText('Parla con Aldous al tempio');
 });
 
 test('credits show the SRD licence notice', async ({ page }, info) => {

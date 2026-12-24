@@ -8,8 +8,122 @@
     "base_ac": 10,
     "proficiency": 2,
     "stats": { "str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10 },
-    "weapon": "pitchfork",
     "inventory": { "minor_healing_potion": 3 },
-    "xp_to_next": 150
+    "xp_to_next": 150,
+    "equipment": { "weapon": "pitchfork" },
+    "abilities": [],
+    "tame_types": []
+  },
+  {
+    "id": "warrior",
+    "name_key": "class.warrior.name",
+    "role_key": "class.warrior.role",
+    "quote_key": "class.warrior.quote",
+    "sprite": "warrior",
+    "battle_sprite": "warrior_back",
+    "hit_die": 10,
+    "base_ac": 10,
+    "proficiency": 2,
+    "stats": { "str": 16, "dex": 13, "con": 15, "int": 8, "wis": 10, "cha": 10 },
+    "equipment": { "weapon": "longsword", "chest": "chain_mail", "backpack": "adventurers_satchel" },
+    "inventory": {},
+    "tame_types": ["beast", "construct"],
+    "abilities": [
+      {
+        "id": "power_strike",
+        "name_key": "ability.power_strike.name",
+        "description_key": "ability.power_strike.description",
+        "level": 1,
+        "cooldown": 1,
+        "effect": { "kind": "weapon_attack", "to_hit": -2, "extra_dice": "1d6" }
+      },
+      {
+        "id": "second_wind",
+        "name_key": "ability.second_wind.name",
+        "description_key": "ability.second_wind.description",
+        "level": 1,
+        "uses": 1,
+        "bonus_action": true,
+        "effect": { "kind": "heal", "dice": "1d10", "add": "level" }
+      },
+      { "id": "action_surge", "name_key": "ability.action_surge.name", "description_key": "ability.action_surge.description", "level": 2 },
+      { "id": "shield_wall", "name_key": "ability.shield_wall.name", "description_key": "ability.shield_wall.description", "level": 3 },
+      { "id": "cleave", "name_key": "ability.cleave.name", "description_key": "ability.cleave.description", "level": 4 },
+      { "id": "extra_attack", "name_key": "ability.extra_attack.name", "description_key": "ability.extra_attack.description", "level": 5 }
+    ]
+  },
+  {
+    "id": "wizard",
+    "name_key": "class.wizard.name",
+    "role_key": "class.wizard.role",
+    "quote_key": "class.wizard.quote",
+    "sprite": "wizard",
+    "battle_sprite": "wizard_back",
+    "hit_die": 6,
+    "base_ac": 10,
+    "proficiency": 2,
+    "stats": { "str": 8, "dex": 14, "con": 13, "int": 16, "wis": 12, "cha": 10 },
+    "equipment": { "weapon": "quarterstaff", "backpack": "adventurers_satchel" },
+    "inventory": {},
+    "tame_types": ["beast", "elemental", "fey"],
+    "abilities": [
+      {
+        "id": "arcane_bolt",
+        "name_key": "ability.arcane_bolt.name",
+        "description_key": "ability.arcane_bolt.description",
+        "level": 1,
+        "cooldown": 1,
+        "effect": { "kind": "spell_attack", "ability": "int", "dice": "1d8", "damage_types": ["fire", "ice", "lightning"], "ignores_armor": true }
+      },
+      {
+        "id": "mage_armor",
+        "name_key": "ability.mage_armor.name",
+        "description_key": "ability.mage_armor.description",
+        "level": 1,
+        "uses": 1,
+        "effect": { "kind": "armor", "base": 13 }
+      },
+      { "id": "arcane_recovery", "name_key": "ability.arcane_recovery.name", "description_key": "ability.arcane_recovery.description", "level": 2 },
+      { "id": "fireball", "name_key": "ability.fireball.name", "description_key": "ability.fireball.description", "level": 3 },
+      { "id": "counterspell", "name_key": "ability.counterspell.name", "description_key": "ability.counterspell.description", "level": 4 },
+      { "id": "elemental_mastery", "name_key": "ability.elemental_mastery.name", "description_key": "ability.elemental_mastery.description", "level": 5 }
+    ]
+  },
+  {
+    "id": "cleric",
+    "name_key": "class.cleric.name",
+    "role_key": "class.cleric.role",
+    "quote_key": "class.cleric.quote",
+    "sprite": "cleric",
+    "battle_sprite": "cleric_back",
+    "hit_die": 8,
+    "base_ac": 10,
+    "proficiency": 2,
+    "stats": { "str": 13, "dex": 10, "con": 14, "int": 8, "wis": 16, "cha": 12 },
+    "equipment": { "weapon": "mace", "chest": "chain_shirt", "backpack": "adventurers_satchel" },
+    "inventory": {},
+    "tame_types": ["beast", "undead"],
+    "abilities": [
+      {
+        "id": "radiant_smite",
+        "name_key": "ability.radiant_smite.name",
+        "description_key": "ability.radiant_smite.description",
+        "level": 1,
+        "cooldown": 1,
+        "effect": { "kind": "spell_attack", "ability": "wis", "dice": "1d6", "damage_types": ["radiant"], "double_vs": ["undead"] }
+      },
+      {
+        "id": "cure_wounds",
+        "name_key": "ability.cure_wounds.name",
+        "description_key": "ability.cure_wounds.description",
+        "level": 1,
+        "uses": 2,
+        "effect": { "kind": "heal", "dice": "1d8", "add": "wis" }
+      },
+      { "id": "turn_undead", "name_key": "ability.turn_undead.name", "description_key": "ability.turn_undead.description", "level": 2 },
+      { "id": "spirit_guardians", "name_key": "ability.spirit_guardians.name", "description_key": "ability.spirit_guardians.description", "level": 3 },
+      { "id": "blessing", "name_key": "ability.blessing.name", "description_key": "ability.blessing.description", "level": 4 },
+      { "id": "divine_intervention", "name_key": "ability.divine_intervention.name", "description_key": "ability.divine_intervention.description", "level": 5 }
+    ]
   }
 ]

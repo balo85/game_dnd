@@ -12,7 +12,7 @@ export abstract class MenuScreen implements Screen {
   readonly el: HTMLElement;
   protected ctx: GameContext;
   protected rows: HTMLElement[][] = [];
-  private focused: HTMLElement | null = null;
+  protected focused: HTMLElement | null = null;
 
   constructor(ctx: GameContext, className: string) {
     this.ctx = ctx;
@@ -104,6 +104,8 @@ export abstract class MenuScreen implements Screen {
 
 export interface DialogOptions {
   title: string;
+  /** Values for the placeholders in the title. */
+  params?: Record<string, string | number>;
   body: string;
   confirm: string;
   cancel: string;
@@ -126,8 +128,9 @@ export class DialogScreen extends MenuScreen {
     const no = this.button(options.cancel, () => this.dismiss());
     this.rows = [[yes], [no]];
     this.el.setAttribute('role', 'dialog');
-    this.el.setAttribute('aria-label', t(options.title));
-    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t(options.title)), h('p', '', {}, t(options.body)), yes, no));
+    const title = t(options.title, options.params);
+    this.el.setAttribute('aria-label', title);
+    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, title), h('p', '', {}, t(options.body)), yes, no));
   }
 
   protected override cancel(): void {

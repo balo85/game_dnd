@@ -173,6 +173,7 @@ sfx('awaken', 1.1, (t) => [392, 523.3, 659.3, 784].reduce((a, f, i) => { const s
 { const n = lowNoise(); sfx('sword_hit', 0.28, (t) => n(0.5) * 1.4 * Math.exp(-t * 26) + Math.sin(TAU * (170 * t - 160 * t * t)) * Math.exp(-t * 16), 0.7); }
 { const n = lowNoise(); sfx('critical_hit', 0.6, (t) => n(0.6) * 1.5 * Math.exp(-t * 14) + Math.sin(TAU * (120 * t - 60 * t * t)) * 1.3 * Math.exp(-t * 8) + Math.sin(TAU * 1760 * t) * 0.35 * Math.exp(-t * 9), 0.8); }
 { const n = lowNoise(); sfx('attack_miss', 0.25, (t, u) => n(0.15 + u * 0.5) * Math.sin(Math.PI * u), 0.4); }
+{ const n = lowNoise(); sfx('spell_cast', 0.6, (t, u) => (Math.sin(TAU * (420 * t + 900 * t * t) + 2 * Math.sin(TAU * 26 * t)) + n(0.5) * 0.5) * Math.sin(Math.PI * u ** 0.5), 0.45); }
 sfx('heal', 0.8, (t) => [523.3, 659.3, 784, 1046.5].reduce((a, f, i) => { const s = t - i * 0.08; return s < 0 ? a : a + Math.sin(TAU * f * s) * Math.exp(-s * 6); }, 0), 0.45);
 sfx('level_up', 1.4, (t) => [392, 523.3, 659.3, 784, 1046.5, 1318.5].reduce((a, f, i) => { const s = t - i * 0.09; return s < 0 ? a : a + (Math.sin(TAU * f * s) + 0.3 * sq(TAU * f * s)) * Math.exp(-s * 3.4); }, 0), 0.5);
 sfx('encounter', 0.6, (t) => sq(TAU * (220 + 440 * ((t * 6) % 1)) * t) * (1 - t / 0.6), 0.32);

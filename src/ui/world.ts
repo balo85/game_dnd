@@ -1,13 +1,17 @@
 import type { GameContext } from '../core/context';
 import type { ActionEvent, Direction } from '../core/input';
 import { t } from '../core/i18n';
-import { MAX_LEVEL, type Session } from '../core/session';
+import { currentSession, hasClass, MAX_LEVEL, type Session } from '../core/session';
 import { classMaxHp } from '../rules/combat';
+import type { Line } from '../rules/data';
+import { BestiaryScreen } from './bestiary';
 import { h } from './dom';
 import { DialogScreen, MenuScreen } from './menu';
 import { SettingsScreen } from './settings';
+import { SheetScreen } from './sheet';
 import type { Screen } from './stack';
 import { TextBox } from './textbox';
+import { WorldMapScreen } from './world-map';
 
 export function meter(className: string): { el: HTMLElement; set(value: number, max: number): void } {
   const fill = h('i');
@@ -55,10 +59,11 @@ export class WorldScreen implements Screen {
     const max = classMaxHp(cls);
     this.level.textContent = t('ui.hud.level', { level: s.level });
     this.hpText.textContent = t('ui.hud.hp', { hp: s.hp, max });
-    this.xpText.textContent = t('ui.hud.xp', { xp: s.xp, next: cls.xp_to_next });
+    const capped = s.level >= MAX_LEVEL;
+    this.xpText.textContent = capped ? t('ui.hud.xp_max', { xp: s.xp }) : t('ui.hud.xp', { xp: s.xp, next: cls.xp_to_next! });
     this.hp.set(s.hp, max);
-    this.xp.set(s.xp, cls.xp_to_next);
-    this.objective.textContent = t(s.level >= MAX_LEVEL ? 'ui.hud.objective_done' : 'ui.hud.objective');
+    this.xp.set(capped ? 1 : s.xp, capped ? 1 : cls.xp_to_next!);
+    this.objective.textContent = t(hasClass(s) ? 'ui.hud.objective_class' : s.level >= 1 ? 'ui.hud.objective_temple' : 'ui.hud.objective');
     Object.assign(this.el.dataset, { x: s.position.x, y: s.position.y, facing: s.position.facing });
   }
 
@@ -80,6 +85,7 @@ export class WorldScreen implements Screen {
     if (repeat) return;
     if (action === 'confirm') this.host.onInteract();
     else if (action === 'menu') this.ctx.ui.push(new PauseScreen(this.ctx, () => this.host.onQuit()));
+    else if (action === 'map') this.ctx.ui.push(new WorldMapScreen(this.ctx, currentSession()));
     else if (action === 'up' || action === 'down' || action === 'left' || action === 'right') this.host.onDirection(action);
   }
 }
@@ -88,14 +94,18 @@ export class PauseScreen extends MenuScreen {
   constructor(ctx: GameContext, onQuit: () => void) {
     super(ctx, 'screen-modal');
     const resume = this.button('ui.pause.resume', () => ctx.ui.close(this), 'btn-primary');
+    const open = (key: string, screen: () => Screen): HTMLButtonElement => this.button(key, () => ctx.ui.push(screen()));
+    const sheet = open('ui.pause.sheet', () => new SheetScreen(ctx, currentSession()));
+    const map = open('ui.pause.map', () => new WorldMapScreen(ctx, currentSession()));
+    const bestiary = open('ui.pause.bestiary', () => new BestiaryScreen(ctx, currentSession()));
     const settings = this.button('ui.title.settings', () => ctx.ui.push(new SettingsScreen(ctx)));
     const quit = this.button('ui.pause.quit', () => ctx.ui.push(new DialogScreen(ctx, {
       title: 'ui.quit.title', body: 'ui.quit.body', confirm: 'ui.quit.confirm', cancel: 'ui.common.cancel', onConfirm: onQuit,
     })));
-    this.rows = [[resume], [settings], [quit]];
+    this.rows = [[resume], [sheet, map], [bestiary, settings], [quit]];
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-label', t('ui.pause.title'));
-    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('ui.pause.title')), resume, settings, quit));
+    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('ui.pause.title')), resume, h('div', 'pair', {}, sheet, map, bestiary, settings), quit));
   }
 
   protected override cancel(): void {
@@ -108,22 +118,23 @@ export class PauseScreen extends MenuScreen {
   }
 }
 
-/** Text shown over the game, one i18n key per page. */
+/** Text shown over the game, one line of dialogue per page. */
 export class MessageScreen implements Screen {
   readonly el: HTMLElement;
   private ctx: GameContext;
   private box: TextBox;
-  private pages: string[];
+  private speaker = h('b', 'speaker');
+  private pages: Line[];
   private onDone: () => void;
 
-  constructor(ctx: GameContext, pages: string[], onDone: () => void = () => {}) {
+  constructor(ctx: GameContext, pages: Line[], onDone: () => void = () => {}) {
     this.ctx = ctx;
     this.pages = [...pages];
     this.onDone = onDone;
     this.box = new TextBox(ctx.audio);
-    this.el = h('section', 'screen screen-message', {}, this.box.el);
+    this.el = h('section', 'screen screen-message', {}, this.speaker, this.box.el);
     this.el.addEventListener('click', () => this.advance());
-    this.box.show(t(this.pages.shift()!));
+    this.show(this.pages.shift()!);
   }
 
   update(dt: number): void {
@@ -134,11 +145,17 @@ export class MessageScreen implements Screen {
     if (!repeat && (action === 'confirm' || action === 'cancel')) this.advance();
   }
 
+  private show(line: Line): void {
+    this.speaker.hidden = !line.speaker_key;
+    this.speaker.textContent = line.speaker_key ? t(line.speaker_key) : '';
+    this.box.show(t(line.text_key));
+  }
+
   private advance(): void {
     if (this.box.finish()) return;
     this.ctx.audio.playSfx('ui_click');
     const next = this.pages.shift();
-    if (next) this.box.show(t(next));
+    if (next) this.show(next);
     else {
       this.ctx.ui.close(this);
       this.onDone();

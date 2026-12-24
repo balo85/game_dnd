@@ -1,8 +1,8 @@
 import type { Direction } from '../core/input';
-import { currentSession, MAX_LEVEL, type Session } from '../core/session';
-import type { BiomeDef } from '../rules/data';
+import { chooseClass, currentSession, hasClass, type Session } from '../core/session';
+import type { BiomeDef, NpcDef } from '../rules/data';
 import { GridMap, rollGrassEncounter, STEP } from '../rules/world';
-import { DialogScreen } from '../ui/menu';
+import { ClassSelectScreen } from '../ui/class-select';
 import { MessageScreen, WorldScreen } from '../ui/world';
 import { GameScene } from './base';
 
@@ -25,6 +25,7 @@ export class OverworldScene extends GameScene {
   private hero!: Phaser.GameObjects.Sprite;
   private shadow!: Phaser.GameObjects.Ellipse;
   private roamers: Roamer[] = [];
+  private npcs: { def: NpcDef; x: number; y: number; marker: Phaser.GameObjects.Image }[] = [];
   private queued: Direction | null = null;
   private moving = false;
   private leaving = false;
@@ -48,6 +49,7 @@ export class OverworldScene extends GameScene {
 
     this.drawMap();
     this.spawnHero();
+    this.npcs = this.map.def.npcs.filter((n) => this.session.level >= n.min_level).map((n) => this.spawnNpc(n));
     this.roamers = this.map.def.spawns.filter((s) => !this.session.defeated.includes(s.id)).map((s) => this.spawnMonster(s));
 
     const { tile_size: size } = this.map.def;
@@ -83,16 +85,13 @@ export class OverworldScene extends GameScene {
     const s = this.session;
     if (!s.introSeen) {
       s.introSeen = true;
-      this.ctx.ui.push(new MessageScreen(this.ctx, ['world.intro.1', 'world.intro.2', 'world.intro.3']));
+      this.ctx.ui.push(new MessageScreen(this.ctx, ['world.intro.1', 'world.intro.2', 'world.intro.3'].map((text_key) => ({ text_key })), () => this.greet()));
     } else if (s.justRespawned) {
       s.justRespawned = false;
-      this.ctx.ui.push(new MessageScreen(this.ctx, ['world.respawn']));
-    } else if (s.level >= MAX_LEVEL && !s.levelUpSeen) {
-      s.levelUpSeen = true;
-      this.ctx.ui.push(new DialogScreen(this.ctx, {
-        title: 'ui.level_up.title', body: 'ui.level_up.body', confirm: 'ui.level_up.continue', cancel: 'ui.level_up.title_menu',
-        onConfirm: () => {}, onCancel: () => this.scene.start('title'),
-      }));
+      this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key: 'world.respawn' }]));
+    } else if (s.level >= 1 && !s.summonsSeen) {
+      s.summonsSeen = true;
+      this.ctx.ui.push(new MessageScreen(this.ctx, this.ctx.data.dialogue.summons));
     }
   }
 
@@ -110,7 +109,7 @@ export class OverworldScene extends GameScene {
       this.startCombat(roamer.monster, roamer.spawnId);
       return;
     }
-    if (this.map.blocked(x, y)) {
+    if (this.map.blocked(x, y) || this.npcAt(x, y)) {
       this.hero.anims.stop();
       this.hero.setFrame(this.idleFrame(direction));
       this.hud.refresh(this.session);
@@ -147,8 +146,31 @@ export class OverworldScene extends GameScene {
       this.startCombat(roamer.monster, roamer.spawnId);
       return;
     }
-    const text = this.map.examineAt(x + dx, y + dy);
-    if (text) this.ctx.ui.push(new MessageScreen(this.ctx, [text]));
+    if (this.npcAt(x + dx, y + dy)) {
+      this.talkToElder();
+      return;
+    }
+    const text_key = this.map.examineAt(x + dx, y + dy);
+    if (text_key) this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key }]));
+  }
+
+  /** The elder offers the class choice once, then gives advice. */
+  private talkToElder(): void {
+    const { ui, data, audio } = this.ctx;
+    if (hasClass(this.session)) {
+      ui.push(new MessageScreen(this.ctx, data.dialogue.aldous_after));
+      return;
+    }
+    ui.push(new MessageScreen(this.ctx, data.dialogue.aldous_call, () => ui.push(new ClassSelectScreen(this.ctx, (id) => {
+      chooseClass(this.session, data, id);
+      audio.playSfx('level_up');
+      if (!this.calm) this.cameras.main.flash(500, 255, 236, 170);
+      this.hero.anims.stop();
+      this.hero.setTexture(this.heroSheet, this.idleFrame(this.session.position.facing));
+      for (const n of this.npcs) n.marker.destroy();
+      this.hud.refresh(this.session);
+      ui.push(new MessageScreen(this.ctx, [...data.dialogue[`aldous_${id}`], ...data.dialogue.aldous_gift]));
+    }))));
   }
 
   private startCombat(monster: string, spawnId: string | null): void {
@@ -165,6 +187,24 @@ export class OverworldScene extends GameScene {
     });
   }
 
+  // --- Characters ---
+
+  private npcAt(x: number, y: number): boolean {
+    return this.npcs.some((n) => n.x === x && n.y === y);
+  }
+
+  private spawnNpc(def: NpcDef): (typeof this.npcs)[number] {
+    // Steps aside when the hero already stands on the spot.
+    const pos = this.session.position;
+    const x = pos.x === def.x && pos.y === def.y ? def.x - 1 : def.x;
+    const at = this.feet(x, def.y);
+    this.add.ellipse(at.x, at.y, 20, 8, 0x000000, 0.35).setDepth(ENTITY_DEPTH);
+    this.add.image(at.x, at.y, def.sprite).setOrigin(0.5, 0.96).setDepth(ENTITY_DEPTH + at.y);
+    const marker = this.add.image(at.x, at.y - 32, 'quest_marker').setOrigin(0.5, 1).setDepth(ENTITY_DEPTH + at.y + 40).setVisible(!hasClass(this.session));
+    if (!this.calm) this.tweens.add({ targets: marker, y: marker.y - 4, duration: 420, yoyo: true, repeat: -1 });
+    return { def, x, y: def.y, marker };
+  }
+
   // --- Monsters ---
 
   private roamerAt(x: number, y: number): Roamer | undefined {
@@ -178,7 +218,7 @@ export class OverworldScene extends GameScene {
     const y = r.y + dy;
     const pos = this.session.position;
     if (Math.abs(x - r.homeX) > WANDER_RANGE || Math.abs(y - r.homeY) > WANDER_RANGE) return;
-    if (this.map.blocked(x, y) || this.roamerAt(x, y) || (pos.x === x && pos.y === y)) return;
+    if (this.map.blocked(x, y) || this.roamerAt(x, y) || this.npcAt(x, y) || (pos.x === x && pos.y === y)) return;
     r.x = x;
     r.y = y;
     const to = this.feet(x, y);

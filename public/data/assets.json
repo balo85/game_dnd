@@ -34,7 +34,16 @@
     "house_blue": "assets/tiles/oakhaven/house_blue.png",
     "house_brown": "assets/tiles/oakhaven/house_brown.png",
     "temple": "assets/tiles/oakhaven/temple.png",
-    "battle_oakhaven": "assets/tiles/oakhaven/battle.png"
+    "battle_oakhaven": "assets/tiles/oakhaven/battle.png",
+    "warrior_back": "assets/sprites/characters/warrior_back.png",
+    "wizard_back": "assets/sprites/characters/wizard_back.png",
+    "cleric_back": "assets/sprites/characters/cleric_back.png",
+    "quest_marker": "assets/ui/quest_marker.png",
+    "elder_aldous": "assets/sprites/npcs/elder_aldous.png",
+    "spell_fire": "assets/effects/spell_fire.png",
+    "spell_ice": "assets/effects/spell_ice.png",
+    "spell_lightning": "assets/effects/spell_lightning.png",
+    "spell_radiant": "assets/effects/spell_radiant.png"
   },
   "sheets": {
     "portal": {
@@ -57,6 +66,27 @@
     },
     "villager": {
       "path": "assets/sprites/characters/villager.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 9,
+      "walk": true
+    },
+    "warrior": {
+      "path": "assets/sprites/characters/warrior.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 9,
+      "walk": true
+    },
+    "wizard": {
+      "path": "assets/sprites/characters/wizard.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 9,
+      "walk": true
+    },
+    "cleric": {
+      "path": "assets/sprites/characters/cleric.png",
       "frameWidth": 32,
       "frameHeight": 32,
       "fps": 9,
@@ -88,6 +118,7 @@
     "level_up": "assets/audio/sfx/level_up.wav",
     "encounter": "assets/audio/sfx/encounter.wav",
     "flee": "assets/audio/sfx/flee.wav",
-    "defeat": "assets/audio/sfx/defeat.wav"
+    "defeat": "assets/audio/sfx/defeat.wav",
+    "spell_cast": "assets/audio/sfx/spell_cast.wav"
   }
 }

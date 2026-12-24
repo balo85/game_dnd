@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createSession, grantXp, respawn, type GameData } from '../../src/core/session';
-import { classMaxHp, Combat, monsterFighter, playerFighter, type CombatEvent, type Fighter } from '../../src/rules/combat';
-import type { BiomeDef, ClassDef, ItemDef, MapDef, MonsterDef } from '../../src/rules/data';
+import { chooseClass, createSession, gearOf, grantXp, knownWeaknesses, respawn, type GameData, type Session } from '../../src/core/session';
+import { armorClass, classKit, classMaxHp, Combat, monsterFighter, playerFighter, type CombatEvent, type Fighter } from '../../src/rules/combat';
+import type { BiomeDef, ClassDef, ItemDef, MapDef, MonsterDef, PlaceDef } from '../../src/rules/data';
 import { abilityModifier, parseDice, rollDice, seededRng, type Rng } from '../../src/rules/dice';
 import { GridMap, rollGrassEncounter, STEP } from '../../src/rules/world';
 
 const read = <T>(f: string): T => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8')) as T;
 const byId = <T extends { id: string }>(f: string): Record<string, T> => Object.fromEntries(read<T[]>(f).map((r) => [r.id, r]));
-const data: GameData = { classes: byId<ClassDef>('classes'), items: byId<ItemDef>('items'), monsters: byId<MonsterDef>('monsters'), biomes: byId<BiomeDef>('biomes'), maps: { oakhaven: read<MapDef>('maps/oakhaven') } };
+const data: GameData = { classes: byId<ClassDef>('classes'), items: byId<ItemDef>('items'), monsters: byId<MonsterDef>('monsters'), biomes: byId<BiomeDef>('biomes'), maps: { oakhaven: read<MapDef>('maps/oakhaven') }, dialogue: read<GameData['dialogue']>('dialogue'), places: read<PlaceDef[]>('world_map') };
 const { commoner } = data.classes;
 const outskirts = data.biomes.village_outskirts;
 
@@ -21,7 +21,7 @@ const script = (...values: number[]): Rng => () => {
 const PICK = 0;
 const FIRST = [die(20, 20), die(1, 20)];
 const fresh = { hp_factor: 1, exhaustion: 0 };
-const hero = (hp = 8): Fighter => playerFighter(commoner, data.items.pitchfork, hp);
+const hero = (hp = 8): Fighter => playerFighter(commoner, [data.items.pitchfork], hp);
 const foe = (id = 'goblin_scavenger', condition = fresh): Fighter => monsterFighter(data.monsters[id], condition);
 const find = <T extends CombatEvent['type']>(events: CombatEvent[], type: T) => events.filter((e) => e.type === type) as Extract<CombatEvent, { type: T }>[];
 
@@ -74,7 +74,7 @@ describe('combat', () => {
 
   it('multiplies damage on a weakness and rounds down', () => {
     const torch: ItemDef = { ...data.items.pitchfork, damage_type: 'fire' };
-    const c = new Combat(playerFighter(commoner, torch, 8), foe(), script(...FIRST, PICK, die(15, 20), die(3, 8), PICK, die(1, 20)));
+    const c = new Combat(playerFighter(commoner, [torch], 8), foe(), script(...FIRST, PICK, die(15, 20), die(3, 8), PICK, die(1, 20)));
     c.start();
     expect(find(c.act({ type: 'attack' }), 'damage')[0]).toMatchObject({ multiplier: 1.5, amount: 4 });
   });
@@ -188,12 +188,129 @@ describe('Oakhaven map', () => {
   });
 
   it('holds enough visible monsters to reach level 1', () => {
-    expect(spawns.reduce((xp, s) => xp + data.monsters[s.monster].xp_reward, 0)).toBeGreaterThanOrEqual(commoner.xp_to_next);
+    expect(spawns.reduce((xp, s) => xp + data.monsters[s.monster].xp_reward, 0)).toBeGreaterThanOrEqual(commoner.xp_to_next!);
   });
 
   it('draws grass encounters by weight', () => {
     expect(rollGrassEncounter(outskirts, script(0.9))).toBeNull();
     expect(rollGrassEncounter(outskirts, script(0, 0))).toBe('giant_rat');
     expect(rollGrassEncounter(outskirts, script(0, 0.99))).toBe('goblin_scavenger');
+  });
+});
+
+describe('classes', () => {
+  const leveled = (): Session => {
+    const s = createSession(data);
+    grantXp(s, commoner, 150);
+    return s;
+  };
+  const fighter = (id: string, enemy: Fighter, rng: Rng, hp?: number): Combat => {
+    const s = leveled();
+    chooseClass(s, data, id);
+    const cls = data.classes[id];
+    return new Combat(playerFighter(cls, gearOf(s, data), hp ?? s.hp), enemy, rng, classKit(cls, s.level));
+  };
+  const ability = (id: string) => Object.values(data.classes).flatMap((c) => c.abilities).find((a) => a.id === id)!;
+
+  it.each([['warrior', 12, 16, 3], ['wizard', 7, 12, 3], ['cleric', 10, 13, 3]])('%s has the specified hit points, armor and main modifier', (id, hp, ac, mod) => {
+    const cls = data.classes[id];
+    expect(classMaxHp(cls)).toBe(hp);
+    expect(armorClass(cls, Object.values(cls.equipment).map((i) => data.items[i]))).toBe(ac);
+    expect(Math.max(...Object.values(cls.stats).map(abilityModifier))).toBe(mod);
+    expect(cls.abilities.map((a) => a.level)).toEqual([1, 1, 2, 3, 4, 5]);
+    expect(cls.abilities.filter((a) => a.effect).map((a) => a.level)).toEqual([1, 1]);
+  });
+
+  it('is chosen once, at level 1, and marks the next place', () => {
+    expect(() => chooseClass(createSession(data), data, 'warrior')).toThrow();
+    const s = leveled();
+    expect(() => chooseClass(s, data, 'commoner')).toThrow();
+    chooseClass(s, data, 'cleric');
+    expect(s).toMatchObject({ classId: 'cleric', hp: 10, equipment: { weapon: 'mace', backpack: 'adventurers_satchel' }, inventory: { minor_healing_potion: 3 }, knownPlaces: ['village_outskirts', 'whispering_woods'] });
+    expect(() => chooseClass(s, data, 'warrior')).toThrow();
+  });
+
+  it('Power Strike trades accuracy for a second die, then recharges for one turn', () => {
+    // Attack rolls: 10 + 5 - 2 reaches 13. Then the goblin misses, and a plain attack misses.
+    const c = fighter('warrior', { ...foe(), hp: 30 }, script(...FIRST, die(10, 20), die(4, 8), die(5, 6), PICK, die(1, 20), PICK, die(1, 20), PICK, die(1, 20)));
+    c.start();
+    const events = c.act({ type: 'ability', ability: ability('power_strike') });
+    expect(find(events, 'attack')[0]).toMatchObject({ bonus: 3, total: 13, result: 'hit' });
+    expect(find(events, 'damage')[0]).toMatchObject({ amount: 12, extra: { rolls: [5] } });
+    expect(() => c.act({ type: 'ability', ability: ability('power_strike') })).toThrow();
+    c.act({ type: 'attack' });
+    expect(c.options()[0].ready).toBe(true);
+  });
+
+  it('Second Wind heals once and keeps the turn', () => {
+    const c = fighter('warrior', foe(), script(...FIRST, die(6, 10)), 2);
+    c.start();
+    const events = c.act({ type: 'ability', ability: ability('second_wind') });
+    expect(find(events, 'heal')[0]).toMatchObject({ amount: 7, hp: 9 });
+    expect(find(events, 'attack')).toHaveLength(0);
+    expect(c.phase).toBe('PLAYER_TURN');
+    expect(c.options()[1]).toMatchObject({ ready: false, usesLeft: 0 });
+  });
+
+  it('Arcane Bolt ignores armor, uses weaknesses and recharges each element alone', () => {
+    const c = fighter('wizard', { ...foe(), hp: 30 }, script(...FIRST, die(7, 20), die(4, 8), PICK, die(1, 20)));
+    c.start();
+    const events = c.act({ type: 'ability', ability: ability('arcane_bolt'), damageType: 'fire' });
+    expect(find(events, 'attack')[0]).toMatchObject({ total: 12, ac: 12, result: 'hit', spell: true });
+    expect(find(events, 'damage')[0]).toMatchObject({ multiplier: 1.5, amount: 10 });
+    expect(c.options().map((o) => [o.damageType, o.ready])).toEqual([['fire', false], ['ice', true], ['lightning', true], [undefined, true]]);
+  });
+
+  it('Mage Armor lasts for the battle', () => {
+    const c = fighter('wizard', foe(), script(...FIRST, PICK, die(9, 20)));
+    c.start();
+    const events = c.act({ type: 'ability', ability: ability('mage_armor') });
+    expect(find(events, 'armor')[0].ac).toBe(15);
+    expect(find(events, 'attack')[0]).toMatchObject({ total: 13, ac: 15, result: 'miss' });
+  });
+
+  it('Radiant Smite doubles against undead, and only once with a radiant weakness', () => {
+    for (const weaknesses of [[], ['radiant']]) {
+      const c = fighter('cleric', { ...foe(), type: 'undead', hp: 30, weaknesses }, script(...FIRST, die(10, 20), die(2, 6), PICK, die(1, 20)));
+      c.start();
+      expect(find(c.act({ type: 'ability', ability: ability('radiant_smite') }), 'damage')[0]).toMatchObject({ multiplier: 2, amount: 10 });
+    }
+  });
+
+  it('Cure Wounds works twice per battle and spends the turn', () => {
+    const c = fighter('cleric', foe(), script(...FIRST, die(2, 8), PICK, die(1, 20), die(1, 8), PICK, die(1, 20)), 1);
+    c.start();
+    expect(find(c.act({ type: 'ability', ability: ability('cure_wounds') }), 'heal')[0].amount).toBe(5);
+    c.act({ type: 'ability', ability: ability('cure_wounds') });
+    expect(c.options()[1]).toMatchObject({ usesLeft: 0, ready: false });
+  });
+
+  it('gives a commoner no abilities', () => {
+    expect(new Combat(hero(), foe(), Math.random, classKit(commoner, 1)).options()).toEqual([]);
+  });
+
+  it('reveals weaknesses by hitting them, and all of them on defeat', () => {
+    const s = createSession(data);
+    const goblin = data.monsters.goblin_scavenger;
+    expect(knownWeaknesses(s, goblin)).toEqual({ types: [], complete: false });
+    s.foundWeaknesses.goblin_scavenger = ['fire'];
+    expect(knownWeaknesses(s, goblin)).toEqual({ types: ['fire'], complete: false });
+    s.beaten.push('goblin_scavenger');
+    expect(knownWeaknesses(s, goblin)).toEqual({ types: ['radiant', 'fire'], complete: true });
+  });
+});
+
+describe('world', () => {
+  it('has ten places, starting from the village', () => {
+    expect(data.places).toHaveLength(10);
+    expect(data.places[0].id).toBe('village_outskirts');
+  });
+
+  it('puts the elder where the player can talk to him', () => {
+    const map = new GridMap(data.maps.oakhaven);
+    const [elder] = map.def.npcs;
+    expect(map.blocked(elder.x, elder.y)).toBe(false);
+    expect(map.blocked(elder.x, elder.y + 1)).toBe(false);
+    for (const id of ['aldous_call', 'aldous_gift', 'aldous_after', 'summons', ...Object.values(data.classes).filter((c) => c.role_key).map((c) => `aldous_${c.id}`)]) expect(data.dialogue[id]?.length, id).toBeGreaterThan(0);
   });
 });

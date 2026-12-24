@@ -1,0 +1,58 @@
+{
+  "summons": [
+    {
+      "text_key": "dialogue.summons.1"
+    },
+    {
+      "text_key": "dialogue.summons.2"
+    }
+  ],
+  "aldous_call": [
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_call.1"
+    },
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_call.2"
+    },
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_call.3"
+    }
+  ],
+  "aldous_warrior": [
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_warrior.1"
+    }
+  ],
+  "aldous_wizard": [
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_wizard.1"
+    }
+  ],
+  "aldous_cleric": [
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_cleric.1"
+    }
+  ],
+  "aldous_gift": [
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_gift.1"
+    },
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_gift.2"
+    }
+  ],
+  "aldous_after": [
+    {
+      "speaker_key": "npc.elder_aldous.name",
+      "text_key": "dialogue.aldous_after.1"
+    }
+  ]
+}

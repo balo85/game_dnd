@@ -1,7 +1,7 @@
 import type { GameContext } from '../core/context';
 import type { ActionEvent } from '../core/input';
 import { t } from '../core/i18n';
-import type { Fighter, PlayerAction, Side } from '../rules/combat';
+import type { AbilityOption, Fighter, PlayerAction, Side } from '../rules/combat';
 import type { ItemDef } from '../rules/data';
 import { h, img } from './dom';
 import { MenuScreen } from './menu';
@@ -11,7 +11,8 @@ import { meter } from './world';
 
 const DIE_FACE_MS = 60;
 
-export interface DiceView { sides: number; rolls: number[]; math: string; result?: string; tone?: 'good' | 'bad' | 'great' }
+export interface Die { sides: number; value: number }
+export interface DiceView { dice: Die[]; math: string; result?: string; tone?: 'good' | 'bad' | 'great' }
 
 /** Battle interface: status plates, log, action grid and the dice overlay. */
 export class CombatScreen extends MenuScreen {
@@ -19,20 +20,22 @@ export class CombatScreen extends MenuScreen {
   private actions: HTMLElement;
   private plates: Record<Side, { el: HTMLElement; set(f: Fighter): void }>;
   private dice = h('div', 'dice-overlay', { role: 'status' });
-  private spinning: { faces: HTMLElement[]; sides: number; time: number } | null = null;
+  private spinning: { faces: { el: HTMLElement; sides: number }[]; time: number } | null = null;
   private inventory: Record<string, number>;
   private choose: ((a: PlayerAction) => void) | null = null;
   private acknowledge: (() => void) | null = null;
   private onSkip: () => void;
 
-  constructor(ctx: GameContext, inventory: Record<string, number>, onSkip: () => void) {
+  constructor(ctx: GameContext, inventory: Record<string, number>, abilities: (() => AbilityOption[]) | null, onSkip: () => void) {
     super(ctx, 'screen-combat');
     this.inventory = inventory;
     this.onSkip = onSkip;
     this.box = new TextBox(ctx.audio);
     this.plates = { enemy: this.plate('enemy'), player: this.plate('player') };
     const attack = this.button('combat.action.attack', () => this.pick({ type: 'attack' }), 'btn-primary');
-    const ability = this.lockedButton('combat.action.ability', 'combat.no_ability');
+    const ability = abilities
+      ? this.button('combat.action.ability', () => ctx.ui.push(new AbilityScreen(ctx, abilities(), (a) => this.pick(a))))
+      : this.lockedButton('combat.action.ability', 'combat.no_ability');
     const item = this.button('combat.action.item', () => this.openItems());
     const flee = this.button('combat.action.flee', () => this.pick({ type: 'flee' }));
     this.rows = [[attack, ability], [item, flee]];
@@ -81,18 +84,18 @@ export class CombatScreen extends MenuScreen {
   }
 
   /** Starts dice tumbling with random faces. */
-  spin(sides: number, count: number): void {
+  spin(dice: Die[]): void {
     this.el.querySelector('.toast')?.remove();
-    const faces = Array.from({ length: count }, () => h('b'));
-    this.spinning = { faces, sides, time: DIE_FACE_MS };
-    this.dice.replaceChildren(h('div', 'dice-row', {}, ...faces.map((f) => h('span', `die d${sides} rolling`, {}, img(`dice_d${sides}`), f))));
+    const faces = dice.map(({ sides }) => ({ el: h('b'), sides }));
+    this.spinning = { faces, time: DIE_FACE_MS };
+    this.dice.replaceChildren(h('div', 'dice-row', {}, ...faces.map(({ el, sides }) => h('span', `die d${sides} rolling`, {}, img(`dice_d${sides}`), el))));
     this.dice.hidden = false;
     this.tumble();
   }
 
   /** Stops the dice on the real result and shows the sum. */
   settle(view: DiceView): void {
-    this.spinning?.faces.forEach((f, i) => { f.textContent = String(view.rolls[i]); });
+    this.spinning?.faces.forEach((f, i) => { f.el.textContent = String(view.dice[i].value); });
     this.spinning = null;
     this.dice.querySelectorAll('.die').forEach((d) => d.classList.remove('rolling'));
     this.dice.append(h('p', 'dice-math', {}, view.math));
@@ -123,8 +126,7 @@ export class CombatScreen extends MenuScreen {
   }
 
   private tumble(): void {
-    const s = this.spinning!;
-    for (const f of s.faces) f.textContent = String(1 + Math.floor(Math.random() * s.sides));
+    for (const { el, sides } of this.spinning!.faces) el.textContent = String(1 + Math.floor(Math.random() * sides));
   }
 
   private skip(): void {
@@ -173,6 +175,38 @@ export class CombatScreen extends MenuScreen {
         bar.set(f.hp, f.maxHp);
       },
     };
+  }
+}
+
+/** Ability menu. Spent or recharging abilities stay visible but locked. */
+class AbilityScreen extends MenuScreen {
+  constructor(ctx: GameContext, options: AbilityOption[], onUse: (a: PlayerAction) => void) {
+    super(ctx, 'screen-modal');
+    const buttons = options.map(({ ability, damageType, ready, usesLeft }) => {
+      const spent = usesLeft === 0;
+      const el = ready ? this.button(ability.name_key, () => {
+        ctx.ui.close(this);
+        onUse({ type: 'ability', ability, damageType });
+      }) : this.lockedButton(ability.name_key, spent ? 'combat.ability.spent' : 'combat.ability.cooling');
+      const state = usesLeft === null ? t(ready ? 'combat.ability.ready' : 'combat.ability.cooling') : t('combat.ability.uses', { left: usesLeft, uses: ability.uses! });
+      el.classList.add('btn-ability');
+      el.replaceChildren(
+        ...(damageType ? [h('img', 'icon', { src: ctx.assets.images[`spell_${damageType}`], alt: '' })] : []),
+        h('span', '', {}, damageType ? `${t(ability.name_key)}: ${t(`damage.${damageType}`)}` : t(ability.name_key), h('small', '', {}, state)));
+      return el;
+    });
+    const back = this.button('ui.common.back', () => ctx.ui.close(this), 'btn-primary');
+    const columns = buttons.length > 2 ? 2 : 1;
+    for (let i = 0; i < buttons.length; i += columns) this.rows.push(buttons.slice(i, i + columns));
+    this.rows.push([back]);
+    this.el.setAttribute('role', 'dialog');
+    this.el.setAttribute('aria-label', t('combat.ability.title'));
+    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('combat.ability.title')), h('div', columns > 1 ? 'pair' : 'list', {}, ...buttons), back));
+  }
+
+  protected override cancel(): void {
+    this.ctx.audio.playSfx('ui_back');
+    this.ctx.ui.close(this);
   }
 }
 

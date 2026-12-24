@@ -1,0 +1,97 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const map = JSON.parse(readFileSync('public/data/maps/oakhaven.json', 'utf8')) as { rows: string[]; legend: Record<string, { blocked?: boolean }> };
+const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+const STEP = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const;
+type Dir = keyof typeof KEYS;
+
+/** Fails the running test on any console error, missing text or failed request. */
+export function watchProblems(): void {
+  let problems: string[] = [];
+  test.beforeEach(({ page }) => {
+    problems = [];
+    page.on('pageerror', (e) => problems.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' || /^(Missing translation|Audio unavailable)/.test(m.text())) problems.push(m.text()); });
+    page.on('response', (r) => { if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`); });
+  });
+  test.afterEach(() => expect(problems).toEqual([]));
+}
+
+export const shot = (page: Page, info: TestInfo, name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
+export const world = (page: Page) => page.locator('.screen-world');
+export const combat = (page: Page) => page.locator('.screen-combat');
+export const press = (page: Page, dir: Dir) => page.keyboard.press(KEYS[dir], { delay: 50 });
+
+export async function enterVillage(page: Page, seed: number, xp = 0): Promise<void> {
+  await page.goto(`/?seed=${seed}&xp=${xp}`);
+  await page.getByRole('button', { name: 'Gioca come Ospite' }).click();
+  await page.getByRole('button', { name: "Inizia l'avventura" }).click();
+  await page.getByTestId('speed').click();
+  await page.getByRole('button', { name: 'Salta' }).click();
+  await page.getByRole('button', { name: 'Salta il prologo' }).click();
+  await expect(page.locator('.screen-message')).toBeVisible();
+}
+export async function dismissMessages(page: Page): Promise<void> {
+  while (await page.locator('.screen-message').count()) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(60);
+  }
+}
+export const position = (page: Page) => world(page).evaluate((el: HTMLElement) => ({ x: Number(el.dataset.x), y: Number(el.dataset.y) }));
+
+export function route(from: { x: number; y: number }, to: { x: number; y: number }): Dir[] {
+  const seen = new Map<string, Dir[]>([[`${from.x},${from.y}`, []]]);
+  const queue = [from];
+  for (const p of queue) {
+    const path = seen.get(`${p.x},${p.y}`)!;
+    if (p.x === to.x && p.y === to.y) return path;
+    for (const dir of Object.keys(STEP) as Dir[]) {
+      const next = { x: p.x + STEP[dir][0], y: p.y + STEP[dir][1] };
+      const key = `${next.x},${next.y}`;
+      if (seen.has(key) || map.legend[map.rows[next.y]?.[next.x]]?.blocked !== undefined) continue;
+      seen.set(key, [...path, dir]);
+      queue.push(next);
+    }
+  }
+  throw new Error('No route');
+}
+/** Walks towards a tile. Returns false when a fight starts on the way. */
+export async function walkTo(page: Page, to: { x: number; y: number }): Promise<boolean> {
+  let settled = false;
+  for (let i = 0; i < 120; i++) {
+    // One atomic read: a fight can replace the map at any moment.
+    const at = await world(page).evaluateAll((els) => els.map((el) => ({ x: Number((el as HTMLElement).dataset.x), y: Number((el as HTMLElement).dataset.y) }))[0]);
+    if (!at) return false;
+    const path = route(at, to);
+    if (!path.length) {
+      // A buffered press may still move the hero, so arrival counts once two reads agree.
+      if (settled) return true;
+      settled = true;
+      await page.waitForTimeout(250);
+      continue;
+    }
+    settled = false;
+    await press(page, path[0]);
+    await page.waitForTimeout(75);
+  }
+  throw new Error('Walk took too long');
+}
+/** Attacks until the fight is over, drinking a potion when hurt. */
+export async function fight(page: Page): Promise<void> {
+  await expect(combat(page)).toBeVisible();
+  while (await combat(page).count()) {
+    const attack = page.getByRole('button', { name: 'Attacca' });
+    if (await attack.isVisible()) {
+      const hp = Number(/PF (\d+)/.exec((await page.locator('.plate-player').textContent()) ?? '')?.[1]);
+      if (hp <= 3) {
+        await page.getByRole('button', { name: 'Oggetto' }).click();
+        const potion = page.getByRole('button', { name: /Pozione curativa minore/ });
+        if (await potion.count()) await potion.click();
+        else await attack.click();
+      } else await attack.click();
+    } else await page.keyboard.press('Enter');
+    await page.waitForTimeout(40);
+  }
+  await expect(world(page)).toBeVisible();
+}

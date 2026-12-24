@@ -1,6 +1,6 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { MapDef } from '../../src/rules/data';
+import type { AbilityDef, MapDef } from '../../src/rules/data';
 import type { AssetManifest, PrologueData } from '../../src/core/context';
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(`public/${path}`, 'utf8')) as T;
@@ -9,6 +9,7 @@ const prologue = read<PrologueData>('data/prologue.json');
 const locale = read<Record<string, string>>('locales/it.json');
 const tables = ['classes', 'items', 'monsters', 'biomes'].map((f) => read<Record<string, unknown>[]>(`data/${f}.json`));
 const monsters = tables[2] as { id: string; sprite: string }[];
+const extra = ['dialogue', 'world_map'].map((f) => read<unknown>(`data/${f}.json`));
 const maps = globSync('public/data/maps/*.json').map((f) => JSON.parse(readFileSync(f, 'utf8')) as MapDef);
 
 /** Values of every "*_key" field, at any depth. */
@@ -51,7 +52,20 @@ describe('game data', () => {
     // Keys built from a rule result.
     for (const r of ['critical', 'fumble', 'hit', 'miss']) used.add(`combat.result.${r}`);
     for (const side of ['player', 'enemy']) used.add(`combat.initiative.${side}`);
-    for (const k of textKeys([tables, maps])) used.add(k);
+    for (const k of textKeys([tables, maps, extra])) used.add(k);
+    // Labels built from ids and tags in the data.
+    const [classes, items] = tables;
+    for (const a of Object.keys(classes[0].stats as object)) used.add(`stat.${a}`);
+    for (const s of ['weapon', 'head', 'chest', 'boots', 'ring', 'backpack']) used.add(`slot.${s}`);
+    for (const m of tables[2]) {
+      used.add(`monster_type.${m.type as string}`);
+      for (const d of [...(m.weaknesses as string[]), ...(m.attacks as { type: string }[]).map((a) => a.type)]) used.add(`damage.${d}`);
+    }
+    for (const i of items) if (i.damage_type) used.add(`damage.${i.damage_type as string}`);
+    for (const c of classes) for (const a of c.abilities as AbilityDef[]) if (a.effect?.kind === 'spell_attack') for (const d of a.effect.damage_types) {
+      used.add(`damage.${d}`);
+      expect(assets.images).toHaveProperty(`spell_${d}`);
+    }
     prologue.slides.forEach((s) => s.pages.forEach((p) => used.add(p)));
     expect([...used].filter((k) => !(k in locale))).toEqual([]);
     expect(Object.keys(locale).filter((k) => !used.has(k))).toEqual([]);

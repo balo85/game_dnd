@@ -124,14 +124,16 @@ export class Shell {
     };
     const iconButton = (label: string, file: string, name?: Action): HTMLElement => {
       const el = h('button', 'deck-icon', { type: 'button', tabindex: '-1' }, img(file, 'icon'), h('span', '', {}, t(label)));
-      if (name) this.hold(el, name);
-      else el.disabled = true;
+      if (name) {
+        el.dataset.action = name;
+        this.hold(el, name);
+      } else el.disabled = true;
       return el;
     };
     const deck = h('div', 'deck', {},
       pad,
       h('div', 'ab', {}, action('cancel', 'ui.deck.b', 'controls/btn_b', 'round b'), action('confirm', 'ui.deck.a', 'controls/btn_a', 'round a')),
-      h('div', 'deck-bar', {}, iconButton('ui.deck.menu', 'controls/icon_menu', 'menu'), iconButton('ui.deck.bag', 'backpack_icon'), iconButton('ui.deck.map', 'controls/icon_map')));
+      h('div', 'deck-bar', {}, iconButton('ui.deck.menu', 'controls/icon_menu', 'menu'), iconButton('ui.deck.bag', 'backpack_icon'), iconButton('ui.deck.map', 'controls/icon_map', 'map')));
     deck.addEventListener('contextmenu', (e) => e.preventDefault());
     return deck;
   }

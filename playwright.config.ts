@@ -4,7 +4,7 @@ export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
   fullyParallel: true,
-  workers: 4,
+  workers: 6,
   use: { baseURL: 'http://127.0.0.1:4179', channel: 'chrome' },
   webServer: { command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4179 --strictPort', url: 'http://127.0.0.1:4179', reuseExistingServer: false },
   projects: [

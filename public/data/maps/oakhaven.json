@@ -83,5 +83,8 @@
     { "id": "goblin_square", "monster": "goblin_scavenger", "x": 14, "y": 6 },
     { "id": "goblin_lane", "monster": "goblin_scavenger", "x": 21, "y": 10 },
     { "id": "wolf_south", "monster": "wolf", "x": 12, "y": 21 }
+  ],
+  "npcs": [
+    { "id": "elder_aldous", "name_key": "npc.elder_aldous.name", "sprite": "elder_aldous", "x": 13, "y": 6, "min_level": 1 }
   ]
 }

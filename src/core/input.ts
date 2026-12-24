@@ -1,7 +1,7 @@
 import { Emitter } from './events';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
-export type Action = Direction | 'confirm' | 'cancel' | 'menu' | 'speed';
+export type Action = Direction | 'confirm' | 'cancel' | 'menu' | 'map' | 'speed';
 export type InputDevice = 'keyboard' | 'touch' | 'mouse';
 export interface ActionEvent {
   action: Action;
@@ -104,7 +104,7 @@ export class InputManager {
     });
     let start: { id: number; x: number; y: number } | null = null;
     stage.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' || (e.target as Element).closest('input')) return;
+      if (e.pointerType === 'mouse' || (e.target as Element).closest('input, .scroll')) return;
       start = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
     window.addEventListener('pointermove', (e) => {
