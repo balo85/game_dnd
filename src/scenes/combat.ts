@@ -1,0 +1,229 @@
+import { t } from '../core/i18n';
+import { currentSession, grantXp, respawn, type Session } from '../core/session';
+import { Combat, monsterFighter, playerFighter, RESISTANCE_MULTIPLIER, type CombatEvent, type Side } from '../rules/combat';
+import type { ClassDef, MonsterDef } from '../rules/data';
+import type { Roll } from '../rules/dice';
+import { CombatScreen, type DiceView } from '../ui/combat';
+import { backdropScroll, BackdropScene } from './base';
+import type { CombatRequest } from './overworld';
+
+/** Where fighters stand on the 360x640 backdrop (bottom centre). */
+const STAND = { enemy: { x: 268, y: 402 }, player: { x: 92, y: 568 } };
+const FIGHTER_SCALE = 2;
+
+const signed = (n: number): string => (n < 0 ? `− ${-n}` : `+ ${n}`);
+
+/** Plays a fight: the rules decide what happens, this scene shows it. */
+export class CombatScene extends BackdropScene {
+  private session!: Session;
+  private request!: CombatRequest;
+  private cls!: ClassDef;
+  private monster!: MonsterDef;
+  private combat!: Combat;
+  private screen!: CombatScreen;
+  private sprites!: Record<Side, Phaser.GameObjects.Image>;
+  private pending: { left: number; resolve: () => void } | null = null;
+
+  constructor() {
+    super('combat');
+  }
+
+  init(request: CombatRequest): void {
+    this.request = request;
+    this.pending = null;
+  }
+
+  create(): void {
+    this.setup();
+    const { data, ui } = this.ctx;
+    this.session = currentSession();
+    this.cls = data.classes[this.session.classId];
+    this.monster = data.monsters[this.request.monster];
+    const biome = data.biomes[this.session.position.biome];
+    if (!this.session.unlockedBestiary.includes(this.monster.id)) this.session.unlockedBestiary.push(this.monster.id);
+
+    this.add.image(0, 0, biome.battle_background).setOrigin(0);
+    this.emitter('embers').setFrequency(140);
+    this.sprites = {
+      enemy: this.add.image(STAND.enemy.x + 150, STAND.enemy.y, this.monster.id).setOrigin(0.5, 1).setScale(FIGHTER_SCALE),
+      player: this.add.image(STAND.player.x - 180, STAND.player.y, this.cls.battle_sprite).setOrigin(0.5, 1).setScale(FIGHTER_SCALE),
+    };
+    for (const side of ['enemy', 'player'] as const) this.tweens.add({ targets: this.sprites[side], x: STAND[side].x, duration: 480, ease: 'Cubic.out' });
+
+    this.combat = new Combat(playerFighter(this.cls, data.items[this.cls.weapon], this.session.hp), monsterFighter(this.monster, biome.condition), this.session.rng);
+    this.screen = new CombatScreen(this.ctx, this.session.inventory, () => { if (this.pending) this.pending.left = 0; });
+    this.syncPlates();
+    ui.reset(this.screen);
+    this.cameras.main.fadeIn(250);
+    void this.run();
+  }
+
+  override update(_time: number, delta: number): void {
+    // Waits run on game time and stop while a menu covers the fight.
+    if (!this.pending || this.ctx.ui.top !== this.screen) return;
+    this.pending.left -= delta * this.ctx.settings.value.speed;
+    if (this.pending.left > 0) return;
+    const { resolve } = this.pending;
+    this.pending = null;
+    resolve();
+  }
+
+  /** Pause in game time. Confirm ends it early. */
+  private wait(ms: number): Promise<void> {
+    return new Promise((resolve) => { this.pending = { left: ms, resolve }; });
+  }
+
+  private get monsterName(): string {
+    return t(this.monster.name_key);
+  }
+
+  private async run(): Promise<void> {
+    this.screen.log(t('combat.start', { monster: this.monsterName }));
+    await this.wait(1100);
+    const penalty = this.combat.enemy.d20Modifier;
+    if (penalty) {
+      this.screen.log(t('combat.weakened', { penalty: `−${-penalty}` }));
+      await this.wait(1500);
+    }
+    await this.play(this.combat.start());
+    while (!this.combat.outcome) {
+      const action = await this.screen.chooseAction();
+      if (action.type === 'item') this.session.inventory[action.item.id] -= 1;
+      await this.play(this.combat.act(action));
+      this.session.hp = this.combat.player.hp;
+    }
+    await this.finish();
+  }
+
+  private async play(events: CombatEvent[]): Promise<void> {
+    for (const e of events) {
+      if (e.type === 'initiative') {
+        this.screen.log(t(`combat.initiative.${e.first}`, { player: e.player, enemy: e.enemy, monster: this.monsterName }));
+        await this.wait(1300);
+      } else if (e.type === 'attack') await this.showAttack(e);
+      else if (e.type === 'damage') await this.showDamage(e);
+      else if (e.type === 'heal') await this.showHeal(e);
+      else if (e.type === 'flee') await this.showFlee(e);
+    }
+  }
+
+  private async rollDice(view: DiceView, hold = 750): Promise<void> {
+    this.ctx.audio.playSfx('dice_roll');
+    this.screen.spin(view.sides, view.rolls.length);
+    await this.wait(600);
+    this.screen.settle(view);
+    await this.wait(hold);
+    this.screen.clearDice();
+  }
+
+  private async showAttack(e: Extract<CombatEvent, { type: 'attack' }>): Promise<void> {
+    const attacker = this.combat[e.side];
+    this.screen.log(t('combat.attacks', { name: t(attacker.nameKey), attack: t(e.nameKey) }));
+    await this.wait(500);
+    const good = e.result === 'hit' || e.result === 'critical';
+    const math = t('combat.dice.versus_ac', { math: `${e.d20} ${signed(e.bonus)} = ${e.total}`, ac: e.ac });
+    await this.rollDice({ sides: 20, rolls: [e.d20], math, result: t(`combat.result.${e.result}`), tone: e.result === 'critical' ? 'great' : good ? 'good' : 'bad' });
+    this.lunge(e.side);
+    await this.wait(130);
+    this.ctx.audio.playSfx(good ? (e.result === 'critical' ? 'critical_hit' : 'sword_hit') : 'attack_miss');
+    if (good) this.recoil(e.side === 'player' ? 'enemy' : 'player', e.result === 'critical');
+    else await this.wait(350);
+  }
+
+  private rollMath(roll: Roll): string {
+    const sum = roll.rolls.join(' + ') + (roll.bonus ? ` ${signed(roll.bonus)}` : '');
+    return sum === String(roll.total) ? sum : `${sum} = ${roll.total}`;
+  }
+
+  private async showDamage(e: Extract<CombatEvent, { type: 'damage' }>): Promise<void> {
+    const weak = e.multiplier > 1;
+    const math = this.rollMath(e.roll) + (e.multiplier === 1 ? '' : ` × ${String(e.multiplier).replace('.', ',')} = ${e.amount}`);
+    await this.wait(200);
+    await this.rollDice({
+      sides: e.roll.sides, rolls: e.roll.rolls, math: t('combat.dice.damage', { math }),
+      result: weak ? t('combat.result.weakness') : e.multiplier <= RESISTANCE_MULTIPLIER ? t('combat.result.resistance') : undefined, tone: weak ? 'great' : 'bad',
+    }, 550);
+    this.setHp(e.target, e.hp);
+    this.pop(e.target, `-${e.amount}`, 'hurt');
+    this.screen.log(t('combat.damage', { name: t(this.combat[e.target].nameKey), amount: e.amount }));
+    await this.wait(900);
+  }
+
+  private async showHeal(e: Extract<CombatEvent, { type: 'heal' }>): Promise<void> {
+    this.screen.log(t('combat.uses_item', { item: t(this.ctx.data.items[e.itemId].name_key) }));
+    await this.wait(500);
+    await this.rollDice({ sides: e.roll.sides, rolls: e.roll.rolls, math: t('combat.dice.heal', { math: this.rollMath(e.roll) }) }, 600);
+    this.ctx.audio.playSfx('heal');
+    this.setHp(e.target, e.hp);
+    this.pop(e.target, `+${e.amount}`, 'healed');
+    this.screen.log(t('combat.heals', { amount: e.amount }));
+    await this.wait(900);
+  }
+
+  private async showFlee(e: Extract<CombatEvent, { type: 'flee' }>): Promise<void> {
+    this.screen.log(t('combat.flee_try'));
+    await this.wait(400);
+    const math = t('combat.dice.versus_dc', { math: `${e.d20} ${signed(e.bonus)} = ${e.total}`, dc: e.dc });
+    await this.rollDice({ sides: 20, rolls: [e.d20], math, result: t(e.success ? 'combat.result.success' : 'combat.result.failure'), tone: e.success ? 'good' : 'bad' });
+    this.screen.log(t(e.success ? 'combat.flee_success' : 'combat.flee_fail', { monster: this.monsterName }));
+    if (e.success) {
+      this.ctx.audio.playSfx('flee');
+      this.tweens.add({ targets: this.sprites.player, x: -160, duration: 420, ease: 'Quad.in' });
+    }
+    await this.wait(900);
+  }
+
+  private async finish(): Promise<void> {
+    const s = this.session;
+    s.hp = this.combat.player.hp;
+    if (this.combat.outcome === 'victory') {
+      this.tweens.add({ targets: this.sprites.enemy, y: STAND.enemy.y + 60, alpha: 0, duration: 500, ease: 'Quad.in' });
+      this.ctx.audio.playMusic('victory');
+      if (this.request.spawnId) s.defeated.push(this.request.spawnId);
+      const levelUp = grantXp(s, this.cls, this.monster.xp_reward);
+      await this.screen.prompt(t('combat.victory', { monster: this.monsterName, xp: this.monster.xp_reward }));
+      if (levelUp) {
+        this.ctx.audio.playSfx('level_up');
+        this.setHp('player', s.hp);
+        await this.screen.prompt(t('combat.level_up', { level: s.level }));
+      }
+    } else if (this.combat.outcome === 'defeat') {
+      this.tweens.add({ targets: this.sprites.player, y: STAND.player.y + 120, alpha: 0, duration: 700, ease: 'Quad.in' });
+      this.ctx.audio.playSfx('defeat');
+      await this.screen.prompt(t('combat.defeat'));
+      respawn(s, this.cls);
+    }
+    const cam = this.cameras.main;
+    cam.once('camerafadeoutcomplete', () => this.scene.start('overworld'));
+    cam.fadeOut((this.combat.outcome === 'defeat' ? 900 : 300) / this.ctx.settings.value.speed);
+  }
+
+  // --- Presentation helpers ---
+
+  private syncPlates(): void {
+    this.screen.setFighter('player', this.combat.player);
+    this.screen.setFighter('enemy', this.combat.enemy);
+  }
+
+  /** The rules run ahead of the animation, so plates show the HP of the event being played. */
+  private setHp(side: Side, hp: number): void {
+    this.screen.setFighter(side, { ...this.combat[side], hp });
+  }
+
+  private pop(side: Side, text: string, className: string): void {
+    const y = STAND[side].y - (side === 'enemy' ? 120 : 190) - backdropScroll(this.scale.height);
+    this.screen.popNumber(STAND[side].x, y, text, className);
+  }
+
+  private lunge(side: Side): void {
+    const dir = side === 'player' ? 1 : -1;
+    this.tweens.add({ targets: this.sprites[side], x: STAND[side].x + 26 * dir, y: STAND[side].y - 12 * dir, duration: 110, yoyo: true, ease: 'Quad.out' });
+  }
+
+  private recoil(side: Side, strong: boolean): void {
+    const sprite = this.sprites[side];
+    if (this.calm) return;
+    this.tweens.add({ targets: sprite, alpha: 0.25, duration: 60, yoyo: true, repeat: 2, onComplete: () => sprite.setAlpha(1) });
+    this.cameras.main.shake((strong ? 260 : 140) / this.ctx.settings.value.speed, strong ? 0.014 : 0.006);
+  }
+}

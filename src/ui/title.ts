@@ -13,10 +13,11 @@ export class TitleScreen extends MenuScreen {
     const signIn = this.lockedButton('ui.title.sign_in');
     const signUp = this.lockedButton('ui.title.sign_up');
     const settings = this.button('ui.title.settings', () => this.menu());
-    this.rows = [[guest], [signIn, signUp], [settings]];
+    const credits = this.button('ui.title.credits', () => ctx.ui.push(new CreditsScreen(ctx)));
+    this.rows = [[guest], [signIn, signUp], [settings, credits]];
     this.el.append(
       h('h1', 'logo', { 'aria-label': t('app.title') }, h('span', 'logo-top', {}, t('app.title.top')), h('span', 'logo-main', {}, t('app.title.main'))),
-      h('nav', 'title-menu', {}, guest, h('div', 'pair', {}, signIn, signUp), settings),
+      h('nav', 'title-menu', {}, guest, h('div', 'pair', {}, signIn, signUp), h('div', 'pair', {}, settings, credits)),
     );
   }
 
@@ -25,17 +26,19 @@ export class TitleScreen extends MenuScreen {
   }
 }
 
-/** Closing card of the playable content. */
-export class PrologueEndScreen extends MenuScreen {
-  constructor(ctx: GameContext, onReplay: () => void, onTitle: () => void) {
+/** Licence notices required by the material the game includes. */
+class CreditsScreen extends MenuScreen {
+  constructor(ctx: GameContext) {
     super(ctx, 'screen-modal');
-    const replay = this.button('ui.end.replay', onReplay);
-    const title = this.button('ui.end.title_menu', onTitle, 'btn-primary');
-    this.rows = [[title], [replay]];
-    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('ui.end.title')), h('p', '', {}, t('ui.end.body')), title, replay));
+    const back = this.button('ui.common.back', () => ctx.ui.close(this), 'btn-primary');
+    this.rows = [[back]];
+    this.el.setAttribute('role', 'dialog');
+    this.el.setAttribute('aria-label', t('ui.credits.title'));
+    this.el.append(h('div', 'panel dialog credits', {}, h('h2', '', {}, t('ui.credits.title')), h('p', '', {}, t('ui.credits.srd')), back));
   }
 
-  protected override menu(): void {
-    this.ctx.ui.push(new SettingsScreen(this.ctx));
+  protected override cancel(): void {
+    this.ctx.audio.playSfx('ui_back');
+    this.ctx.ui.close(this);
   }
 }

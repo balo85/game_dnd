@@ -1,0 +1,4 @@
+[
+  { "id": "pitchfork", "name_key": "item.pitchfork.name", "type": "weapon", "slot": "weapon", "ability": "str", "damage_dice": "1d8", "damage_type": "physical" },
+  { "id": "minor_healing_potion", "name_key": "item.minor_healing_potion.name", "type": "consumable", "heal_dice": "2d4+2" }
+]

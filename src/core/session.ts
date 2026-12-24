@@ -1,15 +1,78 @@
+import { classMaxHp } from '../rules/combat';
+import type { BiomeDef, ClassDef, ItemDef, MapDef, MonsterDef } from '../rules/data';
+import { seededRng, type Rng } from '../rules/dice';
+import type { Direction } from './input';
+
+/** Highest level that exists so far. */
+export const MAX_LEVEL = 1;
+
+/** Content tables, indexed by id. */
+export interface GameData {
+  classes: Record<string, ClassDef>;
+  items: Record<string, ItemDef>;
+  monsters: Record<string, MonsterDef>;
+  biomes: Record<string, BiomeDef>;
+  maps: Record<string, MapDef>;
+}
+
+export interface Position { biome: string; x: number; y: number; facing: Direction }
+
 /** Player session. Guest is the only mode, and it lives in memory. */
 export interface Session {
   mode: 'guest';
-  prologueSeen: boolean;
+  rng: Rng;
+  classId: string;
+  level: number;
+  xp: number;
+  hp: number;
+  inventory: Record<string, number>;
+  position: Position;
+  lastSafeHub: Position;
+  /** Ids of map monsters already beaten. */
+  defeated: string[];
+  /** Monster ids met at least once. */
+  unlockedBestiary: string[];
+  introSeen: boolean;
+  levelUpSeen: boolean;
+  /** Set when the player wakes up after a defeat. */
+  justRespawned: boolean;
+}
+
+export function createSession(data: GameData, rng: Rng = Math.random): Session {
+  const cls = data.classes.commoner;
+  const biome = data.biomes.village_outskirts;
+  const start: Position = { biome: biome.id, ...data.maps[biome.map].start };
+  return {
+    mode: 'guest', rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory },
+    position: { ...start }, lastSafeHub: { ...start }, defeated: [], unlockedBestiary: [], introSeen: false, levelUpSeen: false, justRespawned: false,
+  };
+}
+
+/** Adds experience up to the level cap. Returns true on a level up, which also restores HP. */
+export function grantXp(s: Session, cls: ClassDef, amount: number): boolean {
+  if (s.level >= MAX_LEVEL) return false;
+  s.xp = Math.min(cls.xp_to_next, s.xp + amount);
+  if (s.xp < cls.xp_to_next) return false;
+  s.level += 1;
+  s.hp = classMaxHp(cls);
+  return true;
+}
+
+/** Defeat costs nothing but the walk back: full HP at the last safe place. */
+export function respawn(s: Session, cls: ClassDef): void {
+  s.hp = classMaxHp(cls);
+  s.position = { ...s.lastSafeHub };
+  s.justRespawned = true;
 }
 
 let session: Session | null = null;
 
 const warnBeforeUnload = (e: BeforeUnloadEvent): void => e.preventDefault();
 
-export function startGuestSession(): Session {
-  session = { mode: 'guest', prologueSeen: false };
+export function startGuestSession(data: GameData): Session {
+  // ?seed=N makes the dice repeatable, to reproduce a fight.
+  const seed = new URLSearchParams(location.search).get('seed');
+  session = createSession(data, seed === null ? Math.random : seededRng(Number(seed)));
   window.addEventListener('beforeunload', warnBeforeUnload);
   return session;
 }
@@ -19,6 +82,7 @@ export function endSession(): void {
   window.removeEventListener('beforeunload', warnBeforeUnload);
 }
 
-export function currentSession(): Session | null {
+export function currentSession(): Session {
+  if (!session) throw new Error('No active session');
   return session;
 }

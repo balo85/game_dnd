@@ -2,6 +2,8 @@ import type { ActionEvent } from '../core/input';
 
 export interface Screen {
   readonly el: HTMLElement;
+  /** Runs every frame while the screen is on top. `dt` is game time in seconds. */
+  update?(dt: number): void;
   /** Receives actions while the screen is on top. */
   onAction(e: ActionEvent): void;
   /** Called when the screen becomes the top one: on open, and again when a cover closes. */
@@ -54,6 +56,10 @@ export class UiStack {
       s.onClose?.();
     }
     this.push(screen);
+  }
+
+  update(dt: number): void {
+    this.top?.update?.(dt);
   }
 
   dispatch(e: ActionEvent): void {

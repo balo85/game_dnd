@@ -1,9 +1,10 @@
 import type { AudioManager } from './audio';
 import type { InputManager } from './input';
 import type { SettingsStore } from './settings';
+import type { GameData } from './session';
 import type { UiStack } from '../ui/stack';
 
-export interface SheetDef { path: string; frameWidth: number; frameHeight: number; fps: number }
+export interface SheetDef { path: string; frameWidth: number; frameHeight: number; fps: number; /** Rows are down, left, right and up walk cycles. */ walk?: boolean }
 export interface AssetManifest {
   images: Record<string, string>;
   sheets: Record<string, SheetDef>;
@@ -15,6 +16,7 @@ export interface AssetManifest {
 export interface GameContext {
   assets: AssetManifest;
   prologue: PrologueData;
+  data: GameData;
   settings: SettingsStore;
   input: InputManager;
   audio: AudioManager;

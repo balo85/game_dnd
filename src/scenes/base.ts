@@ -16,8 +16,8 @@ export function backdropScroll(stageHeight: number): number {
   return Math.round((STAGE_MAX_HEIGHT - stageHeight) * 0.89);
 }
 
-/** Scene that shows a 360x640 backdrop and follows the game speed setting. */
-export abstract class BackdropScene extends Phaser.Scene {
+/** Scene that shares the game services and follows the game speed setting. */
+export abstract class GameScene extends Phaser.Scene {
   protected ctx!: GameContext;
   protected readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -30,7 +30,7 @@ export abstract class BackdropScene extends Phaser.Scene {
       this.anims.globalTimeScale = s;
     };
     const resize = (): void => {
-      this.cameras.main.setSize(STAGE_WIDTH, this.scale.height).setScroll(0, backdropScroll(this.scale.height));
+      this.cameras.main.setSize(STAGE_WIDTH, this.scale.height);
       this.onStageResize();
     };
     const off = this.ctx.settings.changed.on(speed);
@@ -47,5 +47,12 @@ export abstract class BackdropScene extends Phaser.Scene {
 
   protected emitter(kind: ParticleKind): Phaser.GameObjects.Particles.ParticleEmitter {
     return this.add.particles(0, 0, 'spark', { ...PARTICLES[kind], advance: 2500 });
+  }
+}
+
+/** Scene staged on a 360x640 backdrop. */
+export abstract class BackdropScene extends GameScene {
+  protected override onStageResize(): void {
+    this.cameras.main.setScroll(0, backdropScroll(this.scale.height));
   }
 }

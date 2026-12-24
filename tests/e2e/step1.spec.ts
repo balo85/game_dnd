@@ -40,11 +40,7 @@ test('guest plays the prologue to the end', async ({ page }, info) => {
     await confirm();
     if (i < 10) await expect.poll(() => storyText(page)).not.toBe(text);
   }
-  await expect(page.getByRole('heading', { name: 'Fine del prologo' })).toBeVisible();
-  await page.waitForTimeout(500);
-  await shot(page, info, '20-end');
-  await page.getByRole('button', { name: 'Torna al menu' }).click();
-  await expect(page.getByRole('button', { name: 'Gioca come Ospite' })).toBeVisible();
+  await expect(page.locator('.screen-world')).toBeVisible();
 });
 
 test('sign-in and sign-up stay locked', async ({ page }) => {
@@ -89,9 +85,7 @@ test('skipping asks first, and pausing freezes the text', async ({ page }) => {
   await expect(page.locator('.story-box.complete')).toBeVisible();
   await page.getByRole('button', { name: 'Salta' }).click();
   await page.getByRole('button', { name: 'Salta il prologo' }).click();
-  await expect(page.getByRole('heading', { name: 'Fine del prologo' })).toBeVisible();
-  await page.getByRole('button', { name: 'Rivedi il prologo' }).click();
-  await expect(page.locator('.screen-story')).toBeVisible();
+  await expect(page.locator('.screen-world')).toBeVisible();
 });
 
 test('music and effects reach the output, and muting silences them', async ({ page }) => {
@@ -135,6 +129,8 @@ test.describe('desktop only', () => {
     await page.keyboard.press('d');
     await expect(page.getByRole('button', { name: 'Registrati' })).toBeFocused();
     await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('button', { name: 'Crediti' })).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('Space');
     const panel = page.getByRole('dialog', { name: 'Impostazioni' });
     await expect(panel).toBeVisible();

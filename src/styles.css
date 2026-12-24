@@ -77,6 +77,7 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .panel h2 { font-weight: 400; font-size: calc(var(--u) * 27); line-height: 1; text-align: center; color: var(--gold); padding-bottom: calc(var(--u) * 2); }
 .panel p { font-size: calc(var(--u) * 20); line-height: 1.15; text-align: center; padding-bottom: calc(var(--u) * 4); text-wrap: balance; }
 .dialog { width: calc(var(--u) * 316); }
+.panel.credits p { font-size: calc(var(--u) * 16); text-align: left; text-wrap: wrap; overflow-wrap: anywhere; }
 .row { display: flex; align-items: center; gap: calc(var(--u) * 6); }
 .row-label { width: calc(var(--u) * 92); flex: none; font-size: calc(var(--u) * 20); line-height: 1; }
 .toggle { width: calc(var(--u) * 54); flex: none; font-size: calc(var(--u) * 20); padding: 0; }
@@ -91,7 +92,7 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .slider.muted { opacity: 0.45; }
 
 /* --- Cutscene --- */
-.screen-story { cursor: pointer; }
+.screen-story, .screen-message { cursor: pointer; }
 .story-box {
   position: absolute; inset: auto calc(var(--u) * 6) calc(var(--u) * 6); height: calc(var(--u) * 104); display: grid; align-items: center;
   border: calc(var(--u) * 12) solid transparent; border-image: url('/assets/ui/frames/dialog_box.png') 16 fill / calc(var(--u) * 16) stretch;
@@ -99,9 +100,47 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .story-box p { font-size: calc(var(--u) * 22); line-height: 1.12; padding: 0 calc(var(--u) * 5); }
 .untyped { visibility: hidden; }
 .next-arrow { position: absolute; right: 0; bottom: 0; border-top: calc(var(--u) * 7) solid var(--gold); border-inline: calc(var(--u) * 6) solid transparent; visibility: hidden; animation: bob 0.7s steps(2) infinite; }
-.complete .next-arrow { visibility: visible; }
+.complete:not(.no-arrow) .next-arrow { visibility: visible; }
 @keyframes bob { 50% { translate: 0 calc(var(--u) * 3); } }
 .skip { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * 6); min-height: max(40px, calc(var(--u) * 36)); font-size: calc(var(--u) * 18); opacity: 0.9; }
+
+/* --- Status plates --- */
+.plate { position: absolute; padding: calc(var(--u) * 5) calc(var(--u) * 8); background: #0f1230e6; border: calc(var(--u) * 2) solid var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 2) #4a5a9a; font-size: calc(var(--u) * 17); line-height: 1.05; }
+.plate b { font-weight: 400; color: var(--gold); }
+.plate-line { display: flex; justify-content: space-between; gap: calc(var(--u) * 8); }
+.meter { height: calc(var(--u) * 8); margin: calc(var(--u) * 2) 0; border: calc(var(--u) * 1.5) solid var(--ink); background: #3a305e; }
+.meter i { display: block; height: 100%; background: #5fd068; transition: width 0.35s steps(8); }
+.meter.low i { background: #f0553c; }
+.meter.xp { height: calc(var(--u) * 6); }
+.meter.xp i { background: #58a8f0; }
+.hud { left: calc(var(--u) * 6); top: calc(var(--u) * 6); width: calc(var(--u) * 158); pointer-events: none; transition: opacity 0.2s; }
+.hud.faded { opacity: 0.35; }
+.objective { font-size: calc(var(--u) * 15); color: #d8d0ec; padding-top: calc(var(--u) * 2); }
+
+/* --- Combat --- */
+[hidden] { display: none !important; }
+.plate-enemy { left: calc(var(--u) * 6); top: calc(var(--u) * 6); width: calc(var(--u) * 182); }
+.plate-player { right: calc(var(--u) * 6); bottom: max(calc(var(--u) * 116), calc(var(--u) * 20 + 96px)); width: calc(var(--u) * 158); }
+.combat-actions { position: absolute; inset: auto calc(var(--u) * 6) calc(var(--u) * 6); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 6); }
+.dice-overlay { position: absolute; left: 50%; top: 40%; translate: -50% -50%; display: grid; justify-items: center; gap: calc(var(--u) * 5); min-width: calc(var(--u) * 210); max-width: 96%; padding: calc(var(--u) * 12); background: #05030ce0; border: calc(var(--u) * 2) solid var(--gold); text-align: center; z-index: 1; }
+.dice-row { display: flex; justify-content: center; gap: calc(var(--u) * 6); }
+.die { position: relative; width: calc(var(--u) * 72); height: calc(var(--u) * 72); display: grid; place-items: center; }
+.die:not(.d20) { width: calc(var(--u) * 60); height: calc(var(--u) * 60); }
+.die img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.die b { position: relative; font-weight: 400; font-size: calc(var(--u) * 27); line-height: 1; color: #fff; text-shadow: 0 0 calc(var(--u) * 2) #000, 0 calc(var(--u) * 2) 0 #000, calc(var(--u) * 1) 0 0 #000, calc(var(--u) * -1) 0 0 #000; }
+.die.d20 b, .die.d4 b { top: calc(var(--u) * 6); }
+.rolling { animation: hop 0.24s steps(4) infinite; }
+.rolling img { animation: tumble 0.32s steps(4) infinite; }
+@keyframes tumble { to { rotate: 360deg; } }
+@keyframes hop { 50% { translate: 0 calc(var(--u) * -8); } }
+.dice-math { font-size: calc(var(--u) * 21); line-height: 1; }
+.dice-result { font-size: calc(var(--u) * 26); line-height: 1; color: #ff8a78; }
+.dice-result.good { color: #8fe0a0; }
+.dice-result.great { color: var(--gold); }
+.pop { position: absolute; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); translate: -50% 0; font-weight: 400; font-size: calc(var(--u) * 34); line-height: 1; animation: pop 0.9s ease-out forwards; pointer-events: none; text-shadow: 0 calc(var(--u) * 2) 0 var(--ink), calc(var(--u) * 2) 0 0 var(--ink), calc(var(--u) * -2) 0 0 var(--ink), 0 calc(var(--u) * -2) 0 var(--ink); }
+.pop.hurt { color: #ff6a50; }
+.pop.healed { color: #8fe0a0; }
+@keyframes pop { 0% { opacity: 0; transform: scale(0.4); } 20% { opacity: 1; transform: scale(1.2); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(var(--u) * -34)); } }
 
 /* --- HUD badges --- */
 .badges { position: absolute; right: calc(var(--u) * 6); top: calc(var(--u) * 6); display: flex; gap: calc(var(--u) * 4); }
@@ -153,4 +192,4 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .hints li { display: grid; grid-template-columns: 76px auto; align-items: center; gap: 12px; font-size: 21px; color: #d8d0ec; }
 .hints li img { justify-self: center; }
 
-@media (prefers-reduced-motion: reduce) { .next-arrow { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .next-arrow, .rolling, .rolling img { animation: none; } }

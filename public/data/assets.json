@@ -14,18 +14,60 @@
     "malakor": "assets/cutscene/malakor.png",
     "malakor_reach": "assets/cutscene/malakor_reach.png",
     "villager_back": "assets/cutscene/villager_back.png",
-    "goblin_scavenger": "assets/sprites/monsters/goblin_scavenger.png",
-    "wolf": "assets/sprites/monsters/wolf.png",
-    "giant_rat": "assets/sprites/monsters/giant_rat.png"
+    "grass_1": "assets/tiles/oakhaven/grass_1.png",
+    "grass_2": "assets/tiles/oakhaven/grass_2.png",
+    "grass_3": "assets/tiles/oakhaven/grass_3.png",
+    "path_1": "assets/tiles/oakhaven/path_1.png",
+    "path_2": "assets/tiles/oakhaven/path_2.png",
+    "edge_n": "assets/tiles/oakhaven/edge_n.png",
+    "edge_e": "assets/tiles/oakhaven/edge_e.png",
+    "edge_s": "assets/tiles/oakhaven/edge_s.png",
+    "edge_w": "assets/tiles/oakhaven/edge_w.png",
+    "tall_grass": "assets/tiles/oakhaven/tall_grass.png",
+    "scorched": "assets/tiles/oakhaven/scorched.png",
+    "tree": "assets/tiles/oakhaven/tree.png",
+    "fence": "assets/tiles/oakhaven/fence.png",
+    "rubble": "assets/tiles/oakhaven/rubble.png",
+    "barricade": "assets/tiles/oakhaven/barricade.png",
+    "well": "assets/tiles/oakhaven/well.png",
+    "house_red": "assets/tiles/oakhaven/house_red.png",
+    "house_blue": "assets/tiles/oakhaven/house_blue.png",
+    "house_brown": "assets/tiles/oakhaven/house_brown.png",
+    "temple": "assets/tiles/oakhaven/temple.png",
+    "battle_oakhaven": "assets/tiles/oakhaven/battle.png"
   },
   "sheets": {
-    "portal": { "path": "assets/cutscene/portal.png", "frameWidth": 112, "frameHeight": 150, "fps": 10 },
-    "flame_large": { "path": "assets/cutscene/flame_large.png", "frameWidth": 32, "frameHeight": 48, "fps": 11 },
-    "flame_small": { "path": "assets/cutscene/flame_small.png", "frameWidth": 16, "frameHeight": 24, "fps": 12 }
+    "portal": {
+      "path": "assets/cutscene/portal.png",
+      "frameWidth": 112,
+      "frameHeight": 150,
+      "fps": 10
+    },
+    "flame_large": {
+      "path": "assets/cutscene/flame_large.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "fps": 11
+    },
+    "flame_small": {
+      "path": "assets/cutscene/flame_small.png",
+      "frameWidth": 16,
+      "frameHeight": 24,
+      "fps": 12
+    },
+    "villager": {
+      "path": "assets/sprites/characters/villager.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "fps": 9,
+      "walk": true
+    }
   },
   "music": {
     "title": "assets/audio/music/theme_title",
-    "prologue": "assets/audio/music/theme_prologue"
+    "prologue": "assets/audio/music/theme_prologue",
+    "battle": "assets/audio/music/theme_battle",
+    "victory": "assets/audio/music/theme_victory"
   },
   "sfx": {
     "ui_move": "assets/audio/sfx/ui_move.wav",
@@ -37,6 +79,15 @@
     "horde_roar": "assets/audio/sfx/horde_roar.wav",
     "relic_steal": "assets/audio/sfx/relic_steal.wav",
     "fire_burst": "assets/audio/sfx/fire_burst.wav",
-    "awaken": "assets/audio/sfx/awaken.wav"
+    "awaken": "assets/audio/sfx/awaken.wav",
+    "dice_roll": "assets/audio/sfx/dice_roll.wav",
+    "sword_hit": "assets/audio/sfx/sword_hit.wav",
+    "critical_hit": "assets/audio/sfx/critical_hit.wav",
+    "attack_miss": "assets/audio/sfx/attack_miss.wav",
+    "heal": "assets/audio/sfx/heal.wav",
+    "level_up": "assets/audio/sfx/level_up.wav",
+    "encounter": "assets/audio/sfx/encounter.wav",
+    "flee": "assets/audio/sfx/flee.wav",
+    "defeat": "assets/audio/sfx/defeat.wav"
   }
 }

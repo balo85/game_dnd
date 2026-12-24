@@ -1,8 +1,6 @@
 import Phaser from 'phaser';
 import type { Slide, SlideLayer } from '../core/context';
-import { currentSession } from '../core/session';
 import { StoryScreen } from '../ui/story';
-import { PrologueEndScreen } from '../ui/title';
 import { BackdropScene } from './base';
 
 const FADE_MS = 380;
@@ -32,10 +30,6 @@ export class PrologueScene extends BackdropScene {
     this.openSlide(0);
   }
 
-  override update(_time: number, delta: number): void {
-    if (!this.busy) this.story.update((delta / 1000) * this.ctx.settings.value.speed);
-  }
-
   private get slide(): Slide {
     return this.ctx.prologue.slides[this.slideIndex];
   }
@@ -58,11 +52,7 @@ export class PrologueScene extends BackdropScene {
 
   private finish(): void {
     if (this.busy) return;
-    this.fadeOut(() => {
-      const session = currentSession();
-      if (session) session.prologueSeen = true;
-      this.scene.start('prologue-end');
-    });
+    this.fadeOut(() => this.scene.start('overworld'));
   }
 
   private openSlide(index: number): void {
@@ -142,20 +132,5 @@ export class PrologueScene extends BackdropScene {
     else if (this.calm) return;
     else if (type === 'shake') this.cameras.main.shake(600 / speed, 0.008);
     else this.cameras.main.flash(350 / speed, 225, 190, 255);
-  }
-}
-
-/** Resting view of the burning village behind the closing card. */
-export class PrologueEndScene extends BackdropScene {
-  constructor() {
-    super('prologue-end');
-  }
-
-  create(): void {
-    for (const key of ['sky_fire', 'hills_fire', 'village_fire']) this.add.image(0, 0, key).setOrigin(0);
-    this.emitter('embers');
-    this.setup();
-    this.cameras.main.fadeIn(FADE_MS);
-    this.ctx.ui.reset(new PrologueEndScreen(this.ctx, () => this.scene.start('prologue'), () => this.scene.start('title')));
   }
 }

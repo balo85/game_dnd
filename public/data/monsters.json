@@ -1,0 +1,26 @@
+[
+  {
+    "id": "giant_rat", "name_key": "monster.giant_rat.name", "type": "beast", "biome": ["village_outskirts"],
+    "tamable": true, "tame_required_class": [], "sprite": "assets/sprites/monsters/giant_rat.png",
+    "stats": { "hp": 7, "ac": 13, "speed": 30, "str": 7, "dex": 16, "con": 11, "int": 2, "wis": 10, "cha": 4 },
+    "attacks": [{ "id": "rat_bite", "name_key": "attack.rat_bite", "type": "physical", "damage_dice": "1d4", "damage_bonus": 3, "to_hit_bonus": 5 }],
+    "weaknesses": [], "resistances": [], "xp_reward": 25, "loot_table": [],
+    "bestiary": { "habitat_key": "bestiary.giant_rat.habitat", "social_key": "bestiary.giant_rat.social", "monk_note_key": "bestiary.giant_rat.monk_note" }
+  },
+  {
+    "id": "goblin_scavenger", "name_key": "monster.goblin_scavenger.name", "type": "humanoid", "biome": ["village_outskirts", "forest"],
+    "tamable": false, "tame_required_class": [], "sprite": "assets/sprites/monsters/goblin_scavenger.png",
+    "stats": { "hp": 7, "ac": 13, "speed": 30, "str": 8, "dex": 14, "con": 10, "int": 10, "wis": 8, "cha": 8 },
+    "attacks": [{ "id": "rusty_dagger", "name_key": "attack.rusty_dagger", "type": "physical", "damage_dice": "1d4", "damage_bonus": 2, "to_hit_bonus": 4 }],
+    "weaknesses": ["radiant", "fire"], "resistances": [], "xp_reward": 50, "loot_table": [],
+    "bestiary": { "habitat_key": "bestiary.goblin_scavenger.habitat", "social_key": "bestiary.goblin_scavenger.social", "monk_note_key": "bestiary.goblin_scavenger.monk_note" }
+  },
+  {
+    "id": "wolf", "name_key": "monster.wolf.name", "type": "beast", "biome": ["village_outskirts", "forest"],
+    "tamable": true, "tame_required_class": [], "sprite": "assets/sprites/monsters/wolf.png",
+    "stats": { "hp": 11, "ac": 12, "speed": 40, "str": 14, "dex": 15, "con": 12, "int": 3, "wis": 12, "cha": 6 },
+    "attacks": [{ "id": "wolf_bite", "name_key": "attack.wolf_bite", "type": "physical", "damage_dice": "1d6", "damage_bonus": 2, "to_hit_bonus": 4 }],
+    "weaknesses": [], "resistances": [], "xp_reward": 50, "loot_table": [],
+    "bestiary": { "habitat_key": "bestiary.wolf.habitat", "social_key": "bestiary.wolf.social", "monk_note_key": "bestiary.wolf.monk_note" }
+  }
+]

@@ -121,7 +121,32 @@ function prologue() {
   return s;
 }
 
+function battle() {
+  const s = new Song(152, 64);
+  const roots = ['A', 'A', 'F', 'G', 'A', 'A', 'D', 'E'];
+  const triad = { A: ['A2', 'C3', 'E3'], F: ['F2', 'A2', 'C3'], G: ['G2', 'B2', 'D3'], D: ['D3', 'F3', 'A3'], E: ['E2', 'G#2', 'B2'] };
+  for (let bar = 0; bar < 16; bar++) {
+    const t = triad[roots[bar % 8]];
+    s.pad(bar * 4, t, 4, 0.028, 5);
+    for (let i = 0; i < 8; i++) { s.string(bar * 4 + i / 2, t[[0, 0, 2, 0, 1, 0, 2, 1][i]], 0.45, i % 2 ? 0.12 : 0.17, -0.2); s.tick(bar * 4 + i / 2, i % 2 ? 0.2 : 0.1); }
+    s.drum(bar * 4, 0.6); s.drum(bar * 4 + 1, 0.35, 120); s.drum(bar * 4 + 2, 0.55); s.drum(bar * 4 + 2.5, 0.4); s.drum(bar * 4 + 3, 0.38, 120);
+  }
+  const mel = [[0, 'E4', 1.5], [1.5, 'A4', 0.5], [2, 'C5', 1], [3, 'B4', 1], [4, 'A4', 2], [6, 'E4', 1], [7, 'G4', 1], [8, 'F4', 1.5], [9.5, 'A4', 0.5], [10, 'C5', 2], [12, 'B4', 1.5], [13.5, 'G4', 0.5], [14, 'D5', 2],
+    [16, 'E5', 1.5], [17.5, 'D5', 0.5], [18, 'C5', 1], [19, 'B4', 1], [20, 'A4', 3], [24, 'D5', 1], [25, 'C5', 1], [26, 'A4', 1], [27, 'F4', 1], [28, 'E4', 1], [29, 'G#4', 1], [30, 'B4', 2]];
+  mel.forEach(([a, n, d]) => { s.brass(a, n, d, 0.07); s.brass(a + 32, n, d, 0.06); s.flute(a + 32, n, d, 0.08); });
+  return s;
+}
+function victory() {
+  const s = new Song(120, 32);
+  const ch = [['D3', 'A3', 'D4', 'F#4'], ['G3', 'B3', 'D4', 'G4'], ['A2', 'E3', 'A3', 'C#4'], ['D3', 'A3', 'D4', 'F#4']];
+  for (let bar = 0; bar < 8; bar++) { const c = ch[bar % 4]; s.pad(bar * 4, c, 4, 0.03); [0, 1, 2, 3, 2, 1, 2, 3].forEach((k, i) => s.harp(bar * 4 + i / 2, c[k], 0.14, i / 7 - 0.5)); s.drum(bar * 4, 0.3); s.drum(bar * 4 + 2, 0.2, 90); }
+  [[0, 'D5', 0.5], [0.5, 'D5', 0.5], [1, 'D5', 0.5], [1.5, 'F#5', 2.5], [4, 'G5', 1], [5, 'F#5', 1], [6, 'D5', 2], [8, 'E5', 1.5], [9.5, 'F#5', 0.5], [10, 'E5', 2], [12, 'D5', 3.5]].forEach(([a, n, d]) => { s.flute(a, n, d, 0.13); s.flute(a + 16, n, d, 0.11); s.brass(a, n, d, 0.03); });
+  return s;
+}
+
 function sfx(name, dur, fn, peak = 0.7) {
+  // Own noise seed per effect, so adding one never alters the others.
+  seed = [...name].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const n = Math.round(dur * SR), b = new Float32Array(n);
   let m = 1e-6;
   for (let i = 0; i < n; i++) { b[i] = fn(i / SR, i / n); m = Math.max(m, Math.abs(b[i])); }
@@ -132,7 +157,7 @@ const sq = (p) => (Math.sin(p) > 0 ? 1 : -1);
 const lowNoise = () => { let z = 0; return (k) => { z += (rnd() * 2 - 1 - z) * k; return z; }; };
 
 const tmp = mkdtempSync(join(tmpdir(), 'game-audio-'));
-try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); } finally { rmSync(tmp, { recursive: true }); }
+try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); } finally { rmSync(tmp, { recursive: true }); }
 
 sfx('ui_move', 0.05, (t) => sq(TAU * 520 * t) * Math.exp(-t * 60), 0.22);
 sfx('ui_click', 0.13, (t) => sq(TAU * (t < 0.045 ? 620 : 930) * t) * Math.exp(-t * 22), 0.32);
@@ -144,3 +169,12 @@ sfx('text_blip', 0.03, (t) => Math.sin(TAU * 740 * t) * Math.exp(-t * 90), 0.18)
 sfx('relic_steal', 1.8, (t) => [1568, 1244.5, 932.3, 622.3, 466.2].reduce((a, f, i) => { const s = t - i * 0.13; return s < 0 ? a : a + (Math.sin(TAU * f * s) + 0.4 * Math.sin(TAU * f * 2.76 * s)) * Math.exp(-s * 4); }, 0), 0.6);
 { const n = lowNoise(); sfx('fire_burst', 1.3, (t, u) => n(0.25) * Math.sin(Math.PI * u ** 0.35) + (rnd() > 0.9985 ? 1.2 : 0) * (1 - u), 0.55); }
 sfx('awaken', 1.1, (t) => [392, 523.3, 659.3, 784].reduce((a, f, i) => { const s = t - i * 0.1; return s < 0 ? a : a + Math.sin(TAU * f * s) * Math.exp(-s * 5); }, 0), 0.5);
+{ const n = lowNoise(); sfx('dice_roll', 0.55, (t) => [0, 0.07, 0.15, 0.22, 0.31, 0.42].reduce((a, d, i) => { const s = t - d; return s < 0 ? a : a + (Math.sin(TAU * (900 + i * 170) * s) * 0.5 + n(0.7) * 1.2) * Math.exp(-s * 70); }, 0), 0.5); }
+{ const n = lowNoise(); sfx('sword_hit', 0.28, (t) => n(0.5) * 1.4 * Math.exp(-t * 26) + Math.sin(TAU * (170 * t - 160 * t * t)) * Math.exp(-t * 16), 0.7); }
+{ const n = lowNoise(); sfx('critical_hit', 0.6, (t) => n(0.6) * 1.5 * Math.exp(-t * 14) + Math.sin(TAU * (120 * t - 60 * t * t)) * 1.3 * Math.exp(-t * 8) + Math.sin(TAU * 1760 * t) * 0.35 * Math.exp(-t * 9), 0.8); }
+{ const n = lowNoise(); sfx('attack_miss', 0.25, (t, u) => n(0.15 + u * 0.5) * Math.sin(Math.PI * u), 0.4); }
+sfx('heal', 0.8, (t) => [523.3, 659.3, 784, 1046.5].reduce((a, f, i) => { const s = t - i * 0.08; return s < 0 ? a : a + Math.sin(TAU * f * s) * Math.exp(-s * 6); }, 0), 0.45);
+sfx('level_up', 1.4, (t) => [392, 523.3, 659.3, 784, 1046.5, 1318.5].reduce((a, f, i) => { const s = t - i * 0.09; return s < 0 ? a : a + (Math.sin(TAU * f * s) + 0.3 * sq(TAU * f * s)) * Math.exp(-s * 3.4); }, 0), 0.5);
+sfx('encounter', 0.6, (t) => sq(TAU * (220 + 440 * ((t * 6) % 1)) * t) * (1 - t / 0.6), 0.32);
+sfx('flee', 0.4, (t) => [0, 0.09, 0.18, 0.27].reduce((a, d, i) => { const s = t - d; return s < 0 ? a : a + Math.sin(TAU * (260 + i * 60) * s) * Math.exp(-s * 40); }, 0), 0.5);
+sfx('defeat', 1.5, (t) => [392, 349.2, 311.1, 233.1].reduce((a, f, i) => { const s = t - i * 0.25; return s < 0 ? a : a + (Math.sin(TAU * f * s) + 0.4 * Math.sin(TAU * f / 2 * s)) * Math.exp(-s * 3); }, 0), 0.5);

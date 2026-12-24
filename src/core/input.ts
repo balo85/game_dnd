@@ -42,9 +42,16 @@ export class InputManager {
     return false;
   }
 
+  /** The direction pressed most recently among those still held. */
+  heldDirection(): Direction | null {
+    const held = [...this.held.values()].filter((h) => DIRECTIONS.includes(h.action));
+    return (held.at(-1)?.action as Direction | undefined) ?? null;
+  }
+
   /** Marks `source` as holding `action`. Holding the same action again is ignored. */
   press(source: string, action: Action, device: InputDevice): void {
     if (this.held.get(source)?.action === action) return;
+    this.held.delete(source);
     this.held.set(source, { action, device, nextRepeat: this.now() + REPEAT_DELAY });
     this.pressed.emit({ action, device, repeat: false });
   }

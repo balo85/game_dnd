@@ -23,12 +23,13 @@ export class TitleScene extends BackdropScene {
     endSession();
     this.ctx.audio.playMusic('title');
     this.ctx.ui.reset(new TitleScreen(this.ctx, () => {
-      startGuestSession();
+      startGuestSession(this.ctx.data);
       this.scene.start('prologue');
     }));
   }
 
   protected override onStageResize(): void {
+    super.onStageResize();
     this.relic?.setY(Math.round(this.scale.height * 0.36));
   }
 }

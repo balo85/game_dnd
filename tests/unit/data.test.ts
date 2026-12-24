@@ -1,15 +1,26 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import type { MapDef } from '../../src/rules/data';
 import type { AssetManifest, PrologueData } from '../../src/core/context';
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(`public/${path}`, 'utf8')) as T;
 const assets = read<AssetManifest>('data/assets.json');
 const prologue = read<PrologueData>('data/prologue.json');
 const locale = read<Record<string, string>>('locales/it.json');
+const tables = ['classes', 'items', 'monsters', 'biomes'].map((f) => read<Record<string, unknown>[]>(`data/${f}.json`));
+const monsters = tables[2] as { id: string; sprite: string }[];
+const maps = globSync('public/data/maps/*.json').map((f) => JSON.parse(readFileSync(f, 'utf8')) as MapDef);
+
+/** Values of every "*_key" field, at any depth. */
+function textKeys(node: unknown): string[] {
+  if (Array.isArray(node)) return node.flatMap(textKeys);
+  if (!node || typeof node !== 'object') return [];
+  return Object.entries(node).flatMap(([k, v]) => (k.endsWith('_key') ? [String(v)] : textKeys(v)));
+}
 
 describe('game data', () => {
   it('points every manifest entry at a real file', () => {
-    const files = [...Object.values(assets.images), ...Object.values(assets.sheets).map((s) => s.path), ...Object.values(assets.sfx),
+    const files = [...Object.values(assets.images), ...Object.values(assets.sheets).map((s) => s.path), ...Object.values(assets.sfx), ...monsters.map((m) => m.sprite),
       ...Object.values(assets.music).flatMap((m) => [`${m}.ogg`, `${m}.mp3`])];
     expect(files.filter((f) => !existsSync(`public/${f}`))).toEqual([]);
   });
@@ -18,7 +29,7 @@ describe('game data', () => {
     for (const s of prologue.slides) {
       expect(s.pages.length).toBeGreaterThan(0);
       for (const key of s.pages) expect(locale).toHaveProperty([key]);
-      for (const l of s.layers) expect(l.key in assets.images || l.key in assets.sheets, l.key).toBe(true);
+      for (const l of s.layers) expect(l.key in assets.images || l.key in assets.sheets || monsters.some((m) => m.id === l.key), l.key).toBe(true);
       for (const e of s.sounds ?? []) expect(assets.sfx).toHaveProperty(e.key);
       if (s.music) expect(assets.music).toHaveProperty(s.music);
       const pages = [...s.layers.flatMap((l) => [l.page ?? 0, l.to?.page ?? 0]), ...(s.effects ?? []).map((e) => e.page), ...(s.sounds ?? []).map((e) => e.page)];
@@ -26,9 +37,21 @@ describe('game data', () => {
     }
   });
 
+  it('draws maps only with known art', () => {
+    for (const m of maps) {
+      for (const row of m.rows) for (const c of row) expect(m.legend).toHaveProperty([c]);
+      const keys = [...m.objects.map((o) => o.key), ...Object.values(m.legend).flatMap((l) => (l.over ? [l.over] : []))];
+      expect(keys.filter((k) => !(k in assets.images) && !(k in assets.sheets))).toEqual([]);
+    }
+  });
+
   it('translates every key used in code and has no unused keys', () => {
     const code = globSync('src/**/*.ts').map((f) => readFileSync(f, 'utf8')).join('\n');
-    const used = new Set([...code.matchAll(/'((?:ui|app|prologue)\.[a-z0-9_.]+)'/g)].map((m) => m[1]));
+    const used = new Set([...code.matchAll(/'((?:ui|app|prologue|world|combat)\.[a-z0-9_.]+)'/g)].map((m) => m[1]));
+    // Keys built from a rule result.
+    for (const r of ['critical', 'fumble', 'hit', 'miss']) used.add(`combat.result.${r}`);
+    for (const side of ['player', 'enemy']) used.add(`combat.initiative.${side}`);
+    for (const k of textKeys([tables, maps])) used.add(k);
     prologue.slides.forEach((s) => s.pages.forEach((p) => used.add(p)));
     expect([...used].filter((k) => !(k in locale))).toEqual([]);
     expect(Object.keys(locale).filter((k) => !used.has(k))).toEqual([]);

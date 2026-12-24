@@ -8,8 +8,12 @@ import { loadLocale, t } from './core/i18n';
 import { InputManager } from './core/input';
 import { STAGE_WIDTH } from './core/layout';
 import { SettingsStore } from './core/settings';
+import type { GameData } from './core/session';
+import type { BiomeDef, MapDef } from './rules/data';
 import { BootScene } from './scenes/boot';
-import { PrologueEndScene, PrologueScene } from './scenes/prologue';
+import { CombatScene } from './scenes/combat';
+import { OverworldScene } from './scenes/overworld';
+import { PrologueScene } from './scenes/prologue';
 import { TitleScene } from './scenes/title';
 import { h } from './ui/dom';
 import { Shell } from './ui/shell';
@@ -21,6 +25,16 @@ async function json<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+async function table<T extends { id: string }>(name: string): Promise<Record<string, T>> {
+  return Object.fromEntries((await json<T[]>(`data/${name}.json`)).map((row) => [row.id, row]));
+}
+
+async function loadGameData(): Promise<GameData> {
+  const [classes, items, monsters, biomes] = await Promise.all([table('classes'), table('items'), table('monsters'), table<BiomeDef>('biomes')]);
+  const maps = Object.fromEntries(await Promise.all(Object.values(biomes).map(async (b) => [b.map, await json<MapDef>(`data/maps/${b.map}.json`)])));
+  return { classes, items, monsters, biomes, maps } as GameData;
+}
+
 async function start(root: HTMLElement): Promise<void> {
   await loadLocale();
   document.title = t('app.title');
@@ -28,8 +42,9 @@ async function start(root: HTMLElement): Promise<void> {
   root.append(loading);
   let assets: AssetManifest;
   let prologue: PrologueData;
+  let data: GameData;
   try {
-    [assets, prologue] = await Promise.all([json<AssetManifest>('data/assets.json'), json<PrologueData>('data/prologue.json'), document.fonts.load('16px "Jersey 15"'), document.fonts.load('700 16px "Pixelify Sans"')]);
+    [assets, prologue, data] = await Promise.all([json<AssetManifest>('data/assets.json'), json<PrologueData>('data/prologue.json'), loadGameData(), document.fonts.load('16px "Jersey 15"'), document.fonts.load('700 16px "Pixelify Sans"')]);
   } catch (err) {
     loading.textContent = t('app.load_error');
     throw err;
@@ -41,7 +56,7 @@ async function start(root: HTMLElement): Promise<void> {
   const audio = new AudioManager(settings, assets);
   const shell = new Shell(root, settings, input);
   const ui = new UiStack(shell.uiRoot);
-  const ctx: GameContext = { assets, prologue, settings, input, audio, ui };
+  const ctx: GameContext = { assets, prologue, data, settings, input, audio, ui };
 
   input.pressed.on((e) => {
     if (e.action === 'speed') {
@@ -62,9 +77,12 @@ async function start(root: HTMLElement): Promise<void> {
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     audio: { noAudio: true },
     callbacks: { preBoot: (g) => g.registry.set('ctx', ctx) },
-    scene: [BootScene, TitleScene, PrologueScene, PrologueEndScene],
+    scene: [BootScene, TitleScene, PrologueScene, OverworldScene, CombatScene],
   });
-  game.events.on('step', () => input.update());
+  game.events.on('step', (_time: number, delta: number) => {
+    input.update();
+    ui.update((delta / 1000) * settings.value.speed);
+  });
   shell.resized.on((l) => game.scale.resize(STAGE_WIDTH, l.height));
 }
 

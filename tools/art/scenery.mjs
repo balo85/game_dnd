@@ -9,7 +9,7 @@ const ROOFS = { red: pal('4e1d1c 7c2e26 a8452f cf6a3e'), blue: pal('1f2c48 2f456
 const LEAF = pal('16301f 22492a 356a34 558c40 82ac50');
 const GRASS = pal('1f3f28 2c5a30 3f7638 5a9444 7db052');
 const DIRT = pal('5a4030 7a5a3e 9a7650 b89468');
-const LIT = pal('d8702a f4a83c ffd866 fff4b0');
+export const LIT = pal('d8702a f4a83c ffd866 fff4b0');
 const FIRE = pal('8a1c1c d8431f f58a2a ffd257 fff6c0');
 
 export const AMBIENT = {
@@ -83,7 +83,7 @@ function shingles(img, mask, cols, seed, burnt) {
 }
 
 /** Timber-framed cottage; (x, base) is the lower-left corner of the wall. */
-function house(dst, amb, { x, base, w, h, roof, rh, seed, gable = false, burnt = false }) {
+export function house(dst, amb, { x, base, w, h, roof, rh, seed, gable = false, burnt = false }) {
   const img = new Img(w + 30, h + rh + 30);
   const em = [];
   const ox = 15, oy = rh + 20, by = oy + h;
@@ -116,7 +116,7 @@ function house(dst, amb, { x, base, w, h, roof, rh, seed, gable = false, burnt =
   dst.blit(img, x - ox, base - by);
 }
 
-function temple(dst, amb, x, base, burnt) {
+export function temple(dst, amb, x, base, burnt) {
   const img = new Img(150, 190);
   const em = [];
   const st = (t, px, py) => ramp(STONE, t + (noise(px / 4, py / 3, 3) - 0.5) * 0.25, px, py, 0.6);
@@ -151,7 +151,7 @@ function temple(dst, amb, x, base, burnt) {
   dst.blit(img, x, base - 188);
 }
 
-function oak(dst, amb, x, base, s = 1, bare = false) {
+export function oak(dst, amb, x, base, s = 1, bare = false) {
   const img = new Img(130, 140);
   img.part(img.mask().spline([[56, 138], [60, 100], [52, 74], [66, 84], [80, 70], [72, 100], [80, 138]]), WOOD, { tex: 0.4, scale: 3 });
   if (bare) for (const [a, b, c, d] of [[60, 90, 34, 52], [66, 84, 70, 34], [72, 90, 100, 58], [44, 66, 30, 66], [90, 68, 94, 44]]) img.part(img.mask().limb(a, b, c, d, 4, 1), WOOD);

@@ -3,6 +3,7 @@ import { Img, pal } from './lib.mjs';
 import * as S from './scenery.mjs';
 import * as F from './figures.mjs';
 import * as U from './ui.mjs';
+import * as W from './world.mjs';
 
 const out = (img, file) => img.save(`public/assets/${file}.png`);
 
@@ -25,3 +26,13 @@ out(U.roundButton('A', U.RED), 'ui/controls/btn_a'); out(U.roundButton('B', U.BL
 for (const n of Object.keys(U.icons)) out(U.icon(n), `ui/controls/${n}`);
 out(U.backpack(), 'ui/backpack_icon');
 out(U.keyWasd(), 'ui/keys/key_wasd'); out(U.key('SPACE', 44), 'ui/keys/key_space'); out(U.key('ESC', 28), 'ui/keys/key_esc'); out(U.key('F'), 'ui/keys/key_f'); out(U.key('M'), 'ui/keys/key_m');
+
+for (const n of [1, 2, 3]) out(W.grass(n), `tiles/oakhaven/grass_${n}`);
+for (const n of [1, 2]) out(W.path(n), `tiles/oakhaven/path_${n}`);
+for (const side of ['n', 'e', 's', 'w']) out(W.edge(side), `tiles/oakhaven/edge_${side}`);
+out(W.tallGrass(), 'tiles/oakhaven/tall_grass'); out(W.scorched(), 'tiles/oakhaven/scorched'); out(W.tree(), 'tiles/oakhaven/tree'); out(W.fence(), 'tiles/oakhaven/fence');
+out(W.rubble(), 'tiles/oakhaven/rubble'); out(W.barricade(), 'tiles/oakhaven/barricade'); out(W.well(), 'tiles/oakhaven/well');
+for (const k of ['red', 'blue', 'brown']) out(W.building(k), `tiles/oakhaven/house_${k}`);
+out(W.building('temple'), 'tiles/oakhaven/temple'); out(W.battle(), 'tiles/oakhaven/battle');
+out(W.villagerSheet(), 'sprites/characters/villager');
+for (const n of [4, 6, 8, 20]) out(W.die(n), `ui/dice_d${n}`);

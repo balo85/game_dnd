@@ -1,0 +1,27 @@
+[
+  {
+    "id": "village_outskirts",
+    "name_key": "biome.village_outskirts.name",
+    "map": "oakhaven",
+    "bgm": "prologue",
+    "battle_bgm": "battle",
+    "battle_background": "battle_oakhaven",
+    "condition": {
+      "hp_factor": 0.5,
+      "exhaustion": 3
+    },
+    "grass_encounters": {
+      "chance": 0.15,
+      "pool": [
+        {
+          "monster": "giant_rat",
+          "weight": 3
+        },
+        {
+          "monster": "goblin_scavenger",
+          "weight": 1
+        }
+      ]
+    }
+  }
+]
