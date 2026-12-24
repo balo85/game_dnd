@@ -54,5 +54,505 @@
     "attacks": [{ "id": "wasp_sting", "name_key": "attack.wasp_sting", "type": "physical", "damage_dice": "1d6", "damage_bonus": 2, "to_hit_bonus": 4, "extra_dice": "2d4" }],
     "weaknesses": [], "resistances": [], "xp_reward": 100, "loot_table": [{ "item_id": "gold_coin", "chance": 0.8, "min": 3, "max": 8 }],
     "bestiary": { "habitat_key": "bestiary.giant_wasp.habitat", "social_key": "bestiary.giant_wasp.social", "monk_note_key": "bestiary.giant_wasp.monk_note" }
+  },
+  {
+    "id": "skeleton",
+    "name_key": "monster.skeleton.name",
+    "type": "undead",
+    "biome": ["mire_of_sighs"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/skeleton.png",
+    "stats": { "hp": 13, "ac": 14, "speed": 30, "str": 10, "dex": 16, "con": 15, "int": 6, "wis": 8, "cha": 5 },
+    "attacks": [
+      { "id": "bone_sword", "name_key": "attack.bone_sword", "type": "physical", "damage_dice": "1d6", "damage_bonus": 2, "to_hit_bonus": 4}
+    ],
+    "weaknesses": ["physical"],
+    "resistances": [],
+    "xp_reward": 50,
+    "loot_table": [{ "item_id": "gold_coin", "chance": 0.7, "min": 2, "max": 6 }],
+    "bestiary": {
+      "habitat_key": "bestiary.skeleton.habitat",
+      "social_key": "bestiary.skeleton.social",
+      "monk_note_key": "bestiary.skeleton.monk_note"
+    }
+  },
+  {
+    "id": "zombie",
+    "name_key": "monster.zombie.name",
+    "type": "undead",
+    "biome": ["mire_of_sighs"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/zombie.png",
+    "stats": { "hp": 15, "ac": 8, "speed": 20, "str": 13, "dex": 6, "con": 16, "int": 3, "wis": 6, "cha": 5 },
+    "attacks": [
+      { "id": "zombie_slam", "name_key": "attack.zombie_slam", "type": "physical", "damage_dice": "1d8", "damage_bonus": 1, "to_hit_bonus": 3 }
+    ],
+    "weaknesses": ["radiant"],
+    "resistances": [],
+    "xp_reward": 50,
+    "loot_table": [{ "item_id": "gold_coin", "chance": 0.6, "min": 2, "max": 6 }, { "item_id": "goblin_rag", "chance": 0.3, "min": 1, "max": 1 }],
+    "bestiary": { "habitat_key": "bestiary.zombie.habitat", "social_key": "bestiary.zombie.social", "monk_note_key": "bestiary.zombie.monk_note" }
+  },
+  {
+    "id": "giant_toad",
+    "name_key": "monster.giant_toad.name",
+    "type": "beast",
+    "biome": ["mire_of_sighs"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/giant_toad.png",
+    "stats": { "hp": 32, "ac": 11, "speed": 20, "str": 15, "dex": 13, "con": 13, "int": 2, "wis": 10, "cha": 3 },
+    "attacks": [
+      {
+        "id": "toad_bite",
+        "name_key": "attack.toad_bite",
+        "type": "physical",
+        "damage_dice": "1d6",
+        "damage_bonus": 2,
+        "to_hit_bonus": 4,
+        "extra_dice": "1d4",
+        "poison_dc": 11
+      }
+    ],
+    "weaknesses": ["lightning"],
+    "resistances": [],
+    "xp_reward": 200,
+    "loot_table": [{ "item_id": "marsh_moss", "chance": 0.8, "min": 1, "max": 2 }, { "item_id": "leather_strip", "chance": 0.4, "min": 1, "max": 2 }],
+    "bestiary": {
+      "habitat_key": "bestiary.giant_toad.habitat",
+      "social_key": "bestiary.giant_toad.social",
+      "monk_note_key": "bestiary.giant_toad.monk_note"
+    }
+  },
+  {
+    "id": "ghoul",
+    "name_key": "monster.ghoul.name",
+    "type": "undead",
+    "biome": ["cursed_graveyard"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/ghoul.png",
+    "stats": { "hp": 18, "ac": 12, "speed": 30, "str": 13, "dex": 15, "con": 10, "int": 7, "wis": 10, "cha": 6 },
+    "attacks": [
+      {
+        "id": "ghoul_bite",
+        "name_key": "attack.ghoul_bite",
+        "type": "physical",
+        "damage_dice": "1d6",
+        "damage_bonus": 2,
+        "to_hit_bonus": 4,
+        "extra_dice": "1d4"},
+      { "id": "ghoul_claw", "name_key": "attack.ghoul_claw", "type": "physical", "damage_dice": "1d4", "damage_bonus": 2, "to_hit_bonus": 4 }
+    ],
+    "weaknesses": ["radiant"],
+    "resistances": [],
+    "xp_reward": 200,
+    "loot_table": [{ "item_id": "gold_coin", "chance": 0.8, "min": 4, "max": 10 }],
+    "bestiary": { "habitat_key": "bestiary.ghoul.habitat", "social_key": "bestiary.ghoul.social", "monk_note_key": "bestiary.ghoul.monk_note" }
+  },
+  {
+    "id": "specter",
+    "name_key": "monster.specter.name",
+    "type": "undead",
+    "biome": ["cursed_graveyard", "malakor_citadel"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/specter.png",
+    "stats": { "hp": 22, "ac": 12, "speed": 50, "str": 1, "dex": 14, "con": 11, "int": 10, "wis": 10, "cha": 11 },
+    "attacks": [
+      {
+        "id": "life_drain",
+        "name_key": "attack.life_drain",
+        "type": "necrotic",
+        "damage_dice": "2d6",
+        "damage_bonus": 0,
+        "to_hit_bonus": 4,
+        "drain": true
+      }
+    ],
+    "weaknesses": ["radiant"],
+    "resistances": ["physical"],
+    "xp_reward": 200,
+    "loot_table": [{ "item_id": "arcane_dust", "chance": 0.35, "min": 1, "max": 1 }],
+    "bestiary": { "habitat_key": "bestiary.specter.habitat", "social_key": "bestiary.specter.social", "monk_note_key": "bestiary.specter.monk_note" }
+  },
+  {
+    "id": "animated_bones",
+    "name_key": "monster.animated_bones.name",
+    "type": "construct",
+    "biome": ["cursed_graveyard"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/animated_bones.png",
+    "stats": { "hp": 26, "ac": 13, "speed": 30, "str": 14, "dex": 11, "con": 13, "int": 1, "wis": 3, "cha": 1 },
+    "attacks": [
+      { "id": "bone_storm", "name_key": "attack.bone_storm", "type": "physical", "damage_dice": "1d8", "damage_bonus": 2, "to_hit_bonus": 4 }
+    ],
+    "weaknesses": ["physical"],
+    "resistances": [],
+    "xp_reward": 100,
+    "loot_table": [{ "item_id": "flint", "chance": 0.4, "min": 1, "max": 1 }, { "item_id": "arcane_dust", "chance": 0.2, "min": 1, "max": 1 }],
+    "bestiary": {
+      "habitat_key": "bestiary.animated_bones.habitat",
+      "social_key": "bestiary.animated_bones.social",
+      "monk_note_key": "bestiary.animated_bones.monk_note"
+    }
+  },
+  {
+    "id": "giant_scorpion",
+    "name_key": "monster.giant_scorpion.name",
+    "type": "beast",
+    "biome": ["dune_sea"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/giant_scorpion.png",
+    "stats": { "hp": 30, "ac": 14, "speed": 40, "str": 16, "dex": 13, "con": 15, "int": 1, "wis": 9, "cha": 3 },
+    "attacks": [
+      { "id": "scorpion_claw", "name_key": "attack.scorpion_claw", "type": "physical", "damage_dice": "1d6", "damage_bonus": 2, "to_hit_bonus": 5 },
+      {
+        "id": "scorpion_sting",
+        "name_key": "attack.scorpion_sting",
+        "type": "physical",
+        "damage_dice": "1d4",
+        "damage_bonus": 2,
+        "to_hit_bonus": 5,
+        "extra_dice": "1d6",
+        "poison_dc": 12
+      }
+    ],
+    "weaknesses": ["ice"],
+    "resistances": [],
+    "xp_reward": 700,
+    "loot_table": [{ "item_id": "leather_strip", "chance": 0.6, "min": 1, "max": 3 }],
+    "bestiary": {
+      "habitat_key": "bestiary.giant_scorpion.habitat",
+      "social_key": "bestiary.giant_scorpion.social",
+      "monk_note_key": "bestiary.giant_scorpion.monk_note"
+    }
+  },
+  {
+    "id": "mummy",
+    "name_key": "monster.mummy.name",
+    "type": "undead",
+    "biome": ["dune_sea"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/mummy.png",
+    "stats": { "hp": 34, "ac": 11, "speed": 20, "str": 16, "dex": 8, "con": 15, "int": 6, "wis": 12, "cha": 12 },
+    "attacks": [
+      {
+        "id": "rotting_fist",
+        "name_key": "attack.rotting_fist",
+        "type": "necrotic",
+        "damage_dice": "1d8",
+        "damage_bonus": 2,
+        "to_hit_bonus": 5,
+        "extra_dice": "1d4"}
+    ],
+    "weaknesses": ["fire"],
+    "resistances": [],
+    "xp_reward": 700,
+    "loot_table": [
+      { "item_id": "gold_coin", "chance": 0.9, "min": 12, "max": 30 },
+      { "item_id": "arcane_dust", "chance": 0.4, "min": 1, "max": 1 },
+      { "item_id": "greater_healing_potion", "chance": 0.08, "min": 1, "max": 1 }
+    ],
+    "bestiary": { "habitat_key": "bestiary.mummy.habitat", "social_key": "bestiary.mummy.social", "monk_note_key": "bestiary.mummy.monk_note" }
+  },
+  {
+    "id": "yeti",
+    "name_key": "monster.yeti.name",
+    "type": "monstrosity",
+    "biome": ["frostpeak_pass"],
+    "tamable": false,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/yeti.png",
+    "stats": { "hp": 40, "ac": 12, "speed": 40, "str": 18, "dex": 13, "con": 16, "int": 8, "wis": 12, "cha": 7 },
+    "attacks": [
+      {
+        "id": "yeti_claw",
+        "name_key": "attack.yeti_claw",
+        "type": "physical",
+        "damage_dice": "1d6",
+        "damage_bonus": 4,
+        "to_hit_bonus": 5,
+        "extra_dice": "1d4"}
+    ],
+    "weaknesses": ["fire"],
+    "resistances": ["ice"],
+    "xp_reward": 700,
+    "loot_table": [{ "item_id": "wolf_pelt", "chance": 0.7, "min": 2, "max": 4 }],
+    "bestiary": { "habitat_key": "bestiary.yeti.habitat", "social_key": "bestiary.yeti.social", "monk_note_key": "bestiary.yeti.monk_note" }
+  },
+  {
+    "id": "winter_wolf",
+    "name_key": "monster.winter_wolf.name",
+    "type": "beast",
+    "biome": ["frostpeak_pass"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/winter_wolf.png",
+    "stats": { "hp": 40, "ac": 13, "speed": 50, "str": 18, "dex": 13, "con": 14, "int": 7, "wis": 12, "cha": 8 },
+    "attacks": [
+      { "id": "winter_bite", "name_key": "attack.winter_bite", "type": "physical", "damage_dice": "2d6", "damage_bonus": 3, "to_hit_bonus": 5},
+      { "id": "cold_breath", "name_key": "attack.cold_breath", "type": "ice", "damage_dice": "2d6", "damage_bonus": 0, "to_hit_bonus": 5 }
+    ],
+    "weaknesses": ["fire"],
+    "resistances": ["ice"],
+    "xp_reward": 700,
+    "loot_table": [{ "item_id": "wolf_pelt", "chance": 0.9, "min": 2, "max": 4 }],
+    "bestiary": {
+      "habitat_key": "bestiary.winter_wolf.habitat",
+      "social_key": "bestiary.winter_wolf.social",
+      "monk_note_key": "bestiary.winter_wolf.monk_note"
+    }
+  },
+  {
+    "id": "kobold",
+    "name_key": "monster.kobold.name",
+    "type": "dragon",
+    "biome": ["echoing_caverns"],
+    "tamable": false,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/kobold.png",
+    "stats": { "hp": 27, "ac": 14, "speed": 30, "str": 7, "dex": 15, "con": 9, "int": 8, "wis": 7, "cha": 8 },
+    "attacks": [
+      { "id": "kobold_dagger", "name_key": "attack.kobold_dagger", "type": "physical", "damage_dice": "2d4", "damage_bonus": 3, "to_hit_bonus": 6 }
+    ],
+    "weaknesses": ["radiant"],
+    "resistances": [],
+    "xp_reward": 450,
+    "loot_table": [
+      { "item_id": "gold_coin", "chance": 1, "min": 10, "max": 25 },
+      { "item_id": "flint", "chance": 0.5, "min": 1, "max": 3 },
+      { "item_id": "iron_ore", "chance": 0.4, "min": 1, "max": 3 }
+    ],
+    "bestiary": { "habitat_key": "bestiary.kobold.habitat", "social_key": "bestiary.kobold.social", "monk_note_key": "bestiary.kobold.monk_note" }
+  },
+  {
+    "id": "gray_ooze",
+    "name_key": "monster.gray_ooze.name",
+    "type": "ooze",
+    "biome": ["echoing_caverns"],
+    "tamable": false,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/gray_ooze.png",
+    "stats": { "hp": 42, "ac": 9, "speed": 10, "str": 12, "dex": 6, "con": 16, "int": 1, "wis": 6, "cha": 2 },
+    "attacks": [
+      { "id": "ooze_pseudopod", "name_key": "attack.ooze_pseudopod", "type": "acid", "damage_dice": "2d6", "damage_bonus": 2, "to_hit_bonus": 6 }
+    ],
+    "weaknesses": ["lightning"],
+    "resistances": ["fire", "ice"],
+    "xp_reward": 700,
+    "loot_table": [{ "item_id": "iron_ore", "chance": 0.6, "min": 1, "max": 3 }],
+    "bestiary": {
+      "habitat_key": "bestiary.gray_ooze.habitat",
+      "social_key": "bestiary.gray_ooze.social",
+      "monk_note_key": "bestiary.gray_ooze.monk_note"
+    }
+  },
+  {
+    "id": "cave_troll",
+    "name_key": "monster.cave_troll.name",
+    "type": "giant",
+    "biome": ["echoing_caverns"],
+    "tamable": false,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/cave_troll.png",
+    "stats": { "hp": 54, "ac": 14, "speed": 30, "str": 18, "dex": 13, "con": 16, "int": 7, "wis": 9, "cha": 7 },
+    "attacks": [
+      { "id": "troll_claw", "name_key": "attack.troll_claw", "type": "physical", "damage_dice": "2d6", "damage_bonus": 4, "to_hit_bonus": 7 },
+      { "id": "troll_bite", "name_key": "attack.troll_bite", "type": "physical", "damage_dice": "1d10", "damage_bonus": 4, "to_hit_bonus": 7 }
+    ],
+    "weaknesses": ["fire"],
+    "resistances": [],
+    "xp_reward": 1800,
+    "loot_table": [
+      { "item_id": "gold_coin", "chance": 0.9, "min": 25, "max": 60 },
+      { "item_id": "greater_healing_potion", "chance": 0.15, "min": 1, "max": 1 }
+    ],
+    "bestiary": {
+      "habitat_key": "bestiary.cave_troll.habitat",
+      "social_key": "bestiary.cave_troll.social",
+      "monk_note_key": "bestiary.cave_troll.monk_note"
+    }
+  },
+  {
+    "id": "fire_elemental",
+    "name_key": "monster.fire_elemental.name",
+    "type": "elemental",
+    "biome": ["ashen_wastes"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/fire_elemental.png",
+    "stats": { "hp": 46, "ac": 13, "speed": 50, "str": 10, "dex": 17, "con": 16, "int": 6, "wis": 10, "cha": 7 },
+    "attacks": [
+      {
+        "id": "fire_touch",
+        "name_key": "attack.fire_touch",
+        "type": "fire",
+        "damage_dice": "2d6",
+        "damage_bonus": 3,
+        "to_hit_bonus": 6,
+        "extra_dice": "1d4"}
+    ],
+    "weaknesses": ["ice"],
+    "resistances": ["fire", "physical"],
+    "xp_reward": 1800,
+    "loot_table": [{ "item_id": "arcane_dust", "chance": 0.8, "min": 1, "max": 3 }],
+    "bestiary": {
+      "habitat_key": "bestiary.fire_elemental.habitat",
+      "social_key": "bestiary.fire_elemental.social",
+      "monk_note_key": "bestiary.fire_elemental.monk_note"
+    }
+  },
+  {
+    "id": "hell_hound",
+    "name_key": "monster.hell_hound.name",
+    "type": "fiend",
+    "biome": ["ashen_wastes", "malakor_citadel"],
+    "tamable": false,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/hell_hound.png",
+    "stats": { "hp": 44, "ac": 14, "speed": 50, "str": 17, "dex": 12, "con": 14, "int": 6, "wis": 13, "cha": 6 },
+    "attacks": [
+      {
+        "id": "hound_bite",
+        "name_key": "attack.hound_bite",
+        "type": "physical",
+        "damage_dice": "1d8",
+        "damage_bonus": 3,
+        "to_hit_bonus": 6,
+        "extra_dice": "1d6"},
+      { "id": "fire_breath", "name_key": "attack.fire_breath", "type": "fire", "damage_dice": "2d6", "damage_bonus": 0, "to_hit_bonus": 6 }
+    ],
+    "weaknesses": ["ice"],
+    "resistances": ["fire"],
+    "xp_reward": 1100,
+    "loot_table": [{ "item_id": "flint", "chance": 0.6, "min": 1, "max": 3 }],
+    "bestiary": {
+      "habitat_key": "bestiary.hell_hound.habitat",
+      "social_key": "bestiary.hell_hound.social",
+      "monk_note_key": "bestiary.hell_hound.monk_note"
+    }
+  },
+  {
+    "id": "cult_fanatic",
+    "name_key": "monster.cult_fanatic.name",
+    "type": "humanoid",
+    "biome": ["ashen_wastes", "malakor_citadel"],
+    "tamable": false,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/cult_fanatic.png",
+    "stats": { "hp": 42, "ac": 13, "speed": 30, "str": 11, "dex": 14, "con": 12, "int": 10, "wis": 14, "cha": 13 },
+    "attacks": [
+      {
+        "id": "pact_blade",
+        "name_key": "attack.pact_blade",
+        "type": "necrotic",
+        "damage_dice": "1d8",
+        "damage_bonus": 2,
+        "to_hit_bonus": 6,
+        "extra_dice": "1d6"}
+    ],
+    "weaknesses": ["lightning"],
+    "resistances": ["fire"],
+    "xp_reward": 1100,
+    "loot_table": [
+      { "item_id": "gold_coin", "chance": 1, "min": 25, "max": 60 },
+      { "item_id": "greater_healing_potion", "chance": 0.2, "min": 1, "max": 1 },
+      { "item_id": "arcane_dust", "chance": 0.3, "min": 1, "max": 1 }
+    ],
+    "bestiary": {
+      "habitat_key": "bestiary.cult_fanatic.habitat",
+      "social_key": "bestiary.cult_fanatic.social",
+      "monk_note_key": "bestiary.cult_fanatic.monk_note"
+    }
+  },
+  {
+    "id": "animated_armor",
+    "name_key": "monster.animated_armor.name",
+    "type": "construct",
+    "biome": ["malakor_citadel"],
+    "tamable": true,
+    "tame_required_class": [],
+    "sprite": "assets/sprites/monsters/animated_armor.png",
+    "stats": { "hp": 46, "ac": 16, "speed": 25, "str": 16, "dex": 11, "con": 13, "int": 1, "wis": 3, "cha": 1 },
+    "attacks": [
+      { "id": "armor_slam", "name_key": "attack.armor_slam", "type": "physical", "damage_dice": "2d6", "damage_bonus": 4, "to_hit_bonus": 6}
+    ],
+    "weaknesses": ["lightning"],
+    "resistances": [],
+    "xp_reward": 1800,
+    "loot_table": [{ "item_id": "iron_ore", "chance": 0.8, "min": 2, "max": 5 }, { "item_id": "arcane_dust", "chance": 0.3, "min": 1, "max": 1 }],
+    "bestiary": {
+      "habitat_key": "bestiary.animated_armor.habitat",
+      "social_key": "bestiary.animated_armor.social",
+      "monk_note_key": "bestiary.animated_armor.monk_note"
+    }
+  },
+  {
+    "id": "malakor",
+    "name_key": "monster.malakor.name",
+    "type": "humanoid",
+    "biome": ["malakor_citadel"],
+    "tamable": false,
+    "tame_required_class": [],
+    "sprite": "assets/cutscene/malakor.png",
+    "stats": { "hp": 55, "ac": 15, "speed": 30, "str": 14, "dex": 14, "con": 16, "int": 18, "wis": 15, "cha": 18 },
+    "attacks": [
+      { "id": "ash_staff", "name_key": "attack.ash_staff", "type": "physical", "damage_dice": "1d8", "damage_bonus": 3, "to_hit_bonus": 7 },
+      { "id": "ash_bolt", "name_key": "attack.ash_bolt", "type": "fire", "damage_dice": "2d6", "damage_bonus": 2, "to_hit_bonus": 7 },
+      {
+        "id": "soul_grasp",
+        "name_key": "attack.soul_grasp",
+        "type": "necrotic",
+        "damage_dice": "1d8",
+        "damage_bonus": 2,
+        "to_hit_bonus": 7,
+        "drain": true
+      },
+      { "id": "bone_lance", "name_key": "attack.bone_lance", "type": "physical", "damage_dice": "1d10", "damage_bonus": 3, "to_hit_bonus": 7 },
+      { "id": "heart_blast", "name_key": "attack.heart_blast", "type": "fire", "damage_dice": "1d8", "damage_bonus": 2, "to_hit_bonus": 8 },
+      { "id": "ash_lash", "name_key": "attack.ash_lash", "type": "necrotic", "damage_dice": "1d6", "damage_bonus": 3, "to_hit_bonus": 8 }
+    ],
+    "weaknesses": ["radiant"],
+    "resistances": ["fire"],
+    "xp_reward": 5900,
+    "loot_table": [{ "item_id": "gold_coin", "chance": 1, "min": 150, "max": 250 }],
+    "phases": [
+      {
+        "sprite": "malakor",
+        "text_key": "combat.malakor.1",
+        "hp": 55,
+        "ac": 15,
+        "attacks": ["ash_staff", "ash_bolt"],
+        "weaknesses": ["radiant"],
+        "resistances": ["fire"]
+      },
+      {
+        "sprite": "malakor_bones",
+        "text_key": "combat.malakor.2",
+        "hp": 55,
+        "ac": 17,
+        "attacks": ["soul_grasp", "bone_lance"],
+        "weaknesses": ["radiant", "lightning"],
+        "resistances": ["ice"]
+      },
+      {
+        "sprite": "malakor_heart",
+        "text_key": "combat.malakor.3",
+        "hp": 65,
+        "ac": 14,
+        "strikes": 2,
+        "attacks": ["heart_blast", "ash_lash"],
+        "weaknesses": ["radiant", "ice"],
+        "resistances": ["fire"],
+        "relief": 0.5
+      }
+    ],
+    "bestiary": { "habitat_key": "bestiary.malakor.habitat", "social_key": "bestiary.malakor.social", "monk_note_key": "bestiary.malakor.monk_note" }
   }
 ]

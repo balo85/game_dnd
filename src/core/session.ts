@@ -1,4 +1,4 @@
-import { classMaxHp } from '../rules/combat';
+import { classMaxHp, HEALTHY, monsterFighter, type Fighter } from '../rules/combat';
 import { generateMap, WILD_PREFIX } from '../rules/generate';
 import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, NodeDef, PatternDef, PlaceDef, RecipeDef, Timed } from '../rules/data';
 import { seededRng, type Rng } from '../rules/dice';
@@ -23,6 +23,9 @@ export interface GameData {
 
 export interface Position { biome: string; x: number; y: number; facing: Direction }
 
+/** The one tamed monster that fights beside the hero. */
+export interface Pet { monster: string; hp: number }
+
 /** Player session. Guest is the only mode, and it lives in memory. */
 export interface Session {
   mode: 'guest';
@@ -33,6 +36,7 @@ export interface Session {
   hp: number;
   inventory: Record<string, number>;
   coins: number;
+  pet: Pet | null;
   equipment: Equipment;
   position: Position;
   lastSafeHub: Position;
@@ -57,6 +61,7 @@ export interface Session {
   knownPlaces: string[];
   introSeen: boolean;
   summonsSeen: boolean;
+  endingSeen: boolean;
   /** Set when the player wakes up after a defeat. */
   justRespawned: boolean;
 }
@@ -66,9 +71,9 @@ export function createSession(data: GameData, rng: Rng = Math.random): Session {
   const biome = data.biomes.village_outskirts;
   const start: Position = { biome: biome.id, ...data.maps[biome.map!].wake! };
   return {
-    mode: 'guest', rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, coins: 0, equipment: { ...cls.equipment },
+    mode: 'guest', rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, coins: 0, pet: null, equipment: { ...cls.equipment },
     position: { ...start }, lastSafeHub: { ...start }, generated: null, gathered: [], spentPowers: [], questItems: [], completedBiomes: [], visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
-    knownPlaces: [biome.id], introSeen: false, summonsSeen: false, justRespawned: false,
+    knownPlaces: [biome.id], introSeen: false, summonsSeen: false, endingSeen: false, justRespawned: false,
   };
 }
 
@@ -82,6 +87,21 @@ export function nextLevelXp(s: Session, data: GameData): number | null {
 export const hasClass = (s: Session): boolean => s.classId !== 'commoner';
 
 export const gearOf = (s: Session, data: GameData): ItemDef[] => Object.values(s.equipment).map((id) => data.items[id]);
+
+export const petFighter = (s: Session, data: GameData): Fighter | null => (s.pet ? { ...monsterFighter(data.monsters[s.pet.monster], HEALTHY), hp: s.pet.hp } : null);
+
+/** Takes a tamed monster as the only pet. The one before goes back to the wild. */
+export function adopt(s: Session, data: GameData, monster: string, hp: number): void {
+  // Fear leaves it, so it recovers up to half of its hit points.
+  s.pet = { monster, hp: Math.max(hp, Math.ceil(data.monsters[monster].stats.hp / 2)) };
+}
+
+function healPet(s: Session, data: GameData): void {
+  if (s.pet) s.pet.hp = data.monsters[s.pet.monster].stats.hp;
+}
+
+/** True once the last boss has fallen. The world stays open. */
+export const gameCompleted = (s: Session, data: GameData): boolean => s.completedBiomes.some((id) => data.biomes[id].boss);
 
 /** The permanent choice made at level 1: new gear, full HP and the next place on the map. */
 export function chooseClass(s: Session, data: GameData, classId: string): void {
@@ -110,7 +130,7 @@ function discoverNext(s: Session, data: GameData): void {
 export function currentMap(s: Session, data: GameData): MapDef {
   const biome = data.biomes[s.position.biome];
   if (!biome.map) return harvested(s, s.generated!);
-  const def = data.maps[biome.map];
+  const def = { ...data.maps[biome.map], ...(biome.legend ? { legend: biome.legend } : {}) };
   const { gate } = def;
   const now = hasClass(s) ? 'after_class' : 'before_class';
   const present = <T extends Timed>(list: T[]): T[] => list.filter((e) => !e.when || e.when === now);
@@ -144,12 +164,12 @@ function markSafeHub(s: Session, data: GameData): void {
 /** Enters a biome. A generated one gets a new map with fresh monsters, and its key item only if never found. */
 export function travel(s: Session, data: GameData, biomeId: string, arrival: 'start' | 'end' = 'start'): void {
   const biome = data.biomes[biomeId];
-  const { quest_item: item, generator } = biome;
+  const { quest_item: item, generator, boss } = biome;
   s.defeated = s.defeated.filter((id) => !id.startsWith(WILD_PREFIX));
   const found = s.completedBiomes.includes(biomeId) || (item !== undefined && s.questItems.includes(item));
   s.spentPowers = [];
   s.gathered = [];
-  s.generated = generator ? generateMap(generator, s.rng, found ? null : (item ?? null)) : null;
+  s.generated = generator ? generateMap(generator, s.rng, found ? {} : { questItem: item, boss }) : null;
   const map = s.generated ?? data.maps[biome.map!];
   s.position = { biome: biomeId, ...map[arrival] };
   if (!biome.hub) return;
@@ -160,6 +180,7 @@ export function travel(s: Session, data: GameData, biomeId: string, arrival: 'st
 /** A rest in a safe place brings back hit points and every ability, and makes it the place to wake up in. */
 export function rest(s: Session, data: GameData): void {
   s.hp = maxHp(s, data);
+  healPet(s, data);
   s.spentPowers = [];
   markSafeHub(s, data);
 }
@@ -204,6 +225,7 @@ export function grantXp(s: Session, data: GameData, amount: number): boolean {
 /** Defeat costs nothing but the walk back: full HP at the last safe place. */
 export function respawn(s: Session, data: GameData): void {
   s.hp = maxHp(s, data);
+  healPet(s, data);
   s.position = { ...s.lastSafeHub };
   s.generated = null;
   s.gathered = [];

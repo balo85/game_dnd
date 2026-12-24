@@ -43,7 +43,21 @@ export class SheetScreen extends PageScreen {
 
   private stats(): HTMLElement {
     const { stats } = this.ctx.data.classes[this.session.classId];
-    return h('dl', 'scores', {}, ...ABILITIES.map((a) => h('div', '', {}, h('dt', '', {}, t(`stat.${a}`)), h('dd', '', {}, String(stats[a]), h('b', '', {}, signedMod(abilityModifier(stats[a])))))));
+    return h('div', '', {}, this.pet(), h('dl', 'scores', {}, ...ABILITIES.map((a) => h('div', '', {}, h('dt', '', {}, t(`stat.${a}`)), h('dd', '', {}, String(stats[a]), h('b', '', {}, signedMod(abilityModifier(stats[a]))))))));
+  }
+
+  /** The monster that fights beside the hero, or what the class can tame. */
+  private pet(): HTMLElement {
+    const { classId, pet } = this.session;
+    const { classes, monsters } = this.ctx.data;
+    const types = classes[classId].tame_types.map((type) => t(`monster_type.${type}`)).join(', ');
+    if (!pet) return h('p', 'fact pet', {}, h('b', '', {}, t('ui.sheet.pet')), h('span', '', {}, types ? t('ui.sheet.no_pet', { types }) : t('ui.sheet.no_taming')));
+    const m = monsters[pet.monster];
+    const hp = meter('hp');
+    hp.set(pet.hp, m.stats.hp);
+    return h('div', 'hero pet', {}, h('img', 'monster', { src: m.sprite, alt: '' }), h('div', '', {},
+      h('div', 'plate-line', {}, h('b', '', {}, t(m.name_key)), h('span', '', {}, t('ui.hud.ac', { ac: m.stats.ac }))),
+      hp.el, h('div', 'plate-line', {}, h('span', '', {}, t('ui.hud.hp', { hp: pet.hp, max: m.stats.hp })), h('span', '', {}, t(m.attacks[0].name_key), ' ', m.attacks[0].damage_dice, signedMod(m.attacks[0].damage_bonus)))));
   }
 
   private equipment(): HTMLElement {

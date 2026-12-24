@@ -1,11 +1,11 @@
 import type { GameContext } from '../core/context';
 import type { ActionEvent } from '../core/input';
 import { t } from '../core/i18n';
-import type { AbilityOption, Fighter, PlayerAction, Side } from '../rules/combat';
+import type { AbilityOption, Ally, Combat, Fighter, PlayerAction, Side } from '../rules/combat';
 import type { ItemDef } from '../rules/data';
 import { h, img } from './dom';
 import { itemName } from './item';
-import { MenuScreen } from './menu';
+import { ChoiceScreen, DialogScreen, MenuScreen } from './menu';
 import { SettingsScreen } from './settings';
 import { TextBox } from './textbox';
 import { meter } from './world';
@@ -26,24 +26,31 @@ export class CombatScreen extends MenuScreen {
   private choose: ((a: PlayerAction) => void) | null = null;
   private acknowledge: (() => void) | null = null;
   private onSkip: () => void;
+  private fight: Combat | null;
+  private poison = h('span', 'poisoned');
 
-  constructor(ctx: GameContext, inventory: Record<string, number>, abilities: (() => AbilityOption[]) | null, onSkip: () => void) {
+  constructor(ctx: GameContext, inventory: Record<string, number>, /** Null for a hero without a class. */ fight: Combat | null, boss: boolean, onSkip: () => void) {
     super(ctx, 'screen-combat');
     this.inventory = inventory;
     this.onSkip = onSkip;
+    this.fight = fight;
     this.box = new TextBox(ctx.audio);
-    this.plates = { enemy: this.plate('enemy'), player: this.plate('player') };
+    this.plates = { enemy: this.plate('enemy'), player: this.plate('player'), pet: this.plate('pet') };
+    this.plates.pet.el.hidden = true;
+    this.poison.hidden = true;
+    this.poison.textContent = t('combat.poisoned');
+    this.plates.player.el.lastElementChild!.prepend(this.poison);
     const attack = this.button('combat.action.attack', () => this.pick({ type: 'attack' }), 'btn-primary');
-    const ability = abilities
-      ? this.button('combat.action.ability', () => ctx.ui.push(new AbilityScreen(ctx, abilities(), (a) => this.pick(a))))
+    const ability = fight
+      ? this.button('combat.action.ability', () => ctx.ui.push(new AbilityScreen(ctx, fight.options(), (a) => this.aim(a))))
       : this.lockedButton('combat.action.ability', 'combat.no_ability');
     const item = this.button('combat.action.item', () => this.openItems());
-    const flee = this.button('combat.action.flee', () => this.pick({ type: 'flee' }));
+    const flee = boss ? this.lockedButton('combat.action.flee', 'combat.no_flee') : this.button('combat.action.flee', () => this.pick({ type: 'flee' }));
     this.rows = [[attack, ability], [item, flee]];
     this.actions = h('div', 'combat-actions', { role: 'group', 'aria-label': t('combat.choose') }, attack, ability, item, flee);
     this.actions.hidden = true;
     this.dice.hidden = true;
-    this.el.append(this.plates.enemy.el, this.plates.player.el, this.dice, this.box.el, this.actions);
+    this.el.append(this.plates.enemy.el, this.plates.pet.el, this.plates.player.el, this.dice, this.box.el, this.actions);
     this.el.addEventListener('click', (e) => {
       if (!(e.target as Element).closest('.combat-actions')) this.skip();
     });
@@ -59,7 +66,23 @@ export class CombatScreen extends MenuScreen {
     else if (e.action === 'confirm' && !e.repeat) this.skip();
   }
 
+  setPoisoned(on: boolean): void {
+    this.poison.hidden = !on;
+  }
+
+  dropPet(): void {
+    this.plates.pet.el.hidden = true;
+  }
+
+  /** Yes or no question over the fight. */
+  ask(key: string, params: Record<string, string>): Promise<boolean> {
+    return new Promise((resolve) => this.ctx.ui.push(new DialogScreen(this.ctx, {
+      title: `${key}.title`, body: `${key}.body`, params, confirm: `${key}.confirm`, cancel: `${key}.cancel`, onConfirm: () => resolve(true), onCancel: () => resolve(false),
+    })));
+  }
+
   setFighter(side: Side, f: Fighter): void {
+    if (side === 'pet') this.plates.pet.el.hidden = false;
     this.plates[side].set(f);
   }
 
@@ -153,13 +176,23 @@ export class CombatScreen extends MenuScreen {
     resolve?.(action);
   }
 
+  /** Asks who gets a cure when both hero and pet need one. */
+  private aim(action: Extract<PlayerAction, { type: 'ability' | 'item' }>): void {
+    const heals = action.type === 'item' ? action.item.heal_dice : action.ability.effect.kind === 'heal';
+    const { wounded = [], pet = null } = this.fight ?? {};
+    // A potion that also cures poison is for whoever drinks it, and only the hero can be poisoned.
+    if (!heals || !pet || !wounded.includes('pet')) this.pick(action);
+    else if (wounded.length === 1) this.pick({ ...action, target: 'pet' });
+    else this.ctx.ui.push(new ChoiceScreen<Ally>(this.ctx, 'combat.target.title', { player: t('combat.target.player'), pet: t(pet.nameKey) }, (target) => this.pick({ ...action, target })));
+  }
+
   private openItems(): void {
-    const usable = Object.entries(this.inventory).filter(([id, qty]) => qty > 0 && this.ctx.data.items[id].heal_dice);
-    if (!usable.length) {
+    const usable = Object.entries(this.inventory).filter(([id, qty]) => qty > 0 && (this.ctx.data.items[id].heal_dice || this.ctx.data.items[id].cure_chance));
+    if (!usable.length && !this.fight) {
       this.toast(t('combat.no_items'));
       return;
     }
-    this.ctx.ui.push(new ItemScreen(this.ctx, usable.map(([id, qty]) => [this.ctx.data.items[id], qty]), (item) => this.pick({ type: 'item', item })));
+    this.ctx.ui.push(new ItemScreen(this.ctx, usable.map(([id, qty]) => [this.ctx.data.items[id], qty]), this.fight, (a) => (a.type === 'item' ? this.aim(a) : this.pick(a))));
   }
 
   private plate(side: Side): { el: HTMLElement; set(f: Fighter): void } {
@@ -181,7 +214,7 @@ export class CombatScreen extends MenuScreen {
 
 /** Ability menu. Spent or recharging abilities stay visible but locked. */
 class AbilityScreen extends MenuScreen {
-  constructor(ctx: GameContext, options: AbilityOption[], onUse: (a: PlayerAction) => void) {
+  constructor(ctx: GameContext, options: AbilityOption[], onUse: (a: Extract<PlayerAction, { type: 'ability' }>) => void) {
     super(ctx, 'screen-modal');
     const buttons = options.map(({ ability, damageType, ready, usesLeft, suits }) => {
       const reason = !suits ? 'combat.ability.unsuited' : usesLeft === 0 ? 'combat.ability.spent' : 'combat.ability.cooling';
@@ -212,21 +245,31 @@ class AbilityScreen extends MenuScreen {
 }
 
 class ItemScreen extends MenuScreen {
-  constructor(ctx: GameContext, items: [ItemDef, number][], onUse: (item: ItemDef) => void) {
+  constructor(ctx: GameContext, items: [ItemDef, number][], fight: Combat | null, onUse: (a: PlayerAction) => void) {
     super(ctx, 'screen-modal');
     const buttons = items.map(([item, qty]) => {
       const el = this.button('combat.items.entry', () => {
         ctx.ui.close(this);
-        onUse(item);
+        onUse({ type: 'item', item });
       });
       el.textContent = t('combat.items.entry', { item: itemName(item), qty });
       return el;
     });
+    if (fight) {
+      const odds = fight.tameOdds();
+      const tame = odds ? this.button('combat.tame', () => {
+        ctx.ui.close(this);
+        onUse({ type: 'tame' });
+      }) : this.lockedButton('combat.tame', 'combat.untamable');
+      tame.append(h('small', '', {}, odds ? t('combat.tame_odds', { percent: (21 - odds.needs) * 5 }) : t('combat.untamable')));
+      tame.classList.add('btn-tame');
+      buttons.unshift(tame);
+    }
     const back = this.button('ui.common.back', () => ctx.ui.close(this), 'btn-primary');
     this.rows = [...buttons.map((b) => [b]), [back]];
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-label', t('combat.items.title'));
-    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('combat.items.title')), ...buttons, back));
+    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('combat.items.title')), h('div', 'list scroll', {}, ...buttons), back));
   }
 
   protected override cancel(): void {

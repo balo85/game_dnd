@@ -2,6 +2,7 @@ import type { AudioManager } from './audio';
 import type { InputManager } from './input';
 import type { SettingsStore } from './settings';
 import type { GameData } from './session';
+import type { BiomeDef } from '../rules/data';
 import type { UiStack } from '../ui/stack';
 
 export interface SheetDef { path: string; frameWidth: number; frameHeight: number; fps: number; /** Rows are down, left, right and up walk cycles. */ walk?: boolean }
@@ -15,7 +16,8 @@ export interface AssetManifest {
 /** Services shared by scenes and screens. */
 export interface GameContext {
   assets: AssetManifest;
-  prologue: PrologueData;
+  prologue: StoryData;
+  epilogue: StoryData;
   data: GameData;
   settings: SettingsStore;
   input: InputManager;
@@ -47,10 +49,10 @@ export interface SlideLayer {
 export interface Slide {
   id: string;
   music?: string;
-  particles?: 'fireflies' | 'ash' | 'motes' | 'embers';
+  particles?: BiomeDef['particles'];
   pages: string[];
   layers: SlideLayer[];
   effects?: { page: number; type: 'shake' | 'flash' | 'darken'; delay?: number }[];
   sounds?: { page: number; key: string }[];
 }
-export interface PrologueData { slides: Slide[] }
+export interface StoryData { slides: Slide[] }

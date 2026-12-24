@@ -85,7 +85,7 @@ test('skipping asks first, and pausing freezes the text', async ({ page }) => {
   await page.getByRole('button', { name: 'Continua a guardare' }).click();
   await expect(page.locator('.story-box.complete')).toBeVisible();
   await page.getByRole('button', { name: 'Salta' }).click();
-  await page.getByRole('button', { name: 'Salta il prologo' }).click();
+  await page.getByRole('button', { name: 'Salta la scena' }).click();
   await expect(page.locator('.screen-world')).toBeVisible();
 });
 

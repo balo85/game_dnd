@@ -35,6 +35,8 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
   * If $\text{d20} = 1$: **Critical Miss** (auto-fail).
   * If $\text{Attack Total} \ge \text{Target AC}$: Hit! Roll damage dice (e.g., `1d6 + mod`) on screen.
   * If target has a **weakness** to the damage type, multiply final damage by `1.5x` or `2x`.
+* **Poison:** attacks with `poison_dc` ask for a `d20 + CON mod` save. A failed save poisons the player, who loses `1d4` HP at the end of each turn until an *Antidote* works or the fight ends. Pets cannot be poisoned.
+* **Life drain:** attacks with `drain` heal the monster by half of the damage dealt.
 
 ### 3.2 Player Actions
 1. **Attack (*Attacca*):** Uses equipped weapon.
@@ -50,12 +52,24 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
   * Classes can also tame specific bonus types listed in `classes.json` (e.g., Cleric can tame `"undead"`).
 * **Capture Mechanic:**
   * Works like *Pokémon Red*: lowering the monster's HP increases the tame chance.
-  * Roll `d20 + WIS/CHA mod` against target DC scaled by remaining HP%.
+  * Roll `d20 + WIS/CHA mod` against target DC scaled by remaining HP%: `8 + 12 × HP%`, with the better of WIS and CHA. The item menu shows the chance. It is never below 5% or above 95%.
+  * *Turn Undead* adds `+5` to the roll until the fight ends.
+  * A tamed monster gives its XP but no loot, and joins with at least half of its HP.
 * **Active Pet Constraint:**
   * Player can keep **only 1 active pet at a time**.
   * Taming a new monster prompts confirmation to **release** the previous pet.
 * **Combat Behavior:** The pet automatically takes a turn right after the player, attacking the enemy or using its basic move.
+  * Enemies aim at the pet with 35% of their attacks.
+  * Pets heal with potions, *Cure Wounds*, *Divine Intervention*, rest and respawn.
 * **Permadeath for Pets:** If a pet's HP drops to `0`, it is **permanently removed** from the player's party.
+
+---
+
+## 4.1 Final Boss
+* A monster with `phases` in `monsters.json` is a boss. Each phase has its own sprite, HP, AC, attacks, weaknesses and resistances.
+* Malakor has three phases: staff and ash bolts, a mantle of bones with higher AC and life drain, then the corrupted Heart with two attacks per turn. At the start of the last one the player and the pet recover up to half of their maximum HP.
+* Nobody can flee from a boss or tame it. A defeat sends the hero to the last shrine, and the fight starts again from the first phase.
+* The victory gives the **Heart of Aethel**, plays the epilogue, and opens free roam from the village. Malakor does not come back.
 
 ---
 

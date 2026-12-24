@@ -7,7 +7,7 @@ export type Equipment = Partial<Record<Slot, string>>;
 
 export type AbilityEffect =
   | { kind: 'weapon_attack'; to_hit: number; extra_dice?: string; strikes?: number }
-  | { kind: 'spell_attack'; ability: Ability; dice: string; damage_types: string[]; ignores_armor?: boolean; double_vs?: string[]; /** Leaves the ability modifier out of the damage. */ flat?: boolean }
+  | { kind: 'spell_attack'; ability: Ability; dice: string; damage_types: string[]; ignores_armor?: boolean; double_vs?: string[]; /** Leaves the ability modifier out of the damage. */ flat?: boolean; /** Rolls the dice twice from this level on, as SRD cantrips do. */ double_from?: number }
   | { kind: 'heal'; dice: string; add: 'level' | Ability }
   | { kind: 'armor'; base: number }
   /** Bonus to armor class or to attack rolls for some turns. */
@@ -17,7 +17,7 @@ export type AbilityEffect =
   /** Cancels the next monster attack. */
   | { kind: 'ward' }
   /** Makes monsters of these types lose their turns. */
-  | { kind: 'stun'; types: string[]; turns: number }
+  | { kind: 'stun'; types: string[]; turns: number; /** Added to the taming roll against those types, until the fight ends. */ tame_bonus?: number }
   /** Damage at the end of every player turn. */
   | { kind: 'aura'; dice: string; damage_type: string; turns: number }
   /** Full healing and a blow that cannot miss. */
@@ -63,7 +63,24 @@ export interface ClassDef {
   coins?: number;
 }
 
-export interface MonsterAttack { id: string; name_key: string; type: string; damage_dice: string; damage_bonus: number; to_hit_bonus: number; /** Added to the damage, such as venom. */ extra_dice?: string }
+export interface MonsterAttack { id: string; name_key: string; type: string; damage_dice: string; damage_bonus: number; to_hit_bonus: number; /** Added to the damage, such as venom. */ extra_dice?: string; /** Constitution save that a wounded hero must pass to avoid the poison. */ poison_dc?: number; /** The attacker recovers half of the damage. */ drain?: boolean }
+
+/** One stage of a boss fight, with its own hit points. The next one starts when they run out. */
+export interface BossPhase {
+  /** Image key in battle. */
+  sprite: string;
+  /** Told when the stage begins. */
+  text_key?: string;
+  hp: number;
+  ac: number;
+  strikes?: number;
+  /** Ids of the attacks in use. */
+  attacks: string[];
+  weaknesses: string[];
+  resistances: string[];
+  /** Share of the hit points that hero and pet recover when it begins. */
+  relief?: number;
+}
 
 export interface LootEntry { item_id: string; chance: number; min: number; max: number }
 
@@ -81,6 +98,8 @@ export interface MonsterDef {
   resistances: string[];
   xp_reward: number;
   loot_table: LootEntry[];
+  /** Only bosses have them. Nobody flees from a boss. */
+  phases?: BossPhase[];
   bestiary: { habitat_key: string; social_key: string; monk_note_key: string };
 }
 
@@ -105,6 +124,10 @@ export interface ItemDef {
   heal_dice?: string;
   /** Applied to the healing roll. */
   heal_multiplier?: number;
+  /** Chance, from 0 to 1, to end the poison. */
+  cure_chance?: number;
+  /** The cure also keeps poison away until the fight ends. */
+  immunity?: boolean;
   /** Added to attack and damage rolls. */
   bonus?: number;
   /** Set on crafted items that differ from the standard. */
@@ -163,10 +186,16 @@ export interface BiomeDef {
   name_key: string;
   /** A map drawn by hand, or a generator that makes a new one at every visit. */
   map?: string;
+  /** Replaces the legend of a map shared by several places. */
+  legend?: Legend;
   generator?: GeneratorDef;
+  /** Hero level its monsters are tuned for. */
+  level?: number;
+  /** Monster that waits at the end of the trail and holds the key item. A place with a boss has no far exit. */
+  boss?: string;
   /** Prefix of the ground tile images. */
   tiles: string;
-  particles: 'embers' | 'fireflies' | 'motes';
+  particles: 'embers' | 'fireflies' | 'motes' | 'ash' | 'snow' | 'mist' | 'sand';
   /** Safe place: a defeated hero wakes up in the last one entered. */
   hub?: { respawn_key: string };
   /** What is different once the player has a class. */
@@ -189,7 +218,7 @@ export interface BiomeDef {
   grass_forage?: LootEntry[];
 }
 
-export type Legend = Record<string, { tile: string; over?: string; blocked?: boolean; encounters?: boolean; /** Gathering node id, and the tile left behind. */ node?: string; leaves?: string }>;
+export type Legend = Record<string, { tile: string; over?: string; blocked?: boolean; encounters?: boolean; /** Gathering node id, and the tile left behind. */ node?: string; leaves?: string; /** Lies on the ground, so characters are drawn over it. */ flat?: boolean }>;
 
 export interface GeneratorDef {
   tile_size: number;
@@ -206,6 +235,8 @@ export interface GeneratorDef {
   grass_patches: number;
   tiles: { floor: string; trail: string; grass: string; walls: string[] };
   decorations: { tile: string; count: number }[];
+  /** The trail ends in front of a throne instead of a far exit: an object, and the solid tile it stands on. */
+  throne?: { object: string; tile: string };
   legend: Legend;
 }
 

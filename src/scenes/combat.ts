@@ -1,6 +1,6 @@
 import { t } from '../core/i18n';
 import { COIN, collect } from '../core/inventory';
-import { biomeNow, currentSession, gearOf, grantXp, hasClass, maxHp, nextLevelXp, respawn, type Session } from '../core/session';
+import { adopt, biomeNow, completeBiome, currentSession, gearOf, grantXp, hasClass, maxHp, nextLevelXp, petFighter, respawn, travel, type Session } from '../core/session';
 import { classKit, Combat, healed, HEALTHY, monsterFighter, playerFighter, RESISTANCE_MULTIPLIER, type CombatEvent, type Fighter, type Side } from '../rules/combat';
 import { rollLoot, type Drop } from '../rules/crafting';
 import type { ClassDef, MonsterDef } from '../rules/data';
@@ -11,8 +11,11 @@ import { backdropScroll, BackdropScene } from './base';
 import type { CombatRequest } from './overworld';
 
 /** Where fighters stand on the 360x640 backdrop (bottom centre). */
-const STAND = { enemy: { x: 268, y: 402 }, player: { x: 92, y: 568 } };
+const STAND: Record<Side, { x: number; y: number }> = { enemy: { x: 268, y: 402 }, player: { x: 92, y: 568 }, pet: { x: 176, y: 498 } };
 const FIGHTER_SCALE = 2;
+const PET_SCALE = 1.25;
+/** Monsters are 64 pixels tall. Taller art, such as a boss, is drawn smaller. */
+const MONSTER_SIZE = 64;
 
 const faces = (roll: Roll): Die[] => roll.rolls.map((value) => ({ sides: roll.sides, value }));
 const signed = (n: number): string => (n < 0 ? `− ${-n}` : `+ ${n}`);
@@ -25,9 +28,9 @@ export class CombatScene extends BackdropScene {
   private monster!: MonsterDef;
   private combat!: Combat;
   private screen!: CombatScreen;
-  private sprites!: Record<Side, Phaser.GameObjects.Image>;
+  private sprites!: Partial<Record<Side, Phaser.GameObjects.Image>>;
   /** What the plates show. The rules run ahead of the animation, so it changes only as events play. */
-  private shown!: Record<Side, Fighter>;
+  private shown!: Partial<Record<Side, Fighter>>;
   private pending: { left: number; resolve: () => void } | null = null;
 
   constructor() {
@@ -51,15 +54,16 @@ export class CombatScene extends BackdropScene {
     this.add.image(0, 0, biome.battle_background!).setOrigin(0);
     this.emitter(biome.particles).setFrequency(140);
     this.sprites = {
-      enemy: this.add.image(STAND.enemy.x + 150, STAND.enemy.y, this.monster.id).setOrigin(0.5, 1).setScale(FIGHTER_SCALE),
+      enemy: this.fit(this.add.image(STAND.enemy.x + 150, STAND.enemy.y, this.monster.id).setOrigin(0.5, 1)),
+      ...(this.session.pet ? { pet: this.add.image(STAND.pet.x - 260, STAND.pet.y, this.session.pet.monster).setOrigin(0.5, 1).setScale(PET_SCALE).setFlipX(true) } : {}),
       player: this.add.image(STAND.player.x - 180, STAND.player.y, this.cls.battle_sprite).setOrigin(0.5, 1).setScale(FIGHTER_SCALE),
     };
-    for (const side of ['enemy', 'player'] as const) this.tweens.add({ targets: this.sprites[side], x: STAND[side].x, duration: 480, ease: 'Cubic.out' });
+    for (const [side, targets] of Object.entries(this.sprites) as [Side, Phaser.GameObjects.Image][]) this.tweens.add({ targets, x: STAND[side].x, duration: 480, ease: 'Cubic.out' });
 
-    this.combat = new Combat(playerFighter(this.cls, gearOf(this.session, data), this.session.hp, this.session.level), monsterFighter(this.monster, this.request.weakened ? biome.condition! : HEALTHY), this.session.rng, classKit(this.cls, this.session.level, this.session.spentPowers));
-    this.shown = { player: { ...this.combat.player }, enemy: { ...this.combat.enemy } };
-    this.screen = new CombatScreen(this.ctx, this.session.inventory, hasClass(this.session) ? () => this.combat.options() : null, () => { if (this.pending) this.pending.left = 0; });
-    for (const side of ['player', 'enemy'] as const) this.screen.setFighter(side, this.shown[side]);
+    this.combat = new Combat(playerFighter(this.cls, gearOf(this.session, data), this.session.hp, this.session.level), monsterFighter(this.monster, this.request.weakened ? biome.condition! : HEALTHY), this.session.rng, classKit(this.cls, this.session.level, this.session.spentPowers), petFighter(this.session, data));
+    this.shown = { player: { ...this.combat.player }, enemy: { ...this.combat.enemy }, ...(this.combat.pet ? { pet: { ...this.combat.pet } } : {}) };
+    this.screen = new CombatScreen(this.ctx, this.session.inventory, hasClass(this.session) ? this.combat : null, this.combat.boss, () => { if (this.pending) this.pending.left = 0; });
+    for (const [side, f] of Object.entries(this.shown) as [Side, Fighter][]) this.screen.setFighter(side, f);
     ui.reset(this.screen);
     this.cameras.main.fadeIn(250);
     void this.run();
@@ -73,6 +77,11 @@ export class CombatScene extends BackdropScene {
     const { resolve } = this.pending;
     this.pending = null;
     resolve();
+  }
+
+  /** Brings art of any height to the size of a monster in battle. */
+  private fit(sprite: Phaser.GameObjects.Image): Phaser.GameObjects.Image {
+    return sprite.setScale(sprite.height > MONSTER_SIZE ? 1 : FIGHTER_SCALE);
   }
 
   /** Pause in game time. Confirm ends it early. */
@@ -92,12 +101,15 @@ export class CombatScene extends BackdropScene {
       this.screen.log(t('combat.weakened', { penalty: `−${-penalty}`, ac: `−${this.monster.stats.ac - this.combat.enemy.ac}` }));
       await this.wait(1500);
     }
+    const [opening] = this.monster.phases ?? [];
+    if (opening?.text_key) await this.screen.prompt(t(opening.text_key));
     await this.play(this.combat.start());
     while (!this.combat.outcome) {
       const action = await this.screen.chooseAction();
       if (action.type === 'item') this.session.inventory[action.item.id] -= 1;
       await this.play(this.combat.act(action));
       this.session.hp = this.combat.player.hp;
+      if (this.session.pet && this.combat.pet) this.session.pet.hp = this.combat.pet.hp;
     }
     this.session.spentPowers = this.combat.spent;
     await this.finish();
@@ -117,6 +129,15 @@ export class CombatScene extends BackdropScene {
         await this.wait(1100);
       } else if (e.type === 'armor') await this.showArmor(e.ac);
       else if (e.type === 'flee') await this.showFlee(e);
+      else if (e.type === 'save') await this.showSave(e);
+      else if (e.type === 'tame') await this.showTame(e);
+      else if (e.type === 'phase') await this.showPhase(e);
+      else if (e.type === 'pet_lost') await this.losePet();
+      else if (e.type === 'poisoned') {
+        this.screen.setPoisoned(e.on);
+        this.screen.log(t(e.on ? 'combat.effect.poisoned' : 'combat.effect.cured'));
+        await this.wait(1100);
+      }
     }
   }
 
@@ -130,8 +151,7 @@ export class CombatScene extends BackdropScene {
   }
 
   private async showAttack(e: Extract<CombatEvent, { type: 'attack' }>): Promise<void> {
-    const attacker = this.combat[e.side];
-    this.screen.log(t('combat.attacks', { name: t(attacker.nameKey), attack: t(e.nameKey) }));
+    this.screen.log(t(e.target === 'pet' ? 'combat.attacks_pet' : 'combat.attacks', { name: this.nameOf(e.side), attack: t(e.nameKey) }));
     await this.wait(500);
     const good = e.result === 'hit' || e.result === 'critical';
     const math = t('combat.dice.versus_ac', { math: `${e.d20} ${signed(e.bonus)} = ${e.total}`, ac: e.ac });
@@ -142,7 +162,7 @@ export class CombatScene extends BackdropScene {
       await this.wait(130);
     }
     this.ctx.audio.playSfx(good ? (e.result === 'critical' ? 'critical_hit' : 'sword_hit') : 'attack_miss');
-    if (good) this.recoil(e.side === 'player' ? 'enemy' : 'player', e.result === 'critical');
+    if (good) this.recoil(e.target, e.result === 'critical');
     else await this.wait(350);
   }
 
@@ -163,7 +183,7 @@ export class CombatScene extends BackdropScene {
     }, 550);
     this.show(e.target, { hp: e.hp });
     this.pop(e.target, `-${e.amount}`, 'hurt');
-    this.screen.log(t('combat.damage', { name: t(this.combat[e.target].nameKey), amount: e.amount }));
+    this.screen.log(t('combat.damage', { name: this.nameOf(e.target), amount: e.amount }));
     await this.wait(900);
   }
 
@@ -172,7 +192,7 @@ export class CombatScene extends BackdropScene {
     this.ctx.audio.playSfx('heal');
     this.show(e.target, { hp: e.hp });
     this.pop(e.target, `+${e.amount}`, 'healed');
-    this.screen.log(t('combat.heals', { amount: e.amount }));
+    this.screen.log(e.target === 'player' ? t('combat.heals', { amount: e.amount }) : t('combat.heals_other', { name: this.nameOf(e.target), amount: e.amount }));
     await this.wait(900);
   }
 
@@ -197,6 +217,49 @@ export class CombatScene extends BackdropScene {
     await this.wait(380);
   }
 
+  private nameOf(side: Side): string {
+    return t(this.shown[side]!.nameKey);
+  }
+
+  private async showSave(e: Extract<CombatEvent, { type: 'save' }>): Promise<void> {
+    this.screen.log(t('combat.save'));
+    await this.wait(400);
+    await this.rollCheck(e);
+  }
+
+  private async showTame(e: Extract<CombatEvent, { type: 'tame' }>): Promise<void> {
+    this.screen.log(t('combat.tame_try', { monster: this.monsterName }));
+    await this.wait(400);
+    await this.rollCheck(e);
+    if (e.success) this.ctx.audio.playSfx('awaken');
+    this.screen.log(t(e.success ? 'combat.tame_success' : 'combat.tame_fail', { monster: this.monsterName }));
+    await this.wait(1000);
+  }
+
+  /** The boss falls, changes and stands up again. */
+  private async showPhase({ def, hp, ac }: Extract<CombatEvent, { type: 'phase' }>): Promise<void> {
+    const sprite = this.sprites.enemy!;
+    this.ctx.audio.playSfx('horde_roar');
+    if (!this.calm) this.cameras.main.flash(500 / this.ctx.settings.value.speed, 200, 80, 255).shake(500 / this.ctx.settings.value.speed, 0.01);
+    this.fit(sprite.setTexture(def.sprite));
+    this.show('enemy', { hp, maxHp: hp, ac });
+    if (def.text_key) await this.screen.prompt(t(def.text_key));
+  }
+
+  /** A fallen pet never comes back. */
+  private async losePet(): Promise<void> {
+    this.ctx.audio.playSfx('defeat');
+    this.tweens.add({ targets: this.sprites.pet, y: STAND.pet.y + 60, alpha: 0, duration: 600, ease: 'Quad.in' });
+    this.session.pet = null;
+    await this.screen.prompt(t('combat.pet_lost', { name: this.nameOf('pet') }));
+    this.screen.dropPet();
+  }
+
+  private rollCheck(e: { d20: number; bonus: number; total: number; dc: number; success: boolean }): Promise<void> {
+    const math = t('combat.dice.versus_dc', { math: `${e.d20} ${signed(e.bonus)} = ${e.total}`, dc: e.dc });
+    return this.rollDice({ dice: [{ sides: 20, value: e.d20 }], math, result: t(e.success ? 'combat.result.success' : 'combat.result.failure'), tone: e.success ? 'good' : 'bad' });
+  }
+
   private learnWeakness(damageType: string): void {
     const found = (this.session.foundWeaknesses[this.monster.id] ??= []);
     if (this.monster.weaknesses.includes(damageType) && !found.includes(damageType)) found.push(damageType);
@@ -205,8 +268,7 @@ export class CombatScene extends BackdropScene {
   private async showFlee(e: Extract<CombatEvent, { type: 'flee' }>): Promise<void> {
     this.screen.log(t('combat.flee_try'));
     await this.wait(400);
-    const math = t('combat.dice.versus_dc', { math: `${e.d20} ${signed(e.bonus)} = ${e.total}`, dc: e.dc });
-    await this.rollDice({ dice: [{ sides: 20, value: e.d20 }], math, result: t(e.success ? 'combat.result.success' : 'combat.result.failure'), tone: e.success ? 'good' : 'bad' });
+    await this.rollCheck(e);
     this.screen.log(t(e.success ? 'combat.flee_success' : 'combat.flee_fail', { monster: this.monsterName }));
     if (e.success) {
       this.ctx.audio.playSfx('flee');
@@ -218,16 +280,18 @@ export class CombatScene extends BackdropScene {
   private async finish(): Promise<void> {
     const s = this.session;
     s.hp = this.combat.player.hp;
-    if (this.combat.outcome === 'victory') {
-      this.tweens.add({ targets: this.sprites.enemy, y: STAND.enemy.y + 60, alpha: 0, duration: 500, ease: 'Quad.in' });
+    const { outcome } = this.combat;
+    let next = 'overworld';
+    if (outcome === 'victory' || outcome === 'tamed') {
+      if (outcome === 'victory') this.tweens.add({ targets: this.sprites.enemy, y: STAND.enemy.y + 60, alpha: 0, duration: 500, ease: 'Quad.in' });
       this.ctx.audio.playMusic('victory');
       if (this.request.spawnId) s.defeated.push(this.request.spawnId);
       if (!s.beaten.includes(this.monster.id)) s.beaten.push(this.monster.id);
       const capped = nextLevelXp(s, this.ctx.data) === null;
       const before = s.level;
       const levelUp = grantXp(s, this.ctx.data, this.monster.xp_reward);
-      await this.screen.prompt(t(capped ? 'combat.victory_max' : 'combat.victory', { monster: this.monsterName, xp: this.monster.xp_reward }));
-      const { taken, left } = collect(s, this.ctx.data, rollLoot(this.monster.loot_table, s.rng));
+      await this.screen.prompt(t(outcome === 'tamed' ? (capped ? 'combat.tamed_max' : 'combat.tamed') : capped ? 'combat.victory_max' : 'combat.victory', { monster: this.monsterName, xp: this.monster.xp_reward }));
+      const { taken, left } = collect(s, this.ctx.data, outcome === 'victory' ? rollLoot(this.monster.loot_table, s.rng) : []);
       if (taken.length) {
         this.ctx.audio.playSfx(taken.some((d) => d.item === COIN) ? 'coins' : 'gather');
         await this.screen.prompt(t('combat.loot', { items: this.dropList(taken) }));
@@ -239,15 +303,36 @@ export class CombatScene extends BackdropScene {
         await this.screen.prompt(t('combat.level_up', { level: s.level }));
         for (const a of this.cls.abilities) if (a.level > before && a.level <= s.level) await this.screen.prompt(t('combat.new_ability', { ability: t(a.name_key), description: t(a.description_key) }));
       }
-    } else if (this.combat.outcome === 'defeat') {
+      if (outcome === 'tamed') await this.welcomePet();
+      if (this.combat.boss) {
+        s.questItems.push(biomeNow(s, this.ctx.data).quest_item!);
+        completeBiome(s, this.ctx.data);
+        this.ctx.audio.playSfx('key_item');
+        await this.screen.prompt(t('combat.boss_down'));
+        travel(s, this.ctx.data, this.ctx.data.places[0].id);
+        next = 'epilogue';
+      }
+    } else if (outcome === 'defeat') {
       this.tweens.add({ targets: this.sprites.player, y: STAND.player.y + 120, alpha: 0, duration: 700, ease: 'Quad.in' });
       this.ctx.audio.playSfx('defeat');
       await this.screen.prompt(t('combat.defeat'));
       respawn(s, this.ctx.data);
     }
     const cam = this.cameras.main;
-    cam.once('camerafadeoutcomplete', () => this.scene.start('overworld'));
-    cam.fadeOut((this.combat.outcome === 'defeat' ? 900 : 300) / this.ctx.settings.value.speed);
+    cam.once('camerafadeoutcomplete', () => this.scene.start(next));
+    cam.fadeOut((outcome === 'defeat' ? 900 : 300) / this.ctx.settings.value.speed);
+  }
+
+  /** The hero keeps one pet, so an older friend has to be let go first. */
+  private async welcomePet(): Promise<void> {
+    const { session: s, ctx: { data } } = this;
+    const params = { monster: this.monsterName, pet: s.pet ? t(data.monsters[s.pet.monster].name_key) : '' };
+    if (s.pet && !(await this.screen.ask('combat.release', params))) {
+      await this.screen.prompt(t('combat.pet_kept', params));
+      return;
+    }
+    adopt(s, data, this.monster.id, this.combat.enemy.hp);
+    await this.screen.prompt(t('combat.pet_joined', params));
   }
 
   private dropList(drops: Drop[]): string {
@@ -257,22 +342,22 @@ export class CombatScene extends BackdropScene {
   // --- Presentation helpers ---
 
   private show(side: Side, change: Partial<Fighter>): void {
-    Object.assign(this.shown[side], change);
-    this.screen.setFighter(side, this.shown[side]);
+    Object.assign(this.shown[side]!, change);
+    this.screen.setFighter(side, this.shown[side]!);
   }
 
   private pop(side: Side, text: string, className: string): void {
-    const y = STAND[side].y - (side === 'enemy' ? 120 : 190) - backdropScroll(this.scale.height);
+    const y = STAND[side].y - { enemy: 120, player: 190, pet: 80 }[side] - backdropScroll(this.scale.height);
     this.screen.popNumber(STAND[side].x, y, text, className);
   }
 
   private lunge(side: Side): void {
-    const dir = side === 'player' ? 1 : -1;
+    const dir = side === 'enemy' ? -1 : 1;
     this.tweens.add({ targets: this.sprites[side], x: STAND[side].x + 26 * dir, y: STAND[side].y - 12 * dir, duration: 110, yoyo: true, ease: 'Quad.out' });
   }
 
   private recoil(side: Side, strong: boolean): void {
-    const sprite = this.sprites[side];
+    const sprite = this.sprites[side]!;
     if (this.calm) return;
     this.tweens.add({ targets: sprite, alpha: 0.25, duration: 60, yoyo: true, repeat: 2, onComplete: () => sprite.setAlpha(1) });
     this.cameras.main.shake((strong ? 260 : 140) / this.ctx.settings.value.speed, strong ? 0.014 : 0.006);

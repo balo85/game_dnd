@@ -100,8 +100,8 @@ describe('powers from level 2', () => {
   });
 
   it('Elemental Mastery doubles the bonus against a weakness', () => {
-    const c = duel('wizard', 5, [die(10, 20), die(4, 8), ...MISS]);
-    expect(amounts(use(c, 'arcane_bolt', 'fire'))).toEqual([14]);
+    const c = duel('wizard', 5, [die(10, 20), die(4, 8), die(4, 8), ...MISS]);
+    expect(amounts(use(c, 'arcane_bolt', 'fire'))).toEqual([22]);
   });
 
   it('Turn Undead stuns only the undead, for two turns', () => {

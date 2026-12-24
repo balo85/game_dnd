@@ -33,7 +33,7 @@ export async function enterVillage(page: Page, seed: number, xp = 0): Promise<vo
   await page.getByRole('button', { name: "Inizia l'avventura" }).click();
   await page.getByTestId('speed').click();
   await page.getByRole('button', { name: 'Salta' }).click();
-  await page.getByRole('button', { name: 'Salta il prologo' }).click();
+  await page.getByRole('button', { name: 'Salta la scena' }).click();
   await expect(page.locator('.screen-message')).toBeVisible();
 }
 export async function dismissMessages(page: Page): Promise<void> {

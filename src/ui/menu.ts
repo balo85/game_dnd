@@ -114,6 +114,31 @@ export interface DialogOptions {
   onCancel?(): void;
 }
 
+/** Modal that picks one of a few labelled options. Labels are ready to show. */
+export class ChoiceScreen<T extends string> extends MenuScreen {
+  constructor(ctx: GameContext, title: string, options: Record<T, string>, onPick: (id: T) => void) {
+    super(ctx, 'screen-modal');
+    const buttons = (Object.entries(options) as [T, string][]).map(([id, label]) => {
+      const el = this.button(title, () => {
+        ctx.ui.close(this);
+        onPick(id);
+      });
+      el.textContent = label;
+      return el;
+    });
+    const back = this.button('ui.common.back', () => ctx.ui.close(this), 'btn-primary');
+    this.rows = [...buttons.map((b) => [b]), [back]];
+    this.el.setAttribute('role', 'dialog');
+    this.el.setAttribute('aria-label', t(title));
+    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t(title)), ...buttons, back));
+  }
+
+  protected override cancel(): void {
+    this.ctx.audio.playSfx('ui_back');
+    this.ctx.ui.close(this);
+  }
+}
+
 /** Modal with a confirming and a dismissing choice. All texts are i18n keys. */
 export class DialogScreen extends MenuScreen {
   private options: DialogOptions;

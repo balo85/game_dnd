@@ -3,7 +3,7 @@ import '@fontsource/pixelify-sans/latin-700.css';
 import './styles.css';
 import Phaser from 'phaser';
 import { AudioManager } from './core/audio';
-import type { AssetManifest, GameContext, PrologueData } from './core/context';
+import type { AssetManifest, GameContext, StoryData } from './core/context';
 import { loadLocale, t } from './core/i18n';
 import { InputManager } from './core/input';
 import { STAGE_WIDTH } from './core/layout';
@@ -14,7 +14,7 @@ import type { BiomeDef, ItemDef, MapDef, RecipeDef } from './rules/data';
 import { BootScene } from './scenes/boot';
 import { CombatScene } from './scenes/combat';
 import { OverworldScene } from './scenes/overworld';
-import { PrologueScene } from './scenes/prologue';
+import { EpilogueScene, PrologueScene } from './scenes/prologue';
 import { TitleScene } from './scenes/title';
 import { h } from './ui/dom';
 import { Shell } from './ui/shell';
@@ -43,10 +43,11 @@ async function start(root: HTMLElement): Promise<void> {
   const loading = h('p', 'loading', { role: 'status' }, t('app.loading'));
   root.append(loading);
   let assets: AssetManifest;
-  let prologue: PrologueData;
+  let prologue: StoryData;
+  let epilogue: StoryData;
   let data: GameData;
   try {
-    [assets, prologue, data] = await Promise.all([json<AssetManifest>('data/assets.json'), json<PrologueData>('data/prologue.json'), loadGameData(), document.fonts.load('16px "Jersey 15"'), document.fonts.load('700 16px "Pixelify Sans"')]);
+    [assets, prologue, epilogue, data] = await Promise.all([json<AssetManifest>('data/assets.json'), json<StoryData>('data/prologue.json'), json<StoryData>('data/epilogue.json'), loadGameData(), document.fonts.load('16px "Jersey 15"'), document.fonts.load('700 16px "Pixelify Sans"')]);
   } catch (err) {
     loading.textContent = t('app.load_error');
     throw err;
@@ -58,7 +59,7 @@ async function start(root: HTMLElement): Promise<void> {
   const audio = new AudioManager(settings, assets);
   const shell = new Shell(root, settings, input);
   const ui = new UiStack(shell.uiRoot);
-  const ctx: GameContext = { assets, prologue, data, settings, input, audio, ui };
+  const ctx: GameContext = { assets, prologue, epilogue, data, settings, input, audio, ui };
 
   input.pressed.on((e) => {
     if (e.action === 'speed') {
@@ -79,7 +80,7 @@ async function start(root: HTMLElement): Promise<void> {
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     audio: { noAudio: true },
     callbacks: { preBoot: (g) => g.registry.set('ctx', ctx) },
-    scene: [BootScene, TitleScene, PrologueScene, OverworldScene, CombatScene],
+    scene: [BootScene, TitleScene, PrologueScene, EpilogueScene, OverworldScene, CombatScene],
   });
   game.events.on('step', (_time: number, delta: number) => {
     input.update();

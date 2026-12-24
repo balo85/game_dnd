@@ -72,5 +72,37 @@
     { "text_key": "dialogue.enter_sunlit_meadows.1" },
     { "text_key": "dialogue.enter_sunlit_meadows.2" },
     { "text_key": "dialogue.enter_sunlit_meadows.3" }
-  ]
+  ],
+  "enter_mire_of_sighs": [
+    { "text_key": "dialogue.enter_mire_of_sighs.1" },
+    { "text_key": "dialogue.enter_mire_of_sighs.2" },
+    { "text_key": "dialogue.enter_mire_of_sighs.3" }
+  ],
+  "enter_cursed_graveyard": [
+    { "text_key": "dialogue.enter_cursed_graveyard.1" },
+    { "text_key": "dialogue.enter_cursed_graveyard.2" },
+    { "text_key": "dialogue.enter_cursed_graveyard.3" }
+  ],
+  "enter_moon_shrine": [{ "text_key": "dialogue.enter_moon_shrine.1" }, { "text_key": "dialogue.enter_moon_shrine.2" }],
+  "enter_dune_sea": [
+    { "text_key": "dialogue.enter_dune_sea.1" },
+    { "text_key": "dialogue.enter_dune_sea.2" },
+    { "text_key": "dialogue.enter_dune_sea.3" }
+  ],
+  "enter_frostpeak_pass": [{ "text_key": "dialogue.enter_frostpeak_pass.1" }, { "text_key": "dialogue.enter_frostpeak_pass.2" }],
+  "enter_star_shrine": [{ "text_key": "dialogue.enter_star_shrine.1" }, { "text_key": "dialogue.enter_star_shrine.2" }],
+  "enter_echoing_caverns": [
+    { "text_key": "dialogue.enter_echoing_caverns.1" },
+    { "text_key": "dialogue.enter_echoing_caverns.2" },
+    { "text_key": "dialogue.enter_echoing_caverns.3" }
+  ],
+  "enter_ashen_wastes": [{ "text_key": "dialogue.enter_ashen_wastes.1" }, { "text_key": "dialogue.enter_ashen_wastes.2" }],
+  "enter_last_shrine": [{ "text_key": "dialogue.enter_last_shrine.1" }, { "text_key": "dialogue.enter_last_shrine.2" }],
+  "enter_malakor_citadel": [{ "text_key": "dialogue.enter_malakor_citadel.1" }, { "text_key": "dialogue.enter_malakor_citadel.2" }],
+  "aldous_ending": [
+    { "speaker_key": "npc.elder_aldous.name", "text_key": "dialogue.aldous_ending.1" },
+    { "speaker_key": "npc.elder_aldous.name", "text_key": "dialogue.aldous_ending.2" },
+    { "speaker_key": "npc.elder_aldous.name", "text_key": "dialogue.aldous_ending.3" }
+  ],
+  "aldous_free": [{ "speaker_key": "npc.elder_aldous.name", "text_key": "dialogue.aldous_free.1" }]
 }

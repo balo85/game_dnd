@@ -74,7 +74,7 @@
         "description_key": "ability.arcane_bolt.description",
         "level": 1,
         "cooldown": 1,
-        "effect": { "kind": "spell_attack", "ability": "int", "dice": "1d8", "damage_types": ["fire", "ice", "lightning"], "ignores_armor": true }
+        "effect": { "kind": "spell_attack", "ability": "int", "dice": "1d8", "damage_types": ["fire", "ice", "lightning"], "ignores_armor": true, "double_from": 5 }
       },
       {
         "id": "mage_armor",
@@ -112,7 +112,7 @@
         "description_key": "ability.radiant_smite.description",
         "level": 1,
         "cooldown": 1,
-        "effect": { "kind": "spell_attack", "ability": "wis", "dice": "1d6", "damage_types": ["radiant"], "double_vs": ["undead"] }
+        "effect": { "kind": "spell_attack", "ability": "wis", "dice": "1d6", "damage_types": ["radiant"], "double_vs": ["undead"], "double_from": 5 }
       },
       {
         "id": "cure_wounds",
@@ -122,7 +122,7 @@
         "uses": 2,
         "effect": { "kind": "heal", "dice": "1d8", "add": "wis" }
       },
-      { "id": "turn_undead", "name_key": "ability.turn_undead.name", "description_key": "ability.turn_undead.description", "level": 2, "uses": 1, "bonus_action": true, "effect": { "kind": "stun", "types": ["undead"], "turns": 2 } },
+      { "id": "turn_undead", "name_key": "ability.turn_undead.name", "description_key": "ability.turn_undead.description", "level": 2, "uses": 1, "bonus_action": true, "effect": { "kind": "stun", "types": ["undead"], "turns": 2, "tame_bonus": 5 } },
       { "id": "spirit_guardians", "name_key": "ability.spirit_guardians.name", "description_key": "ability.spirit_guardians.description", "level": 3, "uses": 1, "bonus_action": true, "effect": { "kind": "aura", "dice": "1d8", "damage_type": "radiant", "turns": 3 } },
       { "id": "blessing", "name_key": "ability.blessing.name", "description_key": "ability.blessing.description", "level": 4, "uses": 1, "bonus_action": true, "effect": { "kind": "buff", "to_hit": 2, "turns": 3 } },
       { "id": "divine_intervention", "name_key": "ability.divine_intervention.name", "description_key": "ability.divine_intervention.description", "level": 5, "uses": 1, "per_visit": true, "effect": { "kind": "intervention", "dice": "6d8", "damage_type": "radiant" } }

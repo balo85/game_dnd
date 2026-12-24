@@ -41,5 +41,14 @@
   {"id": "oak_wand", "name_key": "item.oak_wand.name", "type": "focus", "slot": "weapon", "ability": "str", "damage_dice": "1d4", "damage_type": "physical", "spell_bonus": 1, "classes": ["wizard"], "price": 10, "sprite": "oak_wand"},
   {"id": "sun_talisman", "name_key": "item.sun_talisman.name", "type": "focus", "slot": "weapon", "ability": "str", "damage_dice": "1d4", "damage_type": "physical", "spell_bonus": 1, "classes": ["cleric"], "price": 10, "sprite": "sun_talisman"},
   {"id": "protection_ring", "name_key": "item.protection_ring.name", "type": "accessory", "slot": "ring", "ac_bonus": 1, "price": 12, "sprite": "protection_ring"},
-  {"id": "arcane_dust", "name_key": "item.arcane_dust.name", "type": "material", "stack": 10, "price": 5, "sprite": "arcane_dust"}
+  {"id": "arcane_dust", "name_key": "item.arcane_dust.name", "type": "material", "stack": 10, "price": 5, "sprite": "arcane_dust"},
+  {"id": "vial_of_pure_dew", "name_key": "item.vial_of_pure_dew.name", "type": "quest", "sprite": "vial_of_pure_dew"},
+  {"id": "silver_censer", "name_key": "item.silver_censer.name", "type": "quest", "sprite": "silver_censer"},
+  {"id": "compass_of_stars", "name_key": "item.compass_of_stars.name", "type": "quest", "sprite": "compass_of_stars"},
+  {"id": "ember_hearthstone", "name_key": "item.ember_hearthstone.name", "type": "quest", "sprite": "ember_hearthstone"},
+  {"id": "obsidian_key", "name_key": "item.obsidian_key.name", "type": "quest", "sprite": "obsidian_key"},
+  {"id": "sigil_of_ash", "name_key": "item.sigil_of_ash.name", "type": "quest", "sprite": "sigil_of_ash"},
+  {"id": "heart_of_aethel", "name_key": "item.heart_of_aethel.name", "type": "quest", "sprite": "heart_icon"},
+  {"id": "marsh_moss", "name_key": "item.marsh_moss.name", "type": "material", "price": 1, "stack": 10, "sprite": "marsh_moss"},
+  {"id": "antidote", "name_key": "item.antidote.name", "type": "consumable", "cure_chance": 1, "price": 10, "stack": 10, "sprite": "antidote"}
 ]

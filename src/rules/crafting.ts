@@ -20,6 +20,8 @@ export function qualityOf(score: number): Quality {
 
 export const variantId = (item: string, quality: Quality): string => (quality === 'standard' ? item : `${item}@${quality}`);
 
+/** Chance that a badly made antidote works. */
+const FLAWED_CURE = 0.5;
 const HEALING = { flawed: 0.75, masterwork: 1.25 };
 const PRICE = { flawed: 0.5, masterwork: 1.5 };
 
@@ -33,6 +35,7 @@ export function variant(item: ItemDef, quality: 'flawed' | 'masterwork'): ItemDe
     ...item, id: variantId(item.id, quality), quality,
     ...(item.price ? { price: Math.max(1, Math.round(item.price * PRICE[quality])) } : {}),
     ...(item.heal_dice ? { heal_multiplier: HEALING[quality] } : {}),
+    ...(item.cure_chance ? (quality === 'masterwork' ? { immunity: true } : { cure_chance: FLAWED_CURE }) : {}),
     ...(item.armor ? { armor: { ...item.armor, base: item.armor.base + step } } : {}),
     ...(item.ac_bonus ? { ac_bonus: item.ac_bonus + step } : {}),
     ...(item.flee_bonus ? { flee_bonus: item.flee_bonus + step } : {}),

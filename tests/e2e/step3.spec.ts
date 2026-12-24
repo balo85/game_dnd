@@ -112,8 +112,8 @@ test('map and bestiary fill in as the hero progresses', async ({ page }, info) =
   }
   const map = dialog(page, 'Mappa del mondo');
   await expect(map).toContainText('Dintorni di Poggioquercia');
-  await expect(map).toContainText('Le nubi nascondono 10 luoghi');
-  await expect(map.locator('.fog')).toHaveCount(10);
+  await expect(map).toContainText('Le nubi nascondono 13 luoghi');
+  await expect(map.locator('.fog')).toHaveCount(13);
   await page.waitForTimeout(150);
   await shot(page, info, 'map');
   await page.keyboard.press('Escape');
@@ -127,7 +127,7 @@ test('map and bestiary fill in as the hero progresses', async ({ page }, info) =
   await page.keyboard.press('m');
   await page.getByRole('button', { name: 'Bestiario' }).click();
   const book = dialog(page, 'Bestiario');
-  await expect(book).toContainText(/Mostri incontrati: [12] su 7/);
+  await expect(book).toContainText(/Mostri incontrati: [12] su 25/);
   await shot(page, info, 'bestiary');
   await book.locator('.btn:not(.btn-locked, .btn-primary)').first().click();
   await expect(page.getByText('Nota del Saggio Monaco')).toBeAttached();

@@ -119,7 +119,7 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .hero > div { flex: 1; }
 .hero h2 { text-align: left; padding: 0; font-size: calc(var(--u) * 24); }
 .portrait { flex: none; width: calc(var(--u) * 48); height: calc(var(--u) * 48); background-size: 400% 400%; image-rendering: pixelated; }
-.monster { flex: none; width: calc(var(--u) * 64); height: calc(var(--u) * 64); }
+.monster { flex: none; width: calc(var(--u) * 64); height: calc(var(--u) * 64); object-fit: contain; }
 .scores, .slots { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 5); }
 .scores div, .slots div, .tree li { padding: calc(var(--u) * 4) calc(var(--u) * 7); background: #0f1230; border: calc(var(--u) * 1.5) solid #4a4270; }
 .scores div { display: flex; flex-wrap: wrap; justify-content: space-between; }
@@ -174,6 +174,7 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .plate { position: absolute; padding: calc(var(--u) * 5) calc(var(--u) * 8); background: #0f1230e6; border: calc(var(--u) * 2) solid var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 2) #4a5a9a; font-size: calc(var(--u) * 17); line-height: 1.05; }
 .plate b { font-weight: 400; color: var(--gold); }
 .plate-line { display: flex; justify-content: space-between; gap: calc(var(--u) * 8); }
+.plate-line > span:last-child { flex: none; white-space: nowrap; }
 .meter { height: calc(var(--u) * 8); margin: calc(var(--u) * 2) 0; border: calc(var(--u) * 1.5) solid var(--ink); background: #3a305e; }
 .meter i { display: block; height: 100%; background: #5fd068; transition: width 0.35s steps(8); }
 .meter.low i { background: #f0553c; }
@@ -187,6 +188,17 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 [hidden] { display: none !important; }
 .plate-enemy { left: calc(var(--u) * 6); top: calc(var(--u) * 6); width: calc(var(--u) * 182); }
 .plate-player { right: calc(var(--u) * 6); bottom: max(calc(var(--u) * 116), calc(var(--u) * 20 + 96px)); width: calc(var(--u) * 158); }
+/* The pet stands left of the hero, so its plate sits above the hero plate. */
+.plate-pet { right: calc(var(--u) * 6); bottom: max(calc(var(--u) * 172), calc(var(--u) * 76 + 96px)); width: calc(var(--u) * 158); font-size: calc(var(--u) * 15); padding-block: calc(var(--u) * 3); }
+.plate.poisoned { border-color: #6cc048; }
+.plate .status { color: #a8f070; }
+.pet-line { font-size: calc(var(--u) * 15); color: #a8e0b0; }
+.page .pet { padding: calc(var(--u) * 4) calc(var(--u) * 7); margin-bottom: calc(var(--u) * 5); background: #0f1230; border: calc(var(--u) * 1.5) solid #4a4270; }
+.page .pet .plate-line > span:first-child { flex: none; }
+.page .pet .plate-line > span:last-child { flex: 0 1 auto; white-space: normal; text-align: right; }
+.btn-tame small { display: block; font-size: calc(var(--u) * 15); color: #a8f070; }
+.btn-tame.btn-locked small { color: #c4bbe0; }
+.list.scroll { max-height: 52vh; overflow-y: auto; touch-action: pan-y; display: grid; gap: calc(var(--u) * 6); scrollbar-width: thin; scrollbar-color: #7a70a8 transparent; }
 .combat-actions { position: absolute; inset: auto calc(var(--u) * 6) calc(var(--u) * 6); display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 6); }
 .dice-overlay { position: absolute; left: 50%; top: 40%; translate: -50% -50%; display: grid; justify-items: center; gap: calc(var(--u) * 5); min-width: calc(var(--u) * 210); max-width: 96%; padding: calc(var(--u) * 12); background: #05030ce0; border: calc(var(--u) * 2) solid var(--gold); text-align: center; z-index: 1; }
 .dice-row { display: flex; justify-content: center; gap: calc(var(--u) * 6); }

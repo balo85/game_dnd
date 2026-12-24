@@ -66,3 +66,4 @@ With 2 CPUs the mobile tests are much slower than on GitHub and many reach their
 - **2026-12-24, typing speed and brewing.** Two tests measured real time and failed only on GitHub. They now use the simulated clock.
 - **2026-12-24, dice in a fight.** One test read the attack roll after a screenshot, when the damage dice could already be on screen. It now stops the clock while it reads.
 - **2026-12-24, opening the workbench.** Three tests pressed Enter after a fixed delay, before the village was ready, and the press was lost. They now press again until the workbench is open, as `openBench` does in `tests/e2e/helpers.ts`.
+- **2026-12-24, taming a monster.** The test tamed a winter wolf with a warrior, and the low chance made it last minutes. It now uses a cleric against an undead, because _Turn Undead_ stuns the monster and raises the chance.

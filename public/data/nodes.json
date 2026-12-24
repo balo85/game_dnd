@@ -5,5 +5,13 @@
   { "id": "rock", "toughness": 4, "loot": [{ "item_id": "iron_ore", "chance": 0.7, "min": 1, "max": 2 }, { "item_id": "flint", "chance": 0.6, "min": 1, "max": 1 }] },
   { "id": "stump", "toughness": 4, "loot": [{ "item_id": "wood", "chance": 1, "min": 1, "max": 2 }, { "item_id": "whispering_wood", "chance": 0.3, "min": 1, "max": 1 }] },
   { "id": "crate", "toughness": 2, "loot": [{ "item_id": "wood", "chance": 1, "min": 1, "max": 1 }, { "item_id": "pure_water", "chance": 0.5, "min": 1, "max": 1 }, { "item_id": "leather_strip", "chance": 0.4, "min": 1, "max": 1 }] },
-  { "id": "ruin", "toughness": 5, "loot": [{ "item_id": "arcane_dust", "chance": 0.5, "min": 1, "max": 1 }, { "item_id": "flint", "chance": 0.7, "min": 1, "max": 2 }] }
+  { "id": "ruin", "toughness": 5, "loot": [{ "item_id": "arcane_dust", "chance": 0.5, "min": 1, "max": 1 }, { "item_id": "flint", "chance": 0.7, "min": 1, "max": 2 }] },
+  { "id": "moss", "loot": [{ "item_id": "marsh_moss", "chance": 1, "min": 1, "max": 3 }] },
+  { "id": "cactus", "toughness": 3, "loot": [{ "item_id": "pure_water", "chance": 1, "min": 1, "max": 2 }] },
+  { "id": "ice", "toughness": 4, "loot": [{ "item_id": "pure_water", "chance": 1, "min": 1, "max": 3 }] },
+  {
+    "id": "crystal",
+    "toughness": 5,
+    "loot": [{ "item_id": "arcane_dust", "chance": 0.8, "min": 1, "max": 2 }, { "item_id": "flint", "chance": 0.4, "min": 1, "max": 1 }]
+  }
 ]

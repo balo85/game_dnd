@@ -1,0 +1,45 @@
+{
+  "slides": [
+    {
+      "id": "throne",
+      "music": "shrine",
+      "particles": "ash",
+      "pages": ["epilogue.throne.1", "epilogue.throne.2"],
+      "sounds": [{ "page": 0, "key": "relic_steal" }, { "page": 1, "key": "key_item" }],
+      "layers": [
+        { "key": "battle_castle", "backdrop": true },
+        { "key": "malakor", "x": 200, "y": 470, "to": { "page": 0, "alpha": 0, "ms": 1600 } },
+        { "key": "glow_warm", "x": 180, "y": 480, "add": true, "idle": "pulse", "page": 1, "enter": "fade" },
+        { "key": "heart_of_aethel", "x": 180, "y": 425, "idle": "float", "page": 1, "enter": "rise" }
+      ]
+    },
+    {
+      "id": "temple",
+      "particles": "motes",
+      "pages": ["epilogue.temple.1"],
+      "effects": [{ "page": 0, "type": "flash", "delay": 900 }],
+      "sounds": [{ "page": 0, "key": "awaken" }],
+      "layers": [
+        { "key": "temple_interior", "backdrop": true },
+        { "key": "elder_aldous", "x": 120, "y": 500, "scale": 3, "enter": "fade" },
+        { "key": "glow_warm", "x": 235, "y": 476, "add": true, "idle": "pulse", "enter": "grow", "delay": 600 },
+        { "key": "heart_of_aethel", "x": 235, "y": 424, "idle": "float", "enter": "rise", "delay": 300 }
+      ]
+    },
+    {
+      "id": "village",
+      "music": "title",
+      "particles": "fireflies",
+      "pages": ["epilogue.village.1", "epilogue.village.2"],
+      "layers": [
+        { "key": "sky_night", "backdrop": true, "drift": 6 },
+        { "key": "hills_night", "backdrop": true },
+        { "key": "village_night", "backdrop": true },
+        { "key": "glow_warm", "x": 255, "y": 440, "alpha": 0.6, "add": true, "idle": "pulse" },
+        { "key": "innkeeper", "x": 70, "y": 500, "scale": 2, "enter": "fromLeft", "idle": "hop" },
+        { "key": "merchant", "x": 140, "y": 505, "scale": 2, "enter": "fromLeft", "delay": 150, "idle": "hop" },
+        { "key": "elder_aldous", "x": 290, "y": 502, "scale": 2, "enter": "fromRight", "idle": "hop" }
+      ]
+    }
+  ]
+}

@@ -12,13 +12,15 @@ const START_CLEARANCE = 7;
 const MONSTER_SPACING = 4;
 /** Ids of generated spawns start with this, unlike the ones placed by hand. */
 export const WILD_PREFIX = 'wild_';
+export const BOSS_SPAWN = 'boss';
 
 /**
  * Builds a random biome map: nine clearings joined by winding corridors. The entrance is
  * at the top, the exit at the bottom, and the key item waits in the clearing farthest from
- * the trail between them. Every walkable tile can be reached.
+ * the trail between them. Every walkable tile can be reached. With a throne there is no exit:
+ * the trail leads to it, and the boss waits there.
  */
-export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | null): MapDef {
+export function generateMap(def: GeneratorDef, rng: Rng, { questItem = null, boss = null }: { questItem?: string | null; boss?: string | null } = {}): MapDef {
   const { width, height, tiles, loops = LOOPS, clearing: [smallest, largest] = CLEARING } = def;
   const int = (min: number, max: number): number => min + Math.floor(rng() * (max - min + 1));
   const pick = <T>(list: readonly T[]): T => list[int(0, list.length - 1)];
@@ -70,9 +72,10 @@ export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | nul
   const entrance = rooms[int(0, COLUMNS - 1)];
   const exit = rooms[int(rooms.length - COLUMNS, rooms.length - 1)];
   for (let y = 0; y <= entrance.y; y++) for (const dx of [0, 1]) grid[y][entrance.x + dx] = tiles.floor;
-  for (let y = exit.y; y < height; y++) for (const dx of [0, 1]) grid[y][exit.x + dx] = tiles.floor;
+  if (!def.throne) for (let y = exit.y; y < height; y++) for (const dx of [0, 1]) grid[y][exit.x + dx] = tiles.floor;
   const start: Point = { x: entrance.x, y: 1 };
-  const end: Point = { x: exit.x, y: height - 2 };
+  const end: Point = def.throne ? exit : { x: exit.x, y: height - 2 };
+  if (def.throne) for (const dx of [0, 1]) grid[exit.y + 1][exit.x + dx] = def.throne.tile;
 
   /** Steps from the nearest source to every walkable tile. */
   const distances = (sources: Point[]): number[][] => {
@@ -99,8 +102,8 @@ export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | nul
   }
   const offTrail = distances(trail);
   const candidates = rooms.filter((r) => r !== entrance && r !== exit).sort((a, b) => offTrail[b.y][b.x] - offTrail[a.y][a.x]);
-  const treasure = candidates[0];
-  for (const p of [...trail, { x: start.x, y: 0 }, { x: end.x, y: height - 1 }]) for (const dx of [0, 1]) if (open(p.x + dx, p.y)) grid[p.y][p.x + dx] = tiles.trail;
+  const treasure = def.throne ? end : candidates[0];
+  for (const p of [...trail, { x: start.x, y: 0 }, ...(def.throne ? [] : [{ x: end.x, y: height - 1 }])]) for (const dx of [0, 1]) if (open(p.x + dx, p.y)) grid[p.y][p.x + dx] = tiles.trail;
 
   const near = (a: Point, b: Point, d: number): boolean => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < d;
   const floor = (): Point[] => grid.flatMap((row, y) => row.flatMap((c, x) => (c === tiles.floor ? [{ x, y }] : [])));
@@ -127,11 +130,12 @@ export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | nul
   }
 
   // Monsters.
-  const spawns: MapDef['spawns'] = [];
+  const spawns: MapDef['spawns'] = boss ? [{ id: BOSS_SPAWN, monster: boss, ...end }] : [];
+  const wanted = def.monsters + spawns.length;
   const steps = distances([start]);
   const spots = steps.flatMap((row, y) => row.flatMap((d, x) => (d < Infinity && d >= START_CLEARANCE && y > 0 && y < height - 2 ? [{ x, y }] : [])));
   const hasWeakened = def.spawn_pool.some((m) => m.weakened);
-  while (spawns.length < def.monsters && spots.length) {
+  while (spawns.length < wanted && spots.length) {
     const [p] = spots.splice(int(0, spots.length - 1), 1);
     if (near(p, treasure, 1) || spawns.some((s) => near(s, p, MONSTER_SPACING))) continue;
     const weakened = hasWeakened && spawns.length % 2 === 0;
@@ -145,8 +149,8 @@ export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | nul
     legend: def.legend,
     start: { ...start, facing: 'down' },
     end: { ...end, facing: 'up' },
-    exits: [{ x: start.x, y: 0, w: 2, h: 1, to: 'previous' }, { x: end.x, y: height - 1, w: 2, h: 1, to: 'next' }],
-    objects: [], examine: [], npcs: [], spawns,
-    ...(questItem ? { quest_item: { item: questItem, ...treasure } } : {}),
+    exits: [{ x: start.x, y: 0, w: 2, h: 1, to: 'previous' }, ...(def.throne ? [] : [{ x: end.x, y: height - 1, w: 2, h: 1, to: 'next' } as const])],
+    objects: def.throne ? [{ key: def.throne.object, x: end.x + 1, y: end.y + 2 }] : [], examine: [], npcs: [], spawns,
+    ...(questItem && !def.throne ? { quest_item: { item: questItem, ...treasure } } : {}),
   };
 }
