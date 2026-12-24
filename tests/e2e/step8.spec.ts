@@ -23,6 +23,14 @@ async function arrive(page: Page): Promise<void> {
   await fast(page);
 }
 
+/** Opens the workbench in front of the hero. A slow computer may drop the first press, while the village is still loading. */
+async function openBench(page: Page): Promise<void> {
+  await expect(async () => {
+    if (!(await bench(page).count())) await page.keyboard.press('Enter');
+    await expect(bench(page)).toBeVisible({ timeout: 2000 });
+  }).toPass();
+}
+
 /** Distance from the needle to the middle of the green zone, and how much is cooked. */
 const gauge = (page: Page) => brew(page).evaluate((el) => {
   const left = (sel: string, key: 'left' | 'width') => parseFloat(el.querySelector<HTMLElement>(sel)!.style[key]) / 100;
@@ -40,7 +48,7 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
   await page.clock.install();
   await arrive(page);
   await shot(page, info, 'bench');
-  await page.keyboard.press('Enter');
+  await openBench(page);
   await expect(bench(page)).toContainText('Erba rossa 6/1 · Acqua pura 5/1');
   await page.waitForTimeout(100);
   await shot(page, info, 'recipes');
@@ -96,7 +104,7 @@ test('brew with the keyboard, then give up a potion', async ({ page }, info) => 
   await arrive(page);
   const size = page.viewportSize()!;
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
-  await page.keyboard.press('Enter');
+  await openBench(page);
   await start(page, /Pozione curativa maggiore/, 'Pozione curativa maggiore');
   await expect(page.locator('.piece')).toHaveCount(6);
   await page.waitForTimeout(150);
@@ -139,7 +147,7 @@ test('stirring too fast burns the potion', async ({ page }, info) => {
   test.setTimeout(TIMED);
   await page.clock.install();
   await arrive(page);
-  await page.keyboard.press('Enter');
+  await openBench(page);
   await start(page, /Pozione curativa minore/, 'Pozione curativa minore');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
