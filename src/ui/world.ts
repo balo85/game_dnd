@@ -1,7 +1,7 @@
 import type { GameContext } from '../core/context';
 import type { ActionEvent, Direction } from '../core/input';
 import { t } from '../core/i18n';
-import { currentSession, exitLocked, hasClass, maxHp, nextLevelXp, type Session } from '../core/session';
+import { currentSession, exitLocked, gameCompleted, hasClass, maxHp, nextLevelXp, type Session } from '../core/session';
 import { STAGE_WIDTH } from '../core/layout';
 import type { Line } from '../rules/data';
 import { BagScreen } from './bag';
@@ -53,6 +53,7 @@ export class WorldScreen implements Screen {
   private hp = meter('hp');
   private xp = meter('xp');
   private objective = h('p', 'objective');
+  private pet = h('div', 'plate-line pet-line');
   private plate: HTMLElement;
   private notices = h('div', 'notices', { 'aria-live': 'polite' });
 
@@ -60,7 +61,7 @@ export class WorldScreen implements Screen {
     this.ctx = ctx;
     this.host = host;
     this.plate = h('div', 'plate hud', {},
-      h('div', 'plate-line', {}, this.level, this.hpText), this.hp.el, h('div', 'plate-line', {}, this.xpText), this.xp.el, this.objective);
+      h('div', 'plate-line', {}, this.level, this.hpText), this.hp.el, h('div', 'plate-line', {}, this.xpText), this.xp.el, this.pet, this.objective);
     this.el = h('section', 'screen screen-world', {}, this.plate, this.notices);
     // A swipe also ends in a click, so the finger must not have moved.
     let down = { x: 0, y: 0 };
@@ -91,6 +92,11 @@ export class WorldScreen implements Screen {
     this.hp.set(s.hp, max);
     const base = data.levels[s.level];
     this.xp.set(next === null ? 1 : s.xp - base, next === null ? 1 : next - base);
+    this.pet.hidden = !s.pet;
+    if (s.pet) {
+      const def = data.monsters[s.pet.monster];
+      this.pet.replaceChildren(h('span', '', {}, t(def.name_key)), h('span', '', {}, t('ui.hud.hp', { hp: s.pet.hp, max: def.stats.hp })));
+    }
     this.objective.textContent = this.objectiveText(s);
     Object.assign(this.el.dataset, { biome: s.position.biome, x: s.position.x, y: s.position.y, facing: s.position.facing });
   }
@@ -99,6 +105,7 @@ export class WorldScreen implements Screen {
     const { biomes, items } = this.ctx.data;
     const biome = biomes[s.position.biome];
     if (!hasClass(s)) return t(s.level >= 1 ? 'ui.hud.objective_temple' : 'ui.hud.objective');
+    if (gameCompleted(s, this.ctx.data)) return t('ui.hud.objective_free');
     if (!biome.quest_item) return t(biome.objective_key!);
     if (s.completedBiomes.includes(biome.id)) return t('ui.hud.objective_completed');
     return exitLocked(s, this.ctx.data) ? t('ui.hud.objective_quest', { item: t(items[biome.quest_item].name_key) }) : t('ui.hud.objective_exit');

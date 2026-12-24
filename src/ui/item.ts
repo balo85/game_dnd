@@ -19,6 +19,7 @@ const FREE_DEXTERITY = 10;
 /** One line on what an item does. */
 export function itemFacts(item: ItemDef): string {
   if (item.type === 'material') return t('ui.item.material');
+  if (item.cure_chance) return t(item.immunity ? 'ui.item.immunity' : item.cure_chance < 1 ? 'ui.item.cure_maybe' : 'ui.item.cure', { percent: item.cure_chance * 100 });
   if (item.heal_dice) {
     const facts = t('ui.item.heals', { dice: item.heal_dice });
     return item.heal_multiplier ? t('ui.item.healing_change', { facts, percent: signedMod(Math.round((item.heal_multiplier - 1) * 100)) }) : facts;

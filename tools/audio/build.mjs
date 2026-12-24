@@ -214,6 +214,102 @@ function crafting() {
   return s;
 }
 
+const up = (n, by = 1) => n.slice(0, -1) + (Number(n.slice(-1)) + by);
+/** Repeats a melody in both halves of a 64-beat song. */
+const twice = (mel, play) => mel.forEach(([a, n, d]) => { play(a, n, d, 0); play(a + 32, n, d, 1); });
+
+/** Sluggish bog tune in C minor: low plucks, dripping harp, a hollow flute. */
+function swamp() {
+  const s = new Song(66, 64);
+  const ch = [['C3', 'G3', 'C4', 'D#4'], ['G#2', 'D#3', 'G#3', 'C4'], ['F2', 'C3', 'G#3', 'C4'], ['G2', 'D3', 'G3', 'B3']];
+  for (let bar = 0; bar < 16; bar++) {
+    const c = ch[bar % 4], b = bar * 4;
+    s.pad(b, c.slice(0, 3), 4, 0.034, 3); s.string(b, c[0], 1.6, 0.13, -0.3); s.string(b + 2.5, c[1], 1.2, 0.08, 0.2);
+    [[0.5, 3], [1.75, 2], [3.25, 3]].forEach(([t, k], i) => s.harp(b + t, up(c[k]), 0.08, i * 0.6 - 0.6)); s.drum(b, 0.2, 52); if (bar % 2) s.drum(b + 3.5, 0.12, 60);
+  }
+  twice([[0, 'G4', 3], [3, 'F4', 1], [4, 'D#4', 2.5], [7, 'D4', 1], [8, 'C4', 2], [10, 'F4', 2], [12, 'D4', 3.5], [16, 'C5', 2], [18, 'B4', 1], [19, 'C5', 1], [20, 'G#4', 3], [24, 'F4', 1.5], [25.5, 'G4', 0.5], [26, 'G#4', 2], [28, 'G4', 3.5]], (a, n, d, r) => s.flute(a, n, d, 0.11, r ? 0.3 : -0.2));
+  return s;
+}
+
+/** Funeral waltz in B minor with a tolling bell. */
+function graveyard() {
+  const s = new Song(80, 48);
+  const ch = [['B2', 'F#3', 'D4'], ['G2', 'D3', 'B3'], ['E3', 'B3', 'G4'], ['F#2', 'C#3', 'A#3'], ['B2', 'F#3', 'D4'], ['E3', 'B3', 'G4'], ['F#2', 'C#3', 'A#3'], ['B2', 'F#3', 'D4']];
+  for (let bar = 0; bar < 16; bar++) { const c = ch[bar % 8], b = bar * 3; s.pad(b, c, 3, 0.036, 4); s.string(b, c[0], 1.4, 0.12); s.harp(b + 1, c[1], 0.1, -0.4); s.harp(b + 2, c[2], 0.1, 0.4); if (bar % 4 === 0) for (const [n, g] of [['B3', 0.2], ['F#4', 0.1], ['D5', 0.06]]) s.harp(b, n, g, 0); }
+  [[0, 'F#4', 2], [2, 'D4', 1], [3, 'G4', 3], [6, 'B4', 2], [8, 'G4', 1], [9, 'F#4', 3], [12, 'D5', 2], [14, 'C#5', 1], [15, 'B4', 2], [17, 'G4', 1], [18, 'A#4', 2], [20, 'C#5', 1], [21, 'B4', 3]].forEach(([a, n, d]) => { s.flute(a, n, d, 0.1); s.flute(a + 24, n, d, 0.07, 0.3); s.string(a + 24, n, d, 0.07, -0.3); });
+  return s;
+}
+
+/** Caravan march on a Phrygian dominant scale in E. */
+function desert() {
+  const s = new Song(100, 64);
+  const ch = [['E3', 'B3', 'E4', 'G#4'], ['E3', 'B3', 'E4', 'G#4'], ['F3', 'C4', 'F4', 'A4'], ['E3', 'B3', 'E4', 'G#4'], ['A2', 'E3', 'A3', 'C4'], ['F3', 'C4', 'F4', 'A4'], ['D3', 'A3', 'D4', 'F4'], ['E3', 'B3', 'E4', 'G#4']];
+  for (let bar = 0; bar < 16; bar++) {
+    const c = ch[bar % 8], b = bar * 4;
+    s.pad(b, c.slice(0, 2), 4, 0.034, 5); [[0, 0], [0.75, 1], [1.5, 2], [2, 0], [2.75, 3], [3.5, 2]].forEach(([t, k]) => s.string(b + t, c[k], 0.6, 0.1));
+    s.drum(b, 0.4, 66); s.drum(b + 1.5, 0.24, 110); s.drum(b + 2, 0.3, 66); s.drum(b + 3, 0.24, 110); s.drum(b + 3.5, 0.16, 130); for (let i = 0; i < 8; i++) s.tick(b + i / 2, i % 2 ? 0.12 : 0.06);
+  }
+  twice([[0, 'B4', 1.5], [1.5, 'C5', 0.5], [2, 'B4', 0.5], [2.5, 'A4', 0.5], [3, 'G#4', 1], [4, 'E4', 3], [8, 'F4', 1], [9, 'A4', 1], [10, 'C5', 1.5], [11.5, 'A4', 0.5], [12, 'B4', 3], [16, 'E5', 1.5], [17.5, 'D5', 0.5], [18, 'C5', 1], [19, 'B4', 1], [20, 'A4', 1], [21, 'C5', 2.5], [24, 'D5', 0.5], [24.5, 'C5', 0.5], [25, 'A4', 1], [26, 'F4', 2], [28, 'G#4', 0.5], [28.5, 'A4', 0.5], [29, 'E4', 2.5]], (a, n, d, r) => { s.flute(a, n, d, 0.12); if (r) s.string(a, up(n, -1), d, 0.08, 0.3); });
+  return s;
+}
+
+/** Wide, cold theme in C# minor, with ringing harp like ice. */
+function frostpeak() {
+  const s = new Song(72, 64);
+  const ch = [['C#3', 'G#3', 'C#4', 'E4'], ['A2', 'E3', 'A3', 'C#4'], ['E3', 'B3', 'E4', 'G#4'], ['B2', 'F#3', 'B3', 'D#4']];
+  for (let bar = 0; bar < 16; bar++) { const c = ch[bar % 4], b = bar * 4; s.pad(b, c, 4, 0.036, 3); [0, 2, 3, 1, 3, 2, 3, 2].forEach((k, i) => s.harp(b + i / 2, up(c[k], i % 2 ? 2 : 1), 0.07, i / 4 - 0.9)); if (bar >= 8) { s.string(b, c[0], 2, 0.08); s.drum(b, 0.22, 54); } }
+  twice([[0, 'G#4', 3], [3, 'B4', 1], [4, 'C#5', 4], [8, 'B4', 2], [10, 'G#4', 2], [12, 'F#4', 3.5], [16, 'E5', 3], [19, 'D#5', 1], [20, 'C#5', 2], [22, 'A4', 2], [24, 'B4', 2], [26, 'G#4', 1], [27, 'E4', 1], [28, 'F#4', 3.5]], (a, n, d, r) => { s.flute(a, n, d, 0.11); if (r) s.brass(a, up(n, -1), d, 0.04); });
+  return s;
+}
+
+/** Sparse cave music in F# minor. Every phrase answers itself, quieter. */
+function cavern() {
+  const s = new Song(70, 64);
+  const ch = [['F#2', 'C#3', 'A3'], ['D3', 'A3', 'F#4'], ['B2', 'F#3', 'D4'], ['C#3', 'G#3', 'F4']];
+  for (let bar = 0; bar < 16; bar++) { const c = ch[bar % 4], b = bar * 4; s.pad(b, c, 4, 0.036, 3); s.string(b, c[0], 2, 0.11); s.drum(b, 0.18, 48); }
+  const say = [[0, 'C#5', 0.5], [0.5, 'F#5', 1], [4, 'A5', 0.5], [4.5, 'F#5', 1], [8, 'D5', 0.5], [8.5, 'B5', 1], [12, 'G#5', 0.5], [12.5, 'F5', 1]];
+  for (const h of [0, 16, 32, 48]) for (const [a, n, d] of say) for (const [e, g, p] of [[0, 0.16, -0.5], [1.25, 0.08, 0.6], [2.5, 0.04, -0.7]]) s.harp(h + a + e, h % 32 ? up(n, -1) : n, g, p);
+  for (const [a, n, d] of [[34, 'A4', 3], [38, 'F#4', 3], [42, 'B4', 3], [46, 'G#4', 2], [50, 'C#5', 3], [54, 'A4', 3], [58, 'D5', 2], [60, 'C#5', 3.5]]) s.flute(a, n, d, 0.08);
+  return s;
+}
+
+/** Heavy march in D Phrygian over constant drums. */
+function wastes() {
+  const s = new Song(92, 64);
+  const ch = [['D3', 'A3', 'D4'], ['D#3', 'A#3', 'D#4'], ['C3', 'G3', 'D#4'], ['D3', 'A3', 'D4']];
+  for (let bar = 0; bar < 16; bar++) {
+    const c = ch[bar % 4], b = bar * 4;
+    s.pad(b, c, 4, 0.04, 6); for (const [t, k] of [[0, 0], [0.75, 0], [1.5, 1], [2, 0], [3, 2]]) s.string(b + t, up(c[k], -1), 0.7, 0.14);
+    s.drum(b, 0.55, 50); s.drum(b + 1.5, 0.3, 58); s.drum(b + 2, 0.45, 50); s.drum(b + 3, 0.3, 90); for (const t of [1, 3, 3.5]) s.tick(b + t, 0.13);
+  }
+  twice([[0, 'D4', 2], [2, 'F4', 1], [3, 'G4', 1], [4, 'D#4', 3.5], [8, 'C4', 1], [9, 'D#4', 1], [10, 'G4', 2], [12, 'F4', 1], [13, 'D#4', 1], [14, 'D4', 2], [16, 'A4', 2], [18, 'G4', 1], [19, 'F4', 1], [20, 'A#4', 2], [22, 'G4', 2], [24, 'D#4', 1.5], [25.5, 'F4', 0.5], [26, 'G4', 2], [28, 'D4', 3.5]], (a, n, d, r) => { s.brass(a, n, d, 0.07); if (r) s.flute(a, up(n), d, 0.06, -0.3); });
+  return s;
+}
+
+/** Dark procession in G minor: organ-like pads and running harp. */
+function castle() {
+  const s = new Song(88, 64);
+  const ch = [['G2', 'D3', 'G3', 'A#3'], ['D#3', 'A#3', 'D#4', 'G4'], ['C3', 'G3', 'C4', 'D#4'], ['D3', 'A3', 'D4', 'F#4'], ['G2', 'D3', 'G3', 'A#3'], ['A2', 'D#3', 'A3', 'C4'], ['D3', 'A3', 'C4', 'F#4'], ['G2', 'D3', 'G3', 'A#3']];
+  for (let bar = 0; bar < 16; bar++) { const c = ch[bar % 8], b = bar * 4; s.pad(b, c, 4, 0.045, 7); [0, 1, 2, 3, 2, 3, 2, 1].forEach((k, i) => s.harp(b + i / 2, up(c[k]), 0.1, i / 4 - 0.9)); s.drum(b, 0.35, 48); s.drum(b + 3, 0.18, 48); }
+  twice([[0, 'D5', 2], [2, 'A#4', 1], [3, 'C5', 1], [4, 'A#4', 2], [6, 'G4', 2], [8, 'D#5', 2], [10, 'C5', 2], [12, 'A4', 3], [16, 'D5', 1], [17, 'G5', 2], [19, 'F5', 1], [20, 'D#5', 2], [22, 'C5', 2], [24, 'F#4', 1], [25, 'A4', 1], [26, 'C5', 2], [28, 'A#4', 3.5]], (a, n, d, r) => { s.brass(a, up(n, -1), d, 0.06); if (r) s.flute(a, n, d, 0.08); });
+  return s;
+}
+
+/** Final battle in C minor: relentless strings under a brass theme. */
+function boss() {
+  const s = new Song(164, 64);
+  const ch = [['C3', 'D#3', 'G3'], ['G#2', 'C3', 'D#3'], ['F2', 'G#2', 'C3'], ['G2', 'B2', 'D3'], ['C3', 'D#3', 'G3'], ['A#2', 'D3', 'F3'], ['G#2', 'C3', 'D#3'], ['G2', 'B2', 'F3']];
+  for (let bar = 0; bar < 16; bar++) {
+    const c = ch[bar % 8], b = bar * 4;
+    s.pad(b, c, 4, 0.036, 7); [0, 1, 0, 2, 0, 1, 2, 1].forEach((k, i) => { s.string(b + i / 2, up(c[k], i % 4 === 2 ? -1 : 0), 0.42, i % 4 ? 0.13 : 0.19, -0.2); s.tick(b + i / 2, i % 2 ? 0.22 : 0.1); });
+    s.drum(b, 0.65, 56); s.drum(b + 0.75, 0.3); s.drum(b + 1, 0.4, 118); s.drum(b + 2, 0.6, 56); s.drum(b + 2.75, 0.3); s.drum(b + 3, 0.42, 118); if (bar % 4 === 3) for (let i = 0; i < 4; i++) s.drum(b + 3 + i / 4, 0.3 + i * 0.08, 96);
+  }
+  twice([[0, 'C5', 1.5], [1.5, 'D5', 0.5], [2, 'D#5', 2], [4, 'G#4', 1], [5, 'C5', 1], [6, 'D#5', 2], [8, 'F5', 1.5], [9.5, 'D#5', 0.5], [10, 'C5', 2], [12, 'B4', 1], [13, 'D5', 1], [14, 'G4', 2], [16, 'G5', 1.5], [17.5, 'F5', 0.5], [18, 'D#5', 1], [19, 'C5', 1], [20, 'D5', 1], [21, 'F5', 1], [22, 'A#4', 2], [24, 'C5', 1], [25, 'D#5', 1], [26, 'G#5', 2], [28, 'G5', 1.5], [29.5, 'F5', 0.5], [30, 'D5', 1.8]], (a, n, d, r) => { s.brass(a, up(n, -1), d, 0.075); s.brass(a, n, d, 0.045, -0.2); if (r) s.flute(a, up(n), d, 0.06); });
+  return s;
+}
+
+const REALMS = { swamp, graveyard, desert, frostpeak, cavern, wastes, castle };
+
 function sfx(name, dur, fn, peak = 0.7) {
   // Own noise seed per effect, so adding one never alters the others.
   seed = [...name].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -227,7 +323,11 @@ const sq = (p) => (Math.sin(p) > 0 ? 1 : -1);
 const lowNoise = () => { let z = 0; return (k) => { z += (rnd() * 2 - 1 - z) * k; return z; }; };
 
 const tmp = mkdtempSync(join(tmpdir(), 'game-audio-'));
-try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); forest().save('theme_forest', tmp, 0.55); shrine().save('theme_shrine', tmp, 0.5); meadows().save('theme_meadows', tmp, 0.55); village().save('theme_village', tmp, 0.55); crafting().save('theme_crafting', tmp, 0.5); } finally { rmSync(tmp, { recursive: true }); }
+try {
+  title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); forest().save('theme_forest', tmp, 0.55); shrine().save('theme_shrine', tmp, 0.5); meadows().save('theme_meadows', tmp, 0.55); village().save('theme_village', tmp, 0.55); crafting().save('theme_crafting', tmp, 0.5);
+  for (const [k, song] of Object.entries(REALMS)) song().save(`theme_${k}`, tmp, 0.55);
+  boss().save('theme_boss', tmp, 0.62);
+} finally { rmSync(tmp, { recursive: true }); }
 
 sfx('ui_move', 0.05, (t) => sq(TAU * 520 * t) * Math.exp(-t * 60), 0.22);
 sfx('ui_click', 0.13, (t) => sq(TAU * (t < 0.045 ? 620 : 930) * t) * Math.exp(-t * 22), 0.32);

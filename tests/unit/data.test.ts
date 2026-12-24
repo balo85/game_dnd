@@ -1,11 +1,11 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, BiomeDef, ItemDef, MapDef } from '../../src/rules/data';
-import type { AssetManifest, PrologueData } from '../../src/core/context';
+import type { AssetManifest, StoryData } from '../../src/core/context';
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(`public/${path}`, 'utf8')) as T;
 const assets = read<AssetManifest>('data/assets.json');
-const prologue = read<PrologueData>('data/prologue.json');
+const stories = ['prologue', 'epilogue'].map((f) => read<StoryData>(`data/${f}.json`));
 const locale = read<Record<string, string>>('locales/it.json');
 const tables = ['classes', 'items', 'monsters', 'biomes'].map((f) => read<Record<string, unknown>[]>(`data/${f}.json`));
 const monsters = tables[2] as { id: string; sprite: string }[];
@@ -26,8 +26,8 @@ describe('game data', () => {
     expect(files.filter((f) => !existsSync(`public/${f}`))).toEqual([]);
   });
 
-  it('uses only known assets, texts and pages in the prologue', () => {
-    for (const s of prologue.slides) {
+  it('uses only known assets, texts and pages in the stories', () => {
+    for (const s of stories.flatMap((story) => story.slides)) {
       expect(s.pages.length).toBeGreaterThan(0);
       for (const key of s.pages) expect(locale).toHaveProperty([key]);
       for (const l of s.layers) expect(l.key in assets.images || l.key in assets.sheets || monsters.some((m) => m.id === l.key), l.key).toBe(true);
@@ -49,11 +49,11 @@ describe('game data', () => {
   it('gives every biome its art, music and key item', () => {
     for (const b of tables[3] as unknown as BiomeDef[]) {
       expect(Boolean(b.map) !== Boolean(b.generator), b.id).toBe(true);
-      const over = Object.values(b.generator?.legend ?? {}).flatMap((l) => l.over ?? []);
+      const over = [...Object.values({ ...b.generator?.legend, ...b.legend }).flatMap((l) => l.over ?? []), ...(b.generator?.throne ? [b.generator.throne.object] : [])];
       const ground = ['grass_1', 'grass_2', 'grass_3', 'path_1', 'path_2', 'edge_n', 'edge_e', 'edge_s', 'edge_w'].map((k) => b.tiles + k);
       const item = (tables[1] as unknown as ItemDef[]).find((i) => i.id === b.quest_item);
       if (b.quest_item) expect(item?.type).toBe('quest');
-      if (b.quest_item) expect(b).toMatchObject({ found_key: expect.any(String), locked_key: expect.any(String) });
+      if (b.quest_item && !b.boss) expect(b).toMatchObject({ found_key: expect.any(String), locked_key: expect.any(String) });
       for (const k of [...over, ...ground, ...(b.battle_background ? [b.battle_background] : []), ...(item ? [item.sprite!] : [])]) expect(assets.images).toHaveProperty(k);
       for (const k of [b.bgm, ...(b.battle_bgm ? [b.battle_bgm] : [])]) expect(assets.music).toHaveProperty(k);
       for (const m of [...(b.grass_encounters?.pool ?? []), ...(b.generator?.spawn_pool ?? [])]) expect(monsters.some((x) => x.id === m.monster), m.monster).toBe(true);
@@ -67,7 +67,10 @@ describe('game data', () => {
   it('translates every key used in code and has no unused keys', () => {
     const code = globSync('src/**/*.ts').map((f) => readFileSync(f, 'utf8')).join('\n');
     const used = new Set([...code.matchAll(/'((?:ui|app|prologue|world|combat)\.[a-z0-9_.]+)'/g)].map((m) => m[1]));
+    // Prefix of the question about releasing a pet, not a text.
+    used.delete('combat.release');
     // Keys built from a rule result.
+    for (const part of ['title', 'body', 'confirm', 'cancel']) used.add(`combat.release.${part}`);
     for (const r of ['critical', 'fumble', 'hit', 'miss']) used.add(`combat.result.${r}`);
     for (const q of ['ruined', 'flawed', 'standard', 'masterwork']) used.add(`ui.work.result.${q}`);
     for (const side of ['player', 'enemy']) used.add(`combat.initiative.${side}`);
@@ -80,12 +83,14 @@ describe('game data', () => {
       used.add(`monster_type.${m.type as string}`);
       for (const d of [...(m.weaknesses as string[]), ...(m.attacks as { type: string }[]).map((a) => a.type)]) used.add(`damage.${d}`);
     }
+    for (const c of classes) for (const type of c.tame_types as string[]) used.add(`monster_type.${type}`);
+    if ((tables[2] as { attacks: { poison_dc?: number }[] }[]).some((m) => m.attacks.some((a) => a.poison_dc))) used.add('damage.poison');
     for (const i of items) if (i.damage_type) used.add(`damage.${i.damage_type as string}`);
     for (const c of classes) for (const a of c.abilities as AbilityDef[]) if (a.effect?.kind === 'spell_attack') for (const d of a.effect.damage_types) {
       used.add(`damage.${d}`);
       expect(assets.images).toHaveProperty(`spell_${d}`);
     }
-    prologue.slides.forEach((s) => s.pages.forEach((p) => used.add(p)));
+    for (const s of stories.flatMap((story) => story.slides)) for (const p of s.pages) used.add(p);
     expect([...used].filter((k) => !(k in locale))).toEqual([]);
     expect(Object.keys(locale).filter((k) => !used.has(k))).toEqual([]);
   });

@@ -65,6 +65,7 @@ Based on minigame score (0–100%):
 * **50–84% (Standard / *Standard*):** Base stats as defined in `items.json`.
 * **85–100% (Masterwork / *Capolavoro*):** Grants `+1` bonus to AC/Attack/Damage or `+25%` healing potency, tagged with a gold star icon.
 * **Other bonuses:** a masterwork or flawed item gains or loses 1 point of its own bonus (spells for a focus, fleeing for boots), or 2 bag slots for a backpack.
+* **Antidote:** a flawed one works half of the time. A masterwork one also protects from poison for the rest of the fight.
 * **< 20% (Ruined / *Rovinata*):** in every minigame the materials are lost and nothing is crafted.
 
 ---

@@ -1,8 +1,8 @@
-import { healed } from '../rules/combat';
+import { healed, type Ally } from '../rules/combat';
 import { qualityOf, variantId, type Drop } from '../rules/crafting';
 import type { ItemDef, RecipeDef, Slot } from '../rules/data';
 import { abilityModifier, parseDice, rollDice } from '../rules/dice';
-import { maxHp, type GameData, type Session } from './session';
+import { maxHp, petFighter, type GameData, type Session } from './session';
 
 /** Slots every hero has without a backpack. */
 export const BASE_SLOTS = 12;
@@ -92,13 +92,20 @@ export function unequip(s: Session, data: GameData, slot: Slot): 'weapon' | 'ful
   }) ? null : 'full';
 }
 
-/** Drinks a potion outside a fight. Returns the hit points gained, 0 when none were missing. */
-export function drink(s: Session, data: GameData, item: ItemDef): number {
+/** Allies with missing hit points outside a fight. */
+export function woundedAllies(s: Session, data: GameData): Ally[] {
+  const pet = petFighter(s, data);
+  return [...(s.hp < maxHp(s, data) ? ['player' as const] : []), ...(pet && pet.hp < pet.maxHp ? ['pet' as const] : [])];
+}
+
+/** Drinks a potion outside a fight, or gives it to the pet. Returns the hit points gained, 0 when none were missing. */
+export function drink(s: Session, data: GameData, item: ItemDef, target: Ally = 'player'): number {
   if (!item.heal_dice || !s.inventory[item.id]) throw new Error(`${item.id} cannot be drunk`);
-  const missing = maxHp(s, data) - s.hp;
+  const drinker = target === 'pet' ? s.pet! : s;
+  const missing = (target === 'pet' ? petFighter(s, data)!.maxHp : maxHp(s, data)) - drinker.hp;
   if (missing <= 0) return 0;
   const gained = Math.min(missing, healed(rollDice(parseDice(item.heal_dice), s.rng).total, item.heal_multiplier));
-  s.hp += gained;
+  drinker.hp += gained;
   change(s, item.id, -1);
   return gained;
 }

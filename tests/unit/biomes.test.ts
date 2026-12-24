@@ -3,7 +3,7 @@ import { chooseClass, completeBiome, createSession, currentMap, exitLocked, gear
 import { classKit, Combat, HEALTHY, monsterFighter, playerFighter } from '../../src/rules/combat';
 import type { MapDef } from '../../src/rules/data';
 import { seededRng } from '../../src/rules/dice';
-import { generateMap } from '../../src/rules/generate';
+import { BOSS_SPAWN, generateMap } from '../../src/rules/generate';
 import { GridMap, pickWeighted, STEP } from '../../src/rules/world';
 import { data } from './data';
 
@@ -29,24 +29,29 @@ const hero = (rng = seededRng(1), id = 'warrior'): Session => {
   return s;
 };
 
-describe.each(Object.values(data.biomes).filter((b) => b.generator).map((b) => [b.id, b] as const))('%s generator', (_id, { generator, quest_item }) => {
+describe.each(Object.values(data.biomes).filter((b) => b.generator).map((b) => [b.id, b] as const))('%s generator', (_id, { generator, quest_item, boss }) => {
   const def0 = generator!;
-  it(`joins entrance, key item and exit on ${SEEDS} random maps`, () => {
+  it(`joins entrance, goal and exits on ${SEEDS} random maps`, () => {
     for (let seed = 0; seed < SEEDS; seed++) {
-      const def = generateMap(def0, seededRng(seed), quest_item!);
+      const def = generateMap(def0, seededRng(seed), { questItem: boss ? null : quest_item, boss });
       const map = new GridMap(def);
       const seen = reachable(def);
-      const item = def.quest_item!;
-      for (const p of [def.end, item, ...def.exits, ...def.spawns]) expect(seen.has(`${p.x},${p.y}`), `seed ${seed}: ${p.x},${p.y}`).toBe(true);
+      const item = def.quest_item;
+      expect(Boolean(item)).toBe(!boss);
+      for (const p of [def.end, ...(item ? [item] : []), ...def.exits, ...def.spawns]) expect(seen.has(`${p.x},${p.y}`), `seed ${seed}: ${p.x},${p.y}`).toBe(true);
       for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) {
         if (!map.blocked(x, y)) expect(seen.has(`${x},${y}`), `seed ${seed}: ${x},${y}`).toBe(true);
         const border = x === 0 || y === 0 || x === map.width - 1 || y === map.height - 1;
         if (border) expect(map.blocked(x, y), `seed ${seed}: ${x},${y}`).toBe(!map.exitAt(x, y));
       }
       expect(def.rows.map((r) => r.length)).toEqual(Array(def0.height).fill(def0.width));
-      expect(def.spawns).toHaveLength(def0.monsters);
+      expect(def.spawns).toHaveLength(def0.monsters + (boss ? 1 : 0));
       expect(def.spawns.filter((s) => s.weakened)).toHaveLength(def0.spawn_pool.some((m) => m.weakened) ? def.spawns.length / 2 : 0);
       for (const s of def.spawns) expect(Math.abs(s.x - def.start.x) + Math.abs(s.y - def.start.y)).toBeGreaterThan(4);
+      // A boss waits at the end of the trail, in front of its throne, and no road leaves the map.
+      if (boss) expect(def.spawns.find((s) => s.id === BOSS_SPAWN)).toMatchObject({ monster: boss, x: def.end.x, y: def.end.y });
+      expect(def.exits.some((e) => e.to === 'next')).toBe(!boss);
+      if (!item) continue;
       // The exit can be reached without stepping on the item, so finding it takes a detour.
       expect(reachable(def, (x, y) => x === item.x && y === item.y).has(`${def.end.x},${def.end.y}`)).toBe(true);
       expect(map.cell(item.x, item.y)!.tile).toBe('grass');
@@ -54,7 +59,7 @@ describe.each(Object.values(data.biomes).filter((b) => b.generator).map((b) => [
   });
 
   it('repeats a map for a seed and changes it for another', () => {
-    const rows = (seed: number) => generateMap(def0, seededRng(seed), null).rows.join();
+    const rows = (seed: number) => generateMap(def0, seededRng(seed)).rows.join();
     expect(rows(5)).toBe(rows(5));
     expect(new Set(Array.from({ length: 50 }, (_, i) => rows(i))).size).toBe(50);
   });

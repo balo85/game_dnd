@@ -48,6 +48,10 @@ The world consists of **10 distinct playable biomes** (including the starting vi
 ## 5. Safe Havens (Villages & Shrines)
 Intermediate villages and shrines do **not** count toward the 10 biome total.
 * **Shrines (*Santuari*):** Found between or inside deep routes. Allow the player to rest (restore HP/spell slots) and act as fast-travel checkpoints and respawn anchors upon death.
+  * *Santuario dell'Alba*, between the woods and the meadows.
+  * *Santuario della Luna*, between the graveyard and the desert.
+  * *Santuario delle Stelle*, between the frozen pass and the caverns.
+  * *Santuario dell'Ultima Luce*, in front of the citadel.
 * **Villages (*Villaggi*):** Full safe zones containing:
   * **Inn (*Locanda*):** Restore HP/MP and set respawn point.
   * **Merchant (*Mercante*):** Buy/sell equipment, consumables, and larger backpacks.

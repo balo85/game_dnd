@@ -27,6 +27,16 @@
     "time_limit_sec": 13
   },
   {
+    "id": "recipe_antidote",
+    "result_item_id": "antidote",
+    "category": "potion",
+    "minigame_type": "alchemy",
+    "ingredients": [{ "item_id": "marsh_moss", "qty": 1 }, { "item_id": "pure_water", "qty": 1 }],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 14
+  },
+  {
     "id": "recipe_leather_armor",
     "result_item_id": "leather_armor",
     "category": "armor",

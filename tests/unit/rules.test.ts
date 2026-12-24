@@ -301,8 +301,8 @@ describe('classes', () => {
 });
 
 describe('world', () => {
-  it('has ten biomes and a shrine, starting from the village', () => {
-    expect(data.places.filter((p) => p.id !== 'dawn_shrine')).toHaveLength(10);
+  it('has ten biomes with shrines between them, starting from the village', () => {
+    expect(data.places.filter((p) => !p.id.endsWith('_shrine'))).toHaveLength(10);
     expect(data.places[0].id).toBe('village_outskirts');
   });
 

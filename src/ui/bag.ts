@@ -1,11 +1,12 @@
 import type { GameContext } from '../core/context';
 import { t } from '../core/i18n';
-import { buy, buyPrice, capacity, discard, drink, equip, sell, sellPrice, slotsUsed, suits, unequip } from '../core/inventory';
+import { buy, buyPrice, capacity, discard, drink, equip, sell, sellPrice, slotsUsed, suits, unequip, woundedAllies } from '../core/inventory';
 import type { Session } from '../core/session';
 import type { ItemDef, NpcDef, Slot } from '../rules/data';
 import { h } from './dom';
 import { itemFacts, itemIcon, itemName } from './item';
-import { DialogScreen } from './menu';
+import { ChoiceScreen, DialogScreen } from './menu';
+import type { Ally } from '../rules/combat';
 import { PageScreen, selector } from './page';
 
 /** Page with coins, free slots and a list of items that open a confirmation. */
@@ -96,15 +97,24 @@ export class BagScreen extends ItemListScreen {
   }
 
   private drink(item: ItemDef): void {
-    this.ask(item, 'ui.bag.drink', 'ui.item.facts', {}, () => {
-      const gained = drink(this.session, this.ctx.data, item);
+    const { session, ctx } = this;
+    const wounded = woundedAllies(session, ctx.data);
+    if (wounded.length > 1) {
+      const pet = t(ctx.data.monsters[session.pet!.monster].name_key);
+      ctx.ui.push(new ChoiceScreen<Ally>(ctx, 'combat.target.title', { player: t('combat.target.player'), pet }, (target) => this.give(item, target)));
+    } else this.give(item, wounded[0] ?? 'player');
+  }
+
+  private give(item: ItemDef, target: Ally): void {
+    this.ask(item, target === 'pet' ? 'ui.bag.give_pet' : 'ui.bag.drink', 'ui.item.facts', {}, () => {
+      const gained = drink(this.session, this.ctx.data, item, target);
       if (!gained) {
         this.refuse('ui.bag.healthy');
         return;
       }
       this.ctx.audio.playSfx('heal');
       this.refresh();
-      this.toast(t('ui.bag.healed', { hp: gained }));
+      this.toast(t(target === 'pet' ? 'ui.bag.pet_healed' : 'ui.bag.healed', { hp: gained }));
     });
   }
 }

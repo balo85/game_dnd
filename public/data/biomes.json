@@ -143,5 +143,349 @@
         { "monster": "giant_wasp", "weight": 1 }
       ]
     }
+  },
+  {
+    "id": "mire_of_sighs",
+    "name_key": "biome.mire_of_sighs.name",
+    "level": 3,
+    "tiles": "swamp_",
+    "particles": "mist",
+    "generator": {
+      "tile_size": 32,
+      "width": 30,
+      "height": 30,
+      "clearing": [3, 4],
+      "loops": 3,
+      "monsters": 7,
+      "grass_patches": 8,
+      "tiles": { "floor": ".", "trail": ",", "grass": "\"", "walls": ["W", "W", "W", "w", "w", "T", "T"] },
+      "legend": {
+        ".": { "tile": "grass" },
+        ",": { "tile": "path" },
+        "\"": { "tile": "grass", "over": "swamp_reeds", "encounters": true },
+        "W": { "tile": "grass", "over": "swamp_water_1", "blocked": true, "flat": true },
+        "w": { "tile": "grass", "over": "swamp_water_2", "blocked": true, "flat": true },
+        "T": { "tile": "grass", "over": "swamp_willow", "blocked": true },
+        "m": { "tile": "grass", "over": "swamp_moss", "blocked": true, "node": "moss", "leaves": "." },
+        "l": { "tile": "grass", "over": "swamp_log", "blocked": true, "node": "stump", "leaves": "." },
+        "n": { "tile": "grass", "over": "forest_mushrooms", "blocked": true, "node": "mushrooms", "leaves": "." }
+      },
+      "decorations": [{ "tile": "m", "count": 8 }, { "tile": "l", "count": 6 }, { "tile": "n", "count": 3 }],
+      "spawn_pool": [{ "monster": "skeleton", "weight": 3 }, { "monster": "zombie", "weight": 3 }, { "monster": "giant_toad", "weight": 2 }]
+    },
+    "quest_item": "vial_of_pure_dew",
+    "found_key": "world.found.mire_of_sighs",
+    "locked_key": "world.locked.mire_of_sighs",
+    "bgm": "swamp",
+    "battle_bgm": "battle",
+    "battle_background": "battle_swamp",
+    "grass_forage": [{ "item_id": "marsh_moss", "chance": 0.05, "min": 1, "max": 1 }, { "item_id": "red_herb", "chance": 0.03, "min": 1, "max": 1 }],
+    "grass_encounters": {
+      "chance": 0.1,
+      "pool": [{ "monster": "skeleton", "weight": 3 }, { "monster": "zombie", "weight": 3 }, { "monster": "giant_toad", "weight": 2 }]
+    }
+  },
+  {
+    "id": "cursed_graveyard",
+    "name_key": "biome.cursed_graveyard.name",
+    "level": 3,
+    "tiles": "graveyard_",
+    "particles": "mist",
+    "generator": {
+      "tile_size": 32,
+      "width": 30,
+      "height": 30,
+      "clearing": [3, 4],
+      "loops": 3,
+      "monsters": 7,
+      "grass_patches": 8,
+      "tiles": { "floor": ".", "trail": ",", "grass": "\"", "walls": ["H", "H", "H", "T", "T"] },
+      "legend": {
+        ".": { "tile": "grass" },
+        ",": { "tile": "path" },
+        "\"": { "tile": "grass", "over": "graveyard_dead_grass", "encounters": true },
+        "H": { "tile": "grass", "over": "graveyard_hedge", "blocked": true },
+        "T": { "tile": "grass", "over": "graveyard_dead_tree", "blocked": true },
+        "t": { "tile": "grass", "over": "graveyard_tombstone", "blocked": true },
+        "x": { "tile": "grass", "over": "graveyard_cross", "blocked": true },
+        "u": { "tile": "grass", "over": "graveyard_urn", "blocked": true, "node": "ruin", "leaves": "." },
+        "f": { "tile": "grass", "over": "node_red_flower", "blocked": true, "node": "red_flower", "leaves": "." }
+      },
+      "decorations": [{ "tile": "t", "count": 12 }, { "tile": "x", "count": 8 }, { "tile": "u", "count": 6 }, { "tile": "f", "count": 4 }],
+      "spawn_pool": [{ "monster": "ghoul", "weight": 3 }, { "monster": "specter", "weight": 2 }, { "monster": "animated_bones", "weight": 3 }]
+    },
+    "quest_item": "silver_censer",
+    "found_key": "world.found.cursed_graveyard",
+    "locked_key": "world.locked.cursed_graveyard",
+    "bgm": "graveyard",
+    "battle_bgm": "battle",
+    "battle_background": "battle_graveyard",
+    "grass_forage": [{ "item_id": "red_herb", "chance": 0.05, "min": 1, "max": 1 }],
+    "grass_encounters": {
+      "chance": 0.1,
+      "pool": [{ "monster": "ghoul", "weight": 3 }, { "monster": "specter", "weight": 2 }, { "monster": "animated_bones", "weight": 3 }]
+    }
+  },
+  {
+    "id": "moon_shrine",
+    "name_key": "biome.moon_shrine.name",
+    "map": "dawn_shrine",
+    "legend": {
+      ".": { "tile": "grass" },
+      ",": { "tile": "path" },
+      "#": { "tile": "path", "blocked": true },
+      "P": { "tile": "grass", "over": "graveyard_dead_tree", "blocked": true },
+      "O": { "tile": "grass", "over": "graveyard_hedge", "blocked": true },
+      "b": { "tile": "grass", "over": "graveyard_tombstone", "blocked": true },
+      "i": { "tile": "path", "over": "shrine_pillar", "blocked": true }
+    },
+    "hub": { "respawn_key": "world.respawn_shrine" },
+    "objective_key": "ui.hud.objective_shrine",
+    "tiles": "moon_shrine_",
+    "particles": "motes",
+    "bgm": "shrine"
+  },
+  {
+    "id": "dune_sea",
+    "name_key": "biome.dune_sea.name",
+    "level": 4,
+    "tiles": "desert_",
+    "particles": "sand",
+    "generator": {
+      "tile_size": 32,
+      "width": 30,
+      "height": 30,
+      "clearing": [3, 4],
+      "loops": 4,
+      "monsters": 7,
+      "grass_patches": 9,
+      "tiles": { "floor": ".", "trail": ",", "grass": "\"", "walls": ["D", "D", "D", "d", "d"] },
+      "legend": {
+        ".": { "tile": "grass" },
+        ",": { "tile": "path" },
+        "\"": { "tile": "grass", "over": "desert_quicksand", "encounters": true },
+        "D": { "tile": "grass", "over": "desert_dune_1", "blocked": true },
+        "d": { "tile": "grass", "over": "desert_dune_2", "blocked": true },
+        "k": { "tile": "grass", "over": "desert_cactus", "blocked": true, "node": "cactus", "leaves": "." },
+        "c": { "tile": "grass", "over": "desert_column", "blocked": true, "node": "ruin", "leaves": "." },
+        "s": { "tile": "grass", "over": "desert_skull", "blocked": true },
+        "r": { "tile": "grass", "over": "desert_rock", "blocked": true, "node": "rock", "leaves": "." }
+      },
+      "decorations": [{ "tile": "k", "count": 8 }, { "tile": "c", "count": 7 }, { "tile": "s", "count": 4 }, { "tile": "r", "count": 4 }],
+      "spawn_pool": [{ "monster": "giant_scorpion", "weight": 1 }, { "monster": "mummy", "weight": 1 }]
+    },
+    "quest_item": "compass_of_stars",
+    "found_key": "world.found.dune_sea",
+    "locked_key": "world.locked.dune_sea",
+    "bgm": "desert",
+    "battle_bgm": "battle",
+    "battle_background": "battle_desert",
+    "grass_encounters": { "chance": 0.1, "pool": [{ "monster": "giant_scorpion", "weight": 1 }, { "monster": "mummy", "weight": 1 }] }
+  },
+  {
+    "id": "frostpeak_pass",
+    "name_key": "biome.frostpeak_pass.name",
+    "level": 5,
+    "tiles": "frostpeak_",
+    "particles": "snow",
+    "generator": {
+      "tile_size": 32,
+      "width": 30,
+      "height": 30,
+      "clearing": [2, 3],
+      "loops": 3,
+      "monsters": 7,
+      "grass_patches": 8,
+      "tiles": { "floor": ".", "trail": ",", "grass": "\"", "walls": ["C", "C", "C", "P", "P", "P"] },
+      "legend": {
+        ".": { "tile": "grass" },
+        ",": { "tile": "path" },
+        "\"": { "tile": "grass", "over": "frostpeak_snow_brush", "encounters": true },
+        "C": { "tile": "grass", "over": "frostpeak_cliff", "blocked": true },
+        "P": { "tile": "grass", "over": "frostpeak_pine", "blocked": true },
+        "i": { "tile": "grass", "over": "frostpeak_ice", "blocked": true, "node": "ice", "leaves": "." },
+        "r": { "tile": "grass", "over": "frostpeak_rock", "blocked": true, "node": "rock", "leaves": "." }
+      },
+      "decorations": [{ "tile": "i", "count": 8 }, { "tile": "r", "count": 6 }],
+      "spawn_pool": [{ "monster": "yeti", "weight": 1 }, { "monster": "winter_wolf", "weight": 1 }]
+    },
+    "quest_item": "ember_hearthstone",
+    "found_key": "world.found.frostpeak_pass",
+    "locked_key": "world.locked.frostpeak_pass",
+    "bgm": "frostpeak",
+    "battle_bgm": "battle",
+    "battle_background": "battle_frostpeak",
+    "grass_encounters": { "chance": 0.1, "pool": [{ "monster": "yeti", "weight": 1 }, { "monster": "winter_wolf", "weight": 1 }] }
+  },
+  {
+    "id": "star_shrine",
+    "name_key": "biome.star_shrine.name",
+    "map": "dawn_shrine",
+    "legend": {
+      ".": { "tile": "grass" },
+      ",": { "tile": "path" },
+      "#": { "tile": "path", "blocked": true },
+      "P": { "tile": "grass", "over": "frostpeak_pine", "blocked": true },
+      "O": { "tile": "grass", "over": "frostpeak_cliff", "blocked": true },
+      "b": { "tile": "grass", "over": "frostpeak_ice", "blocked": true },
+      "i": { "tile": "path", "over": "shrine_pillar", "blocked": true }
+    },
+    "hub": { "respawn_key": "world.respawn_shrine" },
+    "objective_key": "ui.hud.objective_shrine",
+    "tiles": "star_shrine_",
+    "particles": "motes",
+    "bgm": "shrine"
+  },
+  {
+    "id": "echoing_caverns",
+    "name_key": "biome.echoing_caverns.name",
+    "level": 6,
+    "tiles": "cavern_",
+    "particles": "motes",
+    "generator": {
+      "tile_size": 32,
+      "width": 30,
+      "height": 30,
+      "clearing": [2, 3],
+      "loops": 4,
+      "monsters": 7,
+      "grass_patches": 8,
+      "tiles": { "floor": ".", "trail": ",", "grass": "\"", "walls": ["S", "S", "S", "s", "s"] },
+      "legend": {
+        ".": { "tile": "grass" },
+        ",": { "tile": "path" },
+        "\"": { "tile": "grass", "over": "cavern_glow_fungus", "encounters": true },
+        "S": { "tile": "grass", "over": "cavern_stalagmite_1", "blocked": true },
+        "s": { "tile": "grass", "over": "cavern_stalagmite_2", "blocked": true },
+        "c": { "tile": "grass", "over": "cavern_crystal", "blocked": true, "node": "crystal", "leaves": "." },
+        "r": { "tile": "grass", "over": "cavern_rock", "blocked": true, "node": "rock", "leaves": "." },
+        "n": { "tile": "grass", "over": "forest_mushrooms", "blocked": true, "node": "mushrooms", "leaves": "." }
+      },
+      "decorations": [{ "tile": "c", "count": 8 }, { "tile": "r", "count": 6 }, { "tile": "n", "count": 4 }],
+      "spawn_pool": [{ "monster": "kobold", "weight": 4 }, { "monster": "gray_ooze", "weight": 3 }, { "monster": "cave_troll", "weight": 2 }]
+    },
+    "quest_item": "obsidian_key",
+    "found_key": "world.found.echoing_caverns",
+    "locked_key": "world.locked.echoing_caverns",
+    "bgm": "cavern",
+    "battle_bgm": "battle",
+    "battle_background": "battle_cavern",
+    "grass_encounters": {
+      "chance": 0.1,
+      "pool": [{ "monster": "kobold", "weight": 4 }, { "monster": "gray_ooze", "weight": 3 }, { "monster": "cave_troll", "weight": 2 }]
+    }
+  },
+  {
+    "id": "ashen_wastes",
+    "name_key": "biome.ashen_wastes.name",
+    "level": 7,
+    "tiles": "wastes_",
+    "particles": "embers",
+    "generator": {
+      "tile_size": 32,
+      "width": 30,
+      "height": 30,
+      "clearing": [3, 4],
+      "loops": 3,
+      "monsters": 7,
+      "grass_patches": 8,
+      "tiles": { "floor": ".", "trail": ",", "grass": "\"", "walls": ["B", "B", "B", "L", "L", "L"] },
+      "legend": {
+        ".": { "tile": "grass" },
+        ",": { "tile": "path" },
+        "\"": { "tile": "grass", "over": "wastes_ash_drift", "encounters": true },
+        "B": { "tile": "grass", "over": "wastes_basalt", "blocked": true },
+        "L": { "tile": "grass", "over": "wastes_lava", "blocked": true, "flat": true },
+        "v": { "tile": "grass", "over": "wastes_vent", "blocked": true },
+        "r": { "tile": "grass", "over": "wastes_rock", "blocked": true, "node": "rock", "leaves": "." },
+        "b": { "tile": "grass", "over": "wastes_bones", "blocked": true }
+      },
+      "decorations": [{ "tile": "v", "count": 6 }, { "tile": "r", "count": 6 }, { "tile": "b", "count": 5 }],
+      "spawn_pool": [
+        { "monster": "hell_hound", "weight": 3 },
+        { "monster": "cult_fanatic", "weight": 3 },
+        { "monster": "fire_elemental", "weight": 2 }
+      ]
+    },
+    "quest_item": "sigil_of_ash",
+    "found_key": "world.found.ashen_wastes",
+    "locked_key": "world.locked.ashen_wastes",
+    "bgm": "wastes",
+    "battle_bgm": "battle",
+    "battle_background": "battle_wastes",
+    "grass_encounters": {
+      "chance": 0.1,
+      "pool": [{ "monster": "hell_hound", "weight": 3 }, { "monster": "cult_fanatic", "weight": 3 }, { "monster": "fire_elemental", "weight": 2 }]
+    }
+  },
+  {
+    "id": "last_shrine",
+    "name_key": "biome.last_shrine.name",
+    "map": "dawn_shrine",
+    "legend": {
+      ".": { "tile": "grass" },
+      ",": { "tile": "path" },
+      "#": { "tile": "path", "blocked": true },
+      "P": { "tile": "grass", "over": "wastes_basalt", "blocked": true },
+      "O": { "tile": "grass", "over": "wastes_basalt", "blocked": true },
+      "b": { "tile": "grass", "over": "wastes_vent", "blocked": true },
+      "i": { "tile": "path", "over": "shrine_pillar", "blocked": true }
+    },
+    "hub": { "respawn_key": "world.respawn_shrine" },
+    "objective_key": "ui.hud.objective_shrine",
+    "tiles": "last_shrine_",
+    "particles": "motes",
+    "bgm": "shrine"
+  },
+  {
+    "id": "malakor_citadel",
+    "name_key": "biome.malakor_citadel.name",
+    "level": 8,
+    "tiles": "castle_",
+    "particles": "ash",
+    "generator": {
+      "tile_size": 32,
+      "width": 30,
+      "height": 30,
+      "clearing": [3, 4],
+      "loops": 3,
+      "monsters": 8,
+      "grass_patches": 7,
+      "tiles": { "floor": ".", "trail": ",", "grass": "\"", "walls": ["W", "W", "W", "W", "A"] },
+      "legend": {
+        ".": { "tile": "grass" },
+        ",": { "tile": "path" },
+        "\"": { "tile": "grass", "over": "castle_cursed_shadow", "encounters": true },
+        "W": { "tile": "grass", "over": "castle_wall", "blocked": true },
+        "A": { "tile": "grass", "over": "castle_tapestry", "blocked": true },
+        "p": { "tile": "grass", "over": "castle_pillar", "blocked": true },
+        "z": { "tile": "grass", "over": "castle_brazier", "blocked": true },
+        "g": { "tile": "grass", "over": "castle_statue", "blocked": true },
+        "u": { "tile": "grass", "over": "node_crate", "blocked": true, "node": "crate", "leaves": "." },
+        "=": { "tile": "path", "blocked": true }
+      },
+      "decorations": [{ "tile": "p", "count": 8 }, { "tile": "z", "count": 6 }, { "tile": "g", "count": 4 }, { "tile": "u", "count": 4 }],
+      "spawn_pool": [
+        { "monster": "animated_armor", "weight": 3 },
+        { "monster": "cult_fanatic", "weight": 2 },
+        { "monster": "specter", "weight": 1 },
+        { "monster": "hell_hound", "weight": 2 }
+      ],
+      "throne": { "object": "castle_throne", "tile": "=" }
+    },
+    "boss": "malakor",
+    "quest_item": "heart_of_aethel",
+    "bgm": "castle",
+    "battle_bgm": "battle",
+    "battle_background": "battle_castle",
+    "grass_encounters": {
+      "chance": 0.1,
+      "pool": [
+        { "monster": "animated_armor", "weight": 3 },
+        { "monster": "cult_fanatic", "weight": 2 },
+        { "monster": "specter", "weight": 1 },
+        { "monster": "hell_hound", "weight": 2 }
+      ]
+    }
   }
 ]

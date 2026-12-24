@@ -10,6 +10,8 @@ import * as R from './forest.mjs';
 import * as D from './shrine.mjs';
 import * as E from './meadows.mjs';
 import * as I from './items.mjs';
+import * as N from './realms.mjs';
+import * as B from './fiends.mjs';
 
 const out = (img, file) => img.save(`public/assets/${file}.png`);
 
@@ -21,7 +23,7 @@ out(S.flames(32, 48, 8, 5), 'cutscene/flame_large'); out(S.flames(16, 24, 8, 9),
 out(S.portal(), 'cutscene/portal');
 out(S.heart(), 'cutscene/heart_of_aethel');
 out(S.glowDisc(160, pal('ff7a2a ffc050 fff0b0')), 'cutscene/glow_warm'); out(S.glowDisc(200, pal('5a1aa0 a040e0 f0a0ff')), 'cutscene/glow_portal');
-out(new Img(2, 2).rect(0, 0, 2, 2, [255, 255, 255]), 'cutscene/spark');
+out(new Img(2, 2).rect(0, 0, 2, 2, [255, 255, 255]), 'cutscene/spark'); out(S.glowDisc(64, pal('ffffff ffffff')), 'cutscene/mist');
 out(F.malakor(false), 'cutscene/malakor'); out(F.malakor(true), 'cutscene/malakor_reach'); out(F.villagerBack(), 'cutscene/villager_back');
 
 out(F.goblin(), 'sprites/monsters/goblin_scavenger'); out(F.wolf(), 'sprites/monsters/wolf'); out(F.rat(), 'sprites/monsters/giant_rat');
@@ -41,7 +43,7 @@ out(W.rubble(), 'tiles/oakhaven/rubble'); out(W.barricade(), 'tiles/oakhaven/bar
 for (const k of ['red', 'blue', 'brown']) out(W.building(k), `tiles/oakhaven/house_${k}`);
 out(W.building('temple'), 'tiles/oakhaven/temple'); out(W.battle(), 'tiles/oakhaven/battle');
 out(W.villagerSheet(), 'sprites/characters/villager');
-for (const n of [4, 6, 8, 20]) out(W.die(n), `ui/dice_d${n}`);
+for (const n of [4, 6, 8, 10, 12, 20]) out(W.die(n), `ui/dice_d${n}`);
 
 for (const k of ['warrior', 'wizard', 'cleric']) { out(H.walkSheet(H.LOOKS[k]), `sprites/characters/${k}`); out(H.battleBack(k), `sprites/characters/${k}_back`); }
 out(H.standing(H.LOOKS.elder), 'sprites/npcs/elder_aldous');
@@ -69,3 +71,13 @@ for (const k of Object.keys(I.nodes)) out(I.nodes[k](), `tiles/village/node_${k}
 out(I.workbench(), 'tiles/village/workbench'); out(I.star(), 'ui/star');
 for (const k of ['cauldron', 'spoon', 'room']) out(I[k](), `ui/brew/${k}`);
 for (const k of ['pelt', 'needle', 'anvil', 'ingot', 'hammer']) out(I[k](), `ui/craft/${k}`);
+for (const [i, k] of Object.keys(N.LANDS).entries()) {
+  const dir = `tiles/${N.LANDS[k].folder}`, growth = Object.keys(N.growth)[i];
+  for (const n of [1, 2, 3]) out(N.ground(k, n), `${dir}/grass_${n}`);
+  for (const n of [1, 2]) out(N.path(k, n), `${dir}/path_${n}`);
+  for (const side of ['n', 'e', 's', 'w']) out(N.edge(k, side), `${dir}/edge_${side}`);
+  out(N.growth[growth](), `${dir}/${growth}`); out(N.battle(k), `${dir}/battle`);
+  for (const p of Object.keys(N.pieces[k])) out(N.pieces[k][p](), `${dir}/${p}`);
+}
+for (const k of Object.keys(B.fiends)) out(B.fiends[k](), `sprites/monsters/${k}`);
+out(B.malakorBones(), 'sprites/monsters/malakor_bones'); out(B.malakorHeart(), 'sprites/monsters/malakor_heart');

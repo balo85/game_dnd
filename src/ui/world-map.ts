@@ -53,7 +53,7 @@ export class WorldMapScreen extends PageScreen {
     this.body.append(
       h('div', 'world-map', {}, img('world_map', 'map-art'), ...hidden.map((p) => put(img('map_fog', 'fog'), p)), ...Object.values(buttons)),
       h('div', 'plate-line map-label', { 'aria-live': 'polite' }, name, note),
-      h('p', 'map-hidden', {}, t('ui.map.unknown', { count: hidden.length })));
+      h('p', 'map-hidden', {}, hidden.length ? t('ui.map.unknown', { count: hidden.length }) : ''));
     // Focus starts on the farthest known place, the one that matters next.
     this.panel.append(h('div', 'pair', {}, travel, this.back));
     this.rows = [Object.values(buttons), [travel, this.back]];

@@ -19,8 +19,10 @@ export class StoryScreen implements Screen {
   private ctx: GameContext;
   private host: StoryHost;
   private box: TextBox;
+  private skipBody: string;
 
-  constructor(ctx: GameContext, host: StoryHost) {
+  constructor(ctx: GameContext, host: StoryHost, skipBody: string) {
+    this.skipBody = skipBody;
     this.ctx = ctx;
     this.host = host;
     const skip = h('button', 'btn skip', { type: 'button', tabindex: '-1' }, t('ui.hud.skip'));
@@ -65,7 +67,7 @@ export class StoryScreen implements Screen {
 
   private askSkip(): void {
     this.ctx.ui.push(new DialogScreen(this.ctx, {
-      title: 'ui.prologue.skip_title', body: 'ui.prologue.skip_body', confirm: 'ui.prologue.skip_confirm', cancel: 'ui.prologue.skip_cancel',
+      title: 'ui.story.skip_title', body: this.skipBody, confirm: 'ui.story.skip_confirm', cancel: 'ui.story.skip_cancel',
       onConfirm: () => this.host.onSkip(),
     }));
   }

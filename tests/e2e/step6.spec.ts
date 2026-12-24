@@ -51,9 +51,9 @@ test('cross the meadows with the astrolabe, and both biomes stay completed', asy
   }
   expect(done).toBe(true);
   await press(page, 'down');
-  await expect(message(page)).toContainText('Prati Soleggiati: zona completata!');
+  await expect(message(page)).toContainText("L'acqua è scura e la nebbia sospira");
+  expect(await biome(page)).toBe('mire_of_sighs');
   await dismissMessages(page);
-  await expect(world(page)).toContainText('Zona completata');
 
   const go = async (place: string): Promise<void> => {
     await page.keyboard.press('m');

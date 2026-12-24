@@ -113,6 +113,16 @@ Every monster is defined as a standalone entry in `monsters.json` (or individual
 }
 ```
 
+### Optional Attack and Monster Fields
+* `extra_dice`, `poison_dc` and `drain` on an attack: added damage, poison save and life drain.
+* `phases` on a monster: the forms of a boss.
+* `tamable` works together with the `tame_types` of the class. `tame_required_class` narrows it further.
+
+### Balance of Biomes 4 to 10
+The SRD numbers are for a party of four, so HP and damage are lower for a lone hero. XP follows the SRD challenge ratings. Each biome has a `level` for the hero who first enters it: 3, 3, 4, 5, 6, 7 and 8. At that level a hero with a pet and a few potions wins three fights in a row at least 60% of the time, and so does the fight against Malakor.
+
+*Arcane Bolt* and *Radiant Smite* roll their dice twice from level 5, as SRD cantrips do.
+
 ### Bestiary Requirements
 Whenever the player encounters a monster for the first time, its entry is unlocked in the **Bestiary** (*Bestiario*). The UI displays:
 1. Monster PNG sprite and name.

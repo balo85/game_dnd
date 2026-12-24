@@ -5,18 +5,17 @@ import { BackdropScene } from './base';
 
 const FADE_MS = 380;
 
-/** Plays the slides described in data/prologue.json. */
-export class PrologueScene extends BackdropScene {
+/** Plays the slides of a story, then opens the world. */
+abstract class StoryScene extends BackdropScene {
+  protected abstract slides(): Slide[];
+  protected abstract readonly skipBody: string;
+
   private story!: StoryScreen;
   private slideIndex = 0;
   private page = 0;
   private busy = false;
   private objects: { layer: SlideLayer; sprite: Phaser.GameObjects.Sprite }[] = [];
   private shade!: Phaser.GameObjects.Rectangle;
-
-  constructor() {
-    super('prologue');
-  }
 
   create(): void {
     this.setup();
@@ -25,20 +24,20 @@ export class PrologueScene extends BackdropScene {
       onAdvance: () => this.advance(),
       onSkip: () => this.finish(),
       setPaused: (paused) => (paused ? this.scene.pause() : this.scene.resume()),
-    });
+    }, this.skipBody);
     this.ctx.ui.reset(this.story);
     this.openSlide(0);
   }
 
   private get slide(): Slide {
-    return this.ctx.prologue.slides[this.slideIndex];
+    return this.slides()[this.slideIndex];
   }
 
   private advance(): void {
     if (this.busy) return;
     if (this.page + 1 < this.slide.pages.length) {
       this.openPage(this.page + 1);
-    } else if (this.slideIndex + 1 < this.ctx.prologue.slides.length) {
+    } else if (this.slideIndex + 1 < this.slides().length) {
       this.fadeOut(() => this.openSlide(this.slideIndex + 1));
     } else this.finish();
   }
@@ -132,5 +131,31 @@ export class PrologueScene extends BackdropScene {
     else if (this.calm) return;
     else if (type === 'shake') this.cameras.main.shake(600 / speed, 0.008);
     else this.cameras.main.flash(350 / speed, 225, 190, 255);
+  }
+}
+
+/** The night of the attack, from data/prologue.json. */
+export class PrologueScene extends StoryScene {
+  protected readonly skipBody = 'ui.prologue.skip_body';
+
+  constructor() {
+    super('prologue');
+  }
+
+  protected override slides(): Slide[] {
+    return this.ctx.prologue.slides;
+  }
+}
+
+/** The return of the relic, from data/epilogue.json. */
+export class EpilogueScene extends StoryScene {
+  protected readonly skipBody = 'ui.epilogue.skip_body';
+
+  constructor() {
+    super('epilogue');
+  }
+
+  protected override slides(): Slide[] {
+    return this.ctx.epilogue.slides;
   }
 }
