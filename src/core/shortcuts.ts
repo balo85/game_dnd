@@ -12,13 +12,14 @@ export function readShortcuts(): URLSearchParams {
  *   3  in front of the elder, level 1. Add `&class=warrior|wizard|cleric` to skip the choice.
  *   4  Whispering Woods, level 1, as a warrior or as the given class.
  *   5  Dawn Shrine, with the woods completed. Class as in step 4.
+ *   6  Sunlit Meadows, at level 2.
  * From step 3 on, `&level=N` starts a hero with a class at that level.
  * `&hp=N` starts it wounded.
  */
 export function openingScene(data: GameData): 'title' | 'overworld' {
   const params = readShortcuts();
   const step = Number(params.get('step'));
-  if (![2, 3, 4, 5].includes(step)) return 'title';
+  if (![2, 3, 4, 5, 6].includes(step)) return 'title';
   const session = startGuestSession(data);
   if (step >= 3) {
     if (session.level < 1) grantXp(session, data, data.levels[1]);
@@ -30,17 +31,21 @@ export function openingScene(data: GameData): 'title' | 'overworld' {
     if (classId && data.classes[classId]?.role_key) {
       chooseClass(session, data, classId);
       session.summonsSeen = true;
-      const level = Number(params.get('level'));
+      const level = Number(params.get('level') ?? (step === 6 ? 2 : 1));
       if (data.levels[level] > session.xp) grantXp(session, data, data.levels[level] - session.xp);
     }
     const hp = Number(params.get('hp'));
     if (hp > 0) session.hp = Math.min(hp, session.hp);
     if (step >= 4) travel(session, data, 'whispering_woods');
-    if (step === 5) {
+    if (step >= 5) {
       session.visited.push('whispering_woods');
       session.questItems.push(data.biomes.whispering_woods.quest_item!);
       completeBiome(session, data);
       travel(session, data, 'dawn_shrine');
+    }
+    if (step === 6) {
+      session.visited.push('dawn_shrine');
+      travel(session, data, 'sunlit_meadows');
     }
   }
   return 'overworld';

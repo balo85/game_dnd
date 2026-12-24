@@ -53,6 +53,7 @@ describe('game data', () => {
       const ground = ['grass_1', 'grass_2', 'grass_3', 'path_1', 'path_2', 'edge_n', 'edge_e', 'edge_s', 'edge_w'].map((k) => b.tiles + k);
       const item = (tables[1] as unknown as ItemDef[]).find((i) => i.id === b.quest_item);
       if (b.quest_item) expect(item?.type).toBe('quest');
+      if (b.quest_item) expect(b).toMatchObject({ found_key: expect.any(String), locked_key: expect.any(String) });
       for (const k of [...over, ...ground, ...(b.battle_background ? [b.battle_background] : []), ...(item ? [item.sprite!] : [])]) expect(assets.images).toHaveProperty(k);
       for (const k of [b.bgm, ...(b.battle_bgm ? [b.battle_bgm] : [])]) expect(assets.music).toHaveProperty(k);
       for (const m of [...(b.grass_encounters?.pool ?? []), ...(b.generator?.spawn_pool ?? [])]) expect(monsters.some((x) => x.id === m.monster), m.monster).toBe(true);

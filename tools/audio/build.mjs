@@ -170,6 +170,22 @@ function shrine() {
   return s;
 }
 
+/** Bright walking tune in G major, with plucked strings and a light drum. */
+function meadows() {
+  const s = new Song(108, 64);
+  const ch = [['G3', 'B3', 'D4', 'G4'], ['D3', 'A3', 'D4', 'F#4'], ['E3', 'B3', 'E4', 'G4'], ['C3', 'G3', 'C4', 'E4'], ['G3', 'B3', 'D4', 'G4'], ['C3', 'G3', 'C4', 'E4'], ['A2', 'E3', 'A3', 'C4'], ['D3', 'A3', 'D4', 'F#4']];
+  for (let bar = 0; bar < 16; bar++) {
+    const c = ch[bar % 8];
+    s.pad(bar * 4, c.slice(0, 3), 4, 0.025, 3);
+    for (const [b, k] of [[0, 0], [1, 2], [1.5, 3], [2, 1], [3, 2], [3.5, 3]]) s.string(bar * 4 + b, c[k], 0.9, 0.08);
+    s.drum(bar * 4, 0.2, 70); s.drum(bar * 4 + 2.5, 0.12, 82);
+    for (const b of [1, 2, 3, 3.5]) s.tick(bar * 4 + b, 0.1);
+  }
+  const mel = [[0, 'D5', 1], [1, 'G5', 1.5], [2.5, 'F#5', 0.5], [3, 'E5', 1], [4, 'F#5', 1], [5, 'D5', 2.5], [8, 'E5', 1], [9, 'G5', 1], [10, 'B5', 1.5], [11.5, 'A5', 0.5], [12, 'G5', 3], [16, 'B5', 1], [17, 'A5', 1], [18, 'G5', 1.5], [19.5, 'D5', 0.5], [20, 'E5', 1.5], [21.5, 'G5', 0.5], [22, 'C6', 2], [24, 'B5', 1], [25, 'A5', 1], [26, 'E5', 1.5], [27.5, 'G5', 0.5], [28, 'F#5', 3]];
+  mel.forEach(([a, n, d]) => { s.flute(a, n, d, 0.12); s.harp(a + 32, n, 0.16, 0.2); s.flute(a + 32, n, d, 0.07, -0.2); });
+  return s;
+}
+
 function sfx(name, dur, fn, peak = 0.7) {
   // Own noise seed per effect, so adding one never alters the others.
   seed = [...name].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -183,7 +199,7 @@ const sq = (p) => (Math.sin(p) > 0 ? 1 : -1);
 const lowNoise = () => { let z = 0; return (k) => { z += (rnd() * 2 - 1 - z) * k; return z; }; };
 
 const tmp = mkdtempSync(join(tmpdir(), 'game-audio-'));
-try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); forest().save('theme_forest', tmp, 0.55); shrine().save('theme_shrine', tmp, 0.5); } finally { rmSync(tmp, { recursive: true }); }
+try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); forest().save('theme_forest', tmp, 0.55); shrine().save('theme_shrine', tmp, 0.5); meadows().save('theme_meadows', tmp, 0.55); } finally { rmSync(tmp, { recursive: true }); }
 
 sfx('ui_move', 0.05, (t) => sq(TAU * 520 * t) * Math.exp(-t * 60), 0.22);
 sfx('ui_click', 0.13, (t) => sq(TAU * (t < 0.045 ? 620 : 930) * t) * Math.exp(-t * 22), 0.32);

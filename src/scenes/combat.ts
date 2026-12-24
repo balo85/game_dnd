@@ -46,7 +46,7 @@ export class CombatScene extends BackdropScene {
     if (!this.session.unlockedBestiary.includes(this.monster.id)) this.session.unlockedBestiary.push(this.monster.id);
 
     this.add.image(0, 0, biome.battle_background!).setOrigin(0);
-    this.emitter('embers').setFrequency(140);
+    this.emitter(biome.particles).setFrequency(140);
     this.sprites = {
       enemy: this.add.image(STAND.enemy.x + 150, STAND.enemy.y, this.monster.id).setOrigin(0.5, 1).setScale(FIGHTER_SCALE),
       player: this.add.image(STAND.player.x - 180, STAND.player.y, this.cls.battle_sprite).setOrigin(0.5, 1).setScale(FIGHTER_SCALE),

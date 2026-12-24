@@ -73,7 +73,26 @@
     "shrine_path_1": "assets/tiles/shrine/path_1.png",
     "shrine_path_2": "assets/tiles/shrine/path_2.png",
     "shrine_pillar": "assets/tiles/shrine/pillar.png",
-    "shrine_altar": "assets/tiles/shrine/altar.png"
+    "shrine_altar": "assets/tiles/shrine/altar.png",
+    "meadows_grass_1": "assets/tiles/meadows/grass_1.png",
+    "meadows_grass_2": "assets/tiles/meadows/grass_2.png",
+    "meadows_grass_3": "assets/tiles/meadows/grass_3.png",
+    "meadows_path_1": "assets/tiles/meadows/path_1.png",
+    "meadows_path_2": "assets/tiles/meadows/path_2.png",
+    "meadows_edge_n": "assets/tiles/meadows/edge_n.png",
+    "meadows_edge_e": "assets/tiles/meadows/edge_e.png",
+    "meadows_edge_s": "assets/tiles/meadows/edge_s.png",
+    "meadows_edge_w": "assets/tiles/meadows/edge_w.png",
+    "meadows_hill_1": "assets/tiles/meadows/hill_1.png",
+    "meadows_hill_2": "assets/tiles/meadows/hill_2.png",
+    "meadows_wheat": "assets/tiles/meadows/wheat.png",
+    "meadows_tree": "assets/tiles/meadows/tree.png",
+    "meadows_column": "assets/tiles/meadows/column.png",
+    "meadows_wall": "assets/tiles/meadows/wall.png",
+    "meadows_rock": "assets/tiles/meadows/rock.png",
+    "meadows_sunflowers": "assets/tiles/meadows/sunflowers.png",
+    "battle_meadows": "assets/tiles/meadows/battle.png",
+    "brass_astrolabe": "assets/sprites/items/brass_astrolabe.png"
   },
   "sheets": {
     "portal": {
@@ -129,7 +148,8 @@
     "battle": "assets/audio/music/theme_battle",
     "victory": "assets/audio/music/theme_victory",
     "forest": "assets/audio/music/theme_forest",
-    "shrine": "assets/audio/music/theme_shrine"
+    "shrine": "assets/audio/music/theme_shrine",
+    "meadows": "assets/audio/music/theme_meadows"
   },
   "sfx": {
     "ui_move": "assets/audio/sfx/ui_move.wav",

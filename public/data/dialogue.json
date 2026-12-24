@@ -63,5 +63,10 @@
     { "text_key": "dialogue.enter_dawn_shrine.1" },
     { "text_key": "dialogue.enter_dawn_shrine.2" },
     { "text_key": "dialogue.enter_dawn_shrine.3" }
+  ],
+  "enter_sunlit_meadows": [
+    { "text_key": "dialogue.enter_sunlit_meadows.1" },
+    { "text_key": "dialogue.enter_sunlit_meadows.2" },
+    { "text_key": "dialogue.enter_sunlit_meadows.3" }
   ]
 }

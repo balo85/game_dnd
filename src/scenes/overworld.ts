@@ -117,12 +117,12 @@ export class OverworldScene extends GameScene {
       this.startCombat(roamer, roamer.spawnId);
       return;
     }
-    const barrier = this.barrier(x, y);
+    const barrier = this.map.blocked(x, y) ? null : this.barrier(x, y);
     if (barrier || this.map.blocked(x, y) || this.npcAt(x, y)) {
       this.hero.anims.stop();
       this.hero.setFrame(this.idleFrame(direction));
       this.hud.refresh(this.session);
-      if (barrier) this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key: barrier }]));
+      if (barrier) this.ctx.ui.push(new MessageScreen(this.ctx, barrier));
       return;
     }
     this.moving = true;
@@ -165,7 +165,7 @@ export class OverworldScene extends GameScene {
     this.ctx.audio.playSfx('key_item');
     this.hud.refresh(this.session);
     const params = { item: t(this.ctx.data.items[item].name_key) };
-    this.celebrate([{ text_key: 'world.quest_found', params }, { text_key: 'world.quest_found_next' }]);
+    this.celebrate([{ text_key: 'world.quest_found', params }, { text_key: this.biome.found_key! }]);
   }
 
   /** Golden flash, then a message. The message pauses the scene, so it waits for the flash to end. */
@@ -185,20 +185,27 @@ export class OverworldScene extends GameScene {
   // --- Travel ---
 
   private leaveThrough({ to }: ExitDef): void {
-    const { data, audio } = this.ctx;
-    if (to === 'next' && this.biome.quest_item && !this.session.completedBiomes.includes(this.biome.id)) {
-      completeBiome(this.session, data);
-      audio.playSfx('level_up');
-    }
-    this.goTo(neighbour(this.session, data, to)!, to === 'next' ? 'start' : 'end');
+    if (to === 'next') this.complete();
+    this.goTo(neighbour(this.session, this.ctx.data, to)!, to === 'next' ? 'start' : 'end');
   }
 
-  /** Text of what closes the way out, or null when it is open. */
-  private barrier(x: number, y: number): string | null {
+  /** What closes the way out, or null when it is open. Reaching a road that leads nowhere yet still completes the biome. */
+  private barrier(x: number, y: number): Line[] | null {
     const { data } = this.ctx;
-    if (this.map.blocked(x, y) || this.map.exitAt(x, y)?.to !== 'next') return null;
-    if (exitLocked(this.session, data)) return 'world.exit_locked';
-    return data.biomes[neighbour(this.session, data, 'next')!] ? null : 'world.road_closed';
+    if (this.map.exitAt(x, y)?.to !== 'next') return null;
+    if (exitLocked(this.session, data)) return [{ text_key: this.biome.locked_key! }];
+    const next = neighbour(this.session, data, 'next')!;
+    if (data.biomes[next]) return null;
+    const closed = { text_key: 'world.road_closed', params: { place: t(data.places.find((p) => p.id === next)!.name_key) } };
+    return this.complete() ? [{ text_key: 'world.completed', params: { biome: t(this.biome.name_key) } }, closed] : [closed];
+  }
+
+  /** Marks the biome as completed. Returns false when there was nothing left to do. */
+  private complete(): boolean {
+    if (!this.biome.quest_item || this.session.completedBiomes.includes(this.biome.id)) return false;
+    completeBiome(this.session, this.ctx.data);
+    this.ctx.audio.playSfx('level_up');
+    return true;
   }
 
   private askToRest(): void {
@@ -225,6 +232,8 @@ export class OverworldScene extends GameScene {
   private goTo(biome: string, arrival: 'start' | 'end'): void {
     this.leaving = true;
     this.hero.anims.stop();
+    // The new theme fades in while the screen fades out.
+    this.ctx.audio.playMusic(this.ctx.data.biomes[biome].bgm);
     const cam = this.cameras.main;
     cam.once('camerafadeoutcomplete', () => {
       travel(this.session, this.ctx.data, biome, arrival);

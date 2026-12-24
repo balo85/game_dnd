@@ -8,6 +8,7 @@ import * as H from './heroes.mjs';
 import * as M from './map.mjs';
 import * as R from './forest.mjs';
 import * as D from './shrine.mjs';
+import * as E from './meadows.mjs';
 
 const out = (img, file) => img.save(`public/assets/${file}.png`);
 
@@ -54,3 +55,8 @@ out(R.boar(), 'sprites/monsters/wild_boar'); out(R.emblem(), 'sprites/items/sunw
 out(R.wounded(), 'ui/icon_wounded');
 for (const n of [1, 2]) out(D.floor(n), `tiles/shrine/path_${n}`);
 for (const k of ['pillar', 'altar']) out(D[k](), `tiles/shrine/${k}`);
+for (const n of [1, 2, 3]) out(E.grass(n), `tiles/meadows/grass_${n}`);
+for (const n of [1, 2]) { out(E.path(n), `tiles/meadows/path_${n}`); out(E.hill(n), `tiles/meadows/hill_${n}`); }
+for (const side of ['n', 'e', 's', 'w']) out(E.edge(side), `tiles/meadows/edge_${side}`);
+for (const k of ['wheat', 'tree', 'column', 'wall', 'rock', 'sunflowers', 'battle']) out(E[k](), `tiles/meadows/${k}`);
+out(E.bandit(), 'sprites/monsters/bandit'); out(E.centipede(), 'sprites/monsters/giant_centipede'); out(E.wasp(), 'sprites/monsters/giant_wasp'); out(E.astrolabe(), 'sprites/items/brass_astrolabe');

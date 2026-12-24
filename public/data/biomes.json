@@ -57,6 +57,8 @@
       ]
     },
     "quest_item": "sunwood_emblem",
+    "found_key": "world.found.whispering_woods",
+    "locked_key": "world.locked.whispering_woods",
     "bgm": "forest",
     "battle_bgm": "battle",
     "battle_background": "battle_forest",
@@ -81,5 +83,58 @@
     "tiles": "shrine_",
     "particles": "motes",
     "bgm": "shrine"
+  },
+  {
+    "id": "sunlit_meadows",
+    "name_key": "biome.sunlit_meadows.name",
+    "tiles": "meadows_",
+    "particles": "motes",
+    "generator": {
+      "tile_size": 32,
+      "width": 30,
+      "height": 30,
+      "clearing": [3, 4],
+      "loops": 4,
+      "monsters": 7,
+      "grass_patches": 9,
+      "tiles": { "floor": ".", "trail": ",", "grass": "\"", "walls": ["H", "H", "h", "h", "T"] },
+      "legend": {
+        ".": { "tile": "grass" },
+        ",": { "tile": "path" },
+        "\"": { "tile": "grass", "over": "meadows_wheat", "encounters": true },
+        "H": { "tile": "grass", "over": "meadows_hill_1", "blocked": true },
+        "h": { "tile": "grass", "over": "meadows_hill_2", "blocked": true },
+        "T": { "tile": "grass", "over": "meadows_tree", "blocked": true },
+        "c": { "tile": "grass", "over": "meadows_column", "blocked": true },
+        "w": { "tile": "grass", "over": "meadows_wall", "blocked": true },
+        "r": { "tile": "grass", "over": "meadows_rock", "blocked": true },
+        "f": { "tile": "grass", "over": "meadows_sunflowers", "blocked": true }
+      },
+      "decorations": [
+        { "tile": "c", "count": 8 },
+        { "tile": "w", "count": 6 },
+        { "tile": "r", "count": 4 },
+        { "tile": "f", "count": 6 }
+      ],
+      "spawn_pool": [
+        { "monster": "bandit", "weight": 3 },
+        { "monster": "giant_centipede", "weight": 3 },
+        { "monster": "giant_wasp", "weight": 1 }
+      ]
+    },
+    "quest_item": "brass_astrolabe",
+    "found_key": "world.found.sunlit_meadows",
+    "locked_key": "world.locked.sunlit_meadows",
+    "bgm": "meadows",
+    "battle_bgm": "battle",
+    "battle_background": "battle_meadows",
+    "grass_encounters": {
+      "chance": 0.1,
+      "pool": [
+        { "monster": "bandit", "weight": 3 },
+        { "monster": "giant_centipede", "weight": 3 },
+        { "monster": "giant_wasp", "weight": 1 }
+      ]
+    }
   }
 ]

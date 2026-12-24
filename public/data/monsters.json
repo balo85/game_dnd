@@ -30,5 +30,29 @@
     "attacks": [{ "id": "boar_gore", "name_key": "attack.boar_gore", "type": "physical", "damage_dice": "1d6", "damage_bonus": 1, "to_hit_bonus": 3 }],
     "weaknesses": [], "resistances": [], "xp_reward": 50, "loot_table": [],
     "bestiary": { "habitat_key": "bestiary.wild_boar.habitat", "social_key": "bestiary.wild_boar.social", "monk_note_key": "bestiary.wild_boar.monk_note" }
+  },
+  {
+    "id": "bandit", "name_key": "monster.bandit.name", "type": "humanoid", "biome": ["sunlit_meadows"],
+    "tamable": false, "tame_required_class": [], "sprite": "assets/sprites/monsters/bandit.png",
+    "stats": { "hp": 11, "ac": 12, "speed": 30, "str": 11, "dex": 12, "con": 12, "int": 10, "wis": 10, "cha": 10 },
+    "attacks": [{ "id": "scimitar", "name_key": "attack.scimitar", "type": "physical", "damage_dice": "1d6", "damage_bonus": 1, "to_hit_bonus": 3 }, { "id": "light_crossbow", "name_key": "attack.light_crossbow", "type": "physical", "damage_dice": "1d8", "damage_bonus": 1, "to_hit_bonus": 3 }],
+    "weaknesses": [], "resistances": [], "xp_reward": 25, "loot_table": [],
+    "bestiary": { "habitat_key": "bestiary.bandit.habitat", "social_key": "bestiary.bandit.social", "monk_note_key": "bestiary.bandit.monk_note" }
+  },
+  {
+    "id": "giant_centipede", "name_key": "monster.giant_centipede.name", "type": "beast", "biome": ["sunlit_meadows"],
+    "tamable": true, "tame_required_class": [], "sprite": "assets/sprites/monsters/giant_centipede.png",
+    "stats": { "hp": 9, "ac": 14, "speed": 30, "str": 5, "dex": 14, "con": 12, "int": 1, "wis": 7, "cha": 3 },
+    "attacks": [{ "id": "centipede_bite", "name_key": "attack.centipede_bite", "type": "physical", "damage_dice": "1d4", "damage_bonus": 2, "to_hit_bonus": 4 }],
+    "weaknesses": [], "resistances": [], "xp_reward": 50, "loot_table": [],
+    "bestiary": { "habitat_key": "bestiary.giant_centipede.habitat", "social_key": "bestiary.giant_centipede.social", "monk_note_key": "bestiary.giant_centipede.monk_note" }
+  },
+  {
+    "id": "giant_wasp", "name_key": "monster.giant_wasp.name", "type": "beast", "biome": ["sunlit_meadows"],
+    "tamable": true, "tame_required_class": [], "sprite": "assets/sprites/monsters/giant_wasp.png",
+    "stats": { "hp": 22, "ac": 13, "speed": 50, "str": 10, "dex": 14, "con": 10, "int": 1, "wis": 10, "cha": 3 },
+    "attacks": [{ "id": "wasp_sting", "name_key": "attack.wasp_sting", "type": "physical", "damage_dice": "1d6", "damage_bonus": 2, "to_hit_bonus": 4, "extra_dice": "2d4" }],
+    "weaknesses": [], "resistances": [], "xp_reward": 100, "loot_table": [],
+    "bestiary": { "habitat_key": "bestiary.giant_wasp.habitat", "social_key": "bestiary.giant_wasp.social", "monk_note_key": "bestiary.giant_wasp.monk_note" }
   }
 ]

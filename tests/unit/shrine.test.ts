@@ -1,12 +1,9 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { chooseClass, completeBiome, createSession, grantXp, maxHp, neighbour, respawn, rest, travel, travelBlock, type GameData, type Session } from '../../src/core/session';
+import { chooseClass, completeBiome, createSession, grantXp, maxHp, neighbour, respawn, rest, travel, travelBlock, type Session } from '../../src/core/session';
 import { seededRng } from '../../src/rules/dice';
 import { GridMap, rollGrassEncounter, STEP } from '../../src/rules/world';
+import { data } from './data';
 
-const read = (f: string) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
-const byId = (f: string) => Object.fromEntries(read(f).map((r: { id: string }) => [r.id, r]));
-const data: GameData = { classes: byId('classes'), items: byId('items'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven'), dawn_shrine: read('maps/dawn_shrine') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp };
 
 /** A hero who has just walked from the woods to the shrine. */
 function pilgrim(): Session {

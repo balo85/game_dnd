@@ -1,14 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
-import { chooseClass, createSession, grantXp, travel, type GameData } from '../../src/core/session';
+import { expect, test } from '@playwright/test';
+import { chooseClass, createSession, grantXp, travel } from '../../src/core/session';
 import { seededRng } from '../../src/rules/dice';
-import { dismissMessages, fight, press, shot, walkTo, watchProblems, world } from './helpers';
+import { dismissMessages, press, shot, walkTo, watchProblems, world } from './helpers';
+import { biome, data, fast, message, reach } from './journey';
 
 watchProblems();
-
-const read = (f: string) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
-const byId = (f: string) => Object.fromEntries(read(f).map((r: { id: string }) => [r.id, r]));
-const data = { classes: byId('classes'), items: byId('items'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven'), dawn_shrine: read('maps/dawn_shrine') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp } as GameData;
 
 /** The map that `?step=4&seed=N` opens. */
 function forest(seed: number, classId = 'warrior', level = 4) {
@@ -19,27 +15,6 @@ function forest(seed: number, classId = 'warrior', level = 4) {
   travel(s, data, 'whispering_woods');
   return s.generated!;
 }
-const message = (page: Page) => page.locator('.screen-message');
-const biome = (page: Page) => world(page).getAttribute('data-biome');
-
-/** Double speed, the pace the walking helper expects. */
-async function fast(page: Page): Promise<void> {
-  const button = page.getByTestId('speed');
-  if ((await button.getAttribute('data-speed')) !== '2') await button.click();
-}
-
-/** Walks to a tile, fighting on the way. Returns false when a defeat sends the hero to another place. */
-async function reach(page: Page, to: { x: number; y: number }, grid?: ReturnType<typeof forest>): Promise<boolean> {
-  const from = await biome(page);
-  while (!(await walkTo(page, to, grid))) {
-    await fight(page);
-    await page.waitForTimeout(450);
-    if ((await biome(page)) !== from) return false;
-    await dismissMessages(page);
-  }
-  return true;
-}
-
 test('find the emblem, open the exit, come back to a new wood', async ({ page }, info) => {
   test.setTimeout(150_000);
   let done = false;

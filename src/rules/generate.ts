@@ -6,8 +6,8 @@ type Point = { x: number; y: number };
 
 const COLUMNS = 3;
 const ROWS = 3;
-/** Extra corridors on top of the tree that joins all rooms, so some routes form loops. */
 const LOOPS = 2;
+const CLEARING: [number, number] = [2, 3];
 const START_CLEARANCE = 7;
 const MONSTER_SPACING = 4;
 /** Ids of generated spawns start with this, unlike the ones placed by hand. */
@@ -19,7 +19,7 @@ export const WILD_PREFIX = 'wild_';
  * the trail between them. Every walkable tile can be reached.
  */
 export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | null): MapDef {
-  const { width, height, tiles } = def;
+  const { width, height, tiles, loops = LOOPS, clearing: [smallest, largest] = CLEARING } = def;
   const int = (min: number, max: number): number => min + Math.floor(rng() * (max - min + 1));
   const pick = <T>(list: readonly T[]): T => list[int(0, list.length - 1)];
   const grid = Array.from({ length: height }, () => Array.from({ length: width }, () => pick(tiles.walls)));
@@ -35,9 +35,9 @@ export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | nul
     y: Math.round(1 + (Math.floor(i / COLUMNS) + 0.5) * cellH) + int(-1, 1),
   }));
   for (const room of rooms) {
-    const rx = int(2, 3) + 0.4;
-    const ry = int(2, 3) + 0.4;
-    for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1) carve(room.x + x, room.y + y);
+    const rx = int(smallest, largest) + 0.4;
+    const ry = int(smallest, largest) + 0.4;
+    for (let y = -largest; y <= largest; y++) for (let x = -largest; x <= largest; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1) carve(room.x + x, room.y + y);
   }
 
   // Corridors: a random spanning tree, then a few loops.
@@ -61,7 +61,7 @@ export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | nul
     dig(rooms[from], rooms[to]);
     joined.push(to);
   }
-  for (let i = 0; i < LOOPS; i++) {
+  for (let i = 0; i < loops; i++) {
     const from = int(0, rooms.length - 1);
     dig(rooms[from], rooms[pick(neighbours(from))]);
   }
@@ -130,10 +130,11 @@ export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | nul
   const spawns: MapDef['spawns'] = [];
   const steps = distances([start]);
   const spots = steps.flatMap((row, y) => row.flatMap((d, x) => (d < Infinity && d >= START_CLEARANCE && y > 0 && y < height - 2 ? [{ x, y }] : [])));
+  const hasWeakened = def.spawn_pool.some((m) => m.weakened);
   while (spawns.length < def.monsters && spots.length) {
     const [p] = spots.splice(int(0, spots.length - 1), 1);
     if (near(p, treasure, 1) || spawns.some((s) => near(s, p, MONSTER_SPACING))) continue;
-    const weakened = spawns.length % 2 === 0;
+    const weakened = hasWeakened && spawns.length % 2 === 0;
     const { monster } = pickWeighted(def.spawn_pool.filter((m) => Boolean(m.weakened) === weakened), rng);
     spawns.push({ id: `${WILD_PREFIX}${spawns.length}`, monster, weakened, ...p });
   }

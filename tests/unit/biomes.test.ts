@@ -1,15 +1,12 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { chooseClass, completeBiome, createSession, currentMap, exitLocked, gearOf, grantXp, neighbour, respawn, travel, type GameData, type Session } from '../../src/core/session';
+import { chooseClass, completeBiome, createSession, currentMap, exitLocked, gearOf, grantXp, neighbour, respawn, travel, type Session } from '../../src/core/session';
 import { classKit, Combat, HEALTHY, monsterFighter, playerFighter } from '../../src/rules/combat';
 import type { MapDef } from '../../src/rules/data';
 import { seededRng } from '../../src/rules/dice';
 import { generateMap } from '../../src/rules/generate';
 import { GridMap, pickWeighted, STEP } from '../../src/rules/world';
+import { data } from './data';
 
-const read = (f: string) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
-const byId = (f: string) => Object.fromEntries(read(f).map((r: { id: string }) => [r.id, r]));
-const data: GameData = { classes: byId('classes'), items: byId('items'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven'), dawn_shrine: read('maps/dawn_shrine') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp };
 const woods = data.biomes.whispering_woods;
 const SEEDS = 400;
 
@@ -32,10 +29,11 @@ const hero = (rng = seededRng(1), id = 'warrior'): Session => {
   return s;
 };
 
-describe('forest generator', () => {
+describe.each(Object.values(data.biomes).filter((b) => b.generator).map((b) => [b.id, b] as const))('%s generator', (_id, { generator, quest_item }) => {
+  const def0 = generator!;
   it(`joins entrance, key item and exit on ${SEEDS} random maps`, () => {
     for (let seed = 0; seed < SEEDS; seed++) {
-      const def = generateMap(woods.generator!, seededRng(seed), 'sunwood_emblem');
+      const def = generateMap(def0, seededRng(seed), quest_item!);
       const map = new GridMap(def);
       const seen = reachable(def);
       const item = def.quest_item!;
@@ -45,9 +43,9 @@ describe('forest generator', () => {
         const border = x === 0 || y === 0 || x === map.width - 1 || y === map.height - 1;
         if (border) expect(map.blocked(x, y), `seed ${seed}: ${x},${y}`).toBe(!map.exitAt(x, y));
       }
-      expect(def.rows.map((r) => r.length)).toEqual(Array(28).fill(28));
-      expect(def.spawns).toHaveLength(woods.generator!.monsters);
-      expect(def.spawns.filter((s) => s.weakened)).toHaveLength(def.spawns.length / 2);
+      expect(def.rows.map((r) => r.length)).toEqual(Array(def0.height).fill(def0.width));
+      expect(def.spawns).toHaveLength(def0.monsters);
+      expect(def.spawns.filter((s) => s.weakened)).toHaveLength(def0.spawn_pool.some((m) => m.weakened) ? def.spawns.length / 2 : 0);
       for (const s of def.spawns) expect(Math.abs(s.x - def.start.x) + Math.abs(s.y - def.start.y)).toBeGreaterThan(4);
       // The exit can be reached without stepping on the item, so finding it takes a detour.
       expect(reachable(def, (x, y) => x === item.x && y === item.y).has(`${def.end.x},${def.end.y}`)).toBe(true);
@@ -56,11 +54,13 @@ describe('forest generator', () => {
   });
 
   it('repeats a map for a seed and changes it for another', () => {
-    const rows = (seed: number) => generateMap(woods.generator!, seededRng(seed), null).rows.join();
+    const rows = (seed: number) => generateMap(def0, seededRng(seed), null).rows.join();
     expect(rows(5)).toBe(rows(5));
     expect(new Set(Array.from({ length: 50 }, (_, i) => rows(i))).size).toBe(50);
   });
+});
 
+describe('forest monsters', () => {
   it('meets as many weakened monsters as healthy ones in the grass', () => {
     const weight = (weak: boolean) => woods.grass_encounters!.pool.filter((p) => Boolean(p.weakened) === weak).reduce((n, p) => n + p.weight, 0);
     expect(weight(true)).toBe(weight(false));

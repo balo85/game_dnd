@@ -6,7 +6,7 @@ export type Phase = 'INIT' | 'PLAYER_TURN' | 'RESOLVE_ACTION' | 'PET_TURN' | 'EN
 export type Outcome = 'victory' | 'defeat' | 'fled';
 export type PlayerAction = { type: 'attack' } | { type: 'ability'; ability: AbilityDef; damageType?: string } | { type: 'item'; item: ItemDef } | { type: 'flee' };
 
-export interface Attack { nameKey: string; toHit: number; dice: string; bonus: number; damageType: string }
+export interface Attack { nameKey: string; toHit: number; dice: string; bonus: number; damageType: string; extraDice?: string }
 
 export interface Fighter {
   nameKey: string;
@@ -96,7 +96,7 @@ export function monsterFighter(m: MonsterDef, condition: EncounterCondition): Fi
   const maxHp = m.stats.hp;
   return {
     ...PLAIN, nameKey: m.name_key, type: m.type, hp: Math.max(1, Math.floor(maxHp * condition.hp_factor)), maxHp, ac: m.stats.ac + condition.ac_modifier, dexMod: abilityModifier(m.stats.dex), d20Modifier: -2 * condition.exhaustion,
-    attacks: m.attacks.map((a) => ({ nameKey: a.name_key, toHit: a.to_hit_bonus, dice: a.damage_dice, bonus: a.damage_bonus, damageType: a.type })),
+    attacks: m.attacks.map((a) => ({ nameKey: a.name_key, toHit: a.to_hit_bonus, dice: a.damage_dice, bonus: a.damage_bonus, damageType: a.type, extraDice: a.extra_dice })),
     weaknesses: m.weaknesses, resistances: m.resistances,
   };
 }
@@ -283,7 +283,8 @@ export class Combat {
     const times = result === 'critical' ? 2 : 1;
     const spec = parseDice(attack.dice);
     const roll = rollDice({ ...spec, bonus: spec.bonus + attack.bonus }, this.rng, times);
-    const extraRoll = extra.extraDice ? rollDice(parseDice(extra.extraDice), this.rng, times) : undefined;
+    const extraDice = extra.extraDice ?? attack.extraDice;
+    const extraRoll = extraDice ? rollDice(parseDice(extraDice), this.rng, times) : undefined;
     this.damage(target, damageType, roll, events, extraRoll, extra.doubleVs);
   }
 

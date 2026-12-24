@@ -61,7 +61,7 @@ export interface ClassDef {
   inventory: Record<string, number>;
 }
 
-export interface MonsterAttack { id: string; name_key: string; type: string; damage_dice: string; damage_bonus: number; to_hit_bonus: number }
+export interface MonsterAttack { id: string; name_key: string; type: string; damage_dice: string; damage_bonus: number; to_hit_bonus: number; /** Added to the damage, such as venom. */ extra_dice?: string }
 
 export interface MonsterDef {
   id: string;
@@ -122,10 +122,14 @@ export interface BiomeDef {
   objective_key?: string;
   /** Needed to leave through the far exit. */
   quest_item?: string;
+  /** Told after finding the key item, and at the closed exit without it. */
+  found_key?: string;
+  locked_key?: string;
   bgm: string;
-  /** The fields below are missing where nothing attacks. */
+  /** Missing where nothing attacks. */
   battle_bgm?: string;
   battle_background?: string;
+  /** State of the weakened monsters, where there are any. */
   condition?: EncounterCondition;
   grass_encounters?: { chance: number; pool: PoolEntry[] };
 }
@@ -136,9 +140,13 @@ export interface GeneratorDef {
   tile_size: number;
   width: number;
   height: number;
+  /** Smallest and largest radius of a clearing. */
+  clearing?: [number, number];
+  /** Extra corridors on top of the tree that joins all clearings, so some routes form loops. */
+  loops?: number;
   /** Visible monsters. */
   monsters: number;
-  /** Half of the visible monsters come from the weakened entries, half from the others. */
+  /** Where some entries are weakened, they give half of the visible monsters. */
   spawn_pool: PoolEntry[];
   grass_patches: number;
   tiles: { floor: string; trail: string; grass: string; walls: string[] };

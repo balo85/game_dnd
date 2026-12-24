@@ -1,16 +1,12 @@
-import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseClass, createSession, grantXp, travel, type GameData } from '../../src/core/session';
+import { chooseClass, createSession, grantXp, travel } from '../../src/core/session';
 import { seededRng } from '../../src/rules/dice';
 import { dismissMessages, press, shot, walkTo, watchProblems, world } from './helpers';
+import { data, message } from './journey';
 
 watchProblems();
 
-const read = (f: string) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
-const byId = (f: string) => Object.fromEntries(read(f).map((r: { id: string }) => [r.id, r]));
-const map = read('maps/dawn_shrine');
-const data = { classes: byId('classes'), items: byId('items'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven'), dawn_shrine: map }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp } as GameData;
-const message = (page: Page) => page.locator('.screen-message');
+const map = data.maps.dawn_shrine;
 const worldMap = (page: Page) => page.getByRole('dialog', { name: 'Mappa del mondo' });
 
 async function arrive(page: Page, query = ''): Promise<void> {
@@ -24,13 +20,13 @@ async function openMap(page: Page): Promise<void> {
   await expect(worldMap(page)).toBeVisible();
 }
 
-test('rest at the altar, and find the road south closed', async ({ page }, info) => {
+test('rest at the altar, then take the road south', async ({ page }, info) => {
   await arrive(page);
   await page.waitForTimeout(500);
   await shot(page, info, 'arrival');
   await dismissMessages(page);
-  await expect(world(page)).toContainText("Riposa all'altare");
-  await walkTo(page, map.wake, map);
+  await expect(world(page)).toContainText("Riposa, poi prosegui a sud");
+  await walkTo(page, map.wake!, map);
   await press(page, 'up');
   await page.waitForTimeout(150);
   await shot(page, info, 'altar');
@@ -45,8 +41,7 @@ test('rest at the altar, and find the road south closed', async ({ page }, info)
 
   await walkTo(page, map.end, map);
   await press(page, 'down');
-  await expect(message(page)).toContainText('Prati Soleggiati');
-  await expect(world(page)).toHaveAttribute('data-y', String(map.end.y));
+  await expect(world(page)).toHaveAttribute('data-biome', 'sunlit_meadows');
 });
 
 test('fast travel reaches visited places only', async ({ page }, info) => {

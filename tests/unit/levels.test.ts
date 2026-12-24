@@ -1,12 +1,9 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { armorClass, classKit, classMaxHp, Combat, HEALTHY, monsterFighter, playerFighter, proficiencyBonus, type CombatEvent, type Fighter } from '../../src/rules/combat';
-import { chooseClass, createSession, grantXp, maxHp, nextLevelXp, type GameData } from '../../src/core/session';
+import { chooseClass, createSession, grantXp, maxHp, nextLevelXp } from '../../src/core/session';
 import type { Rng } from '../../src/rules/dice';
+import { data } from './data';
 
-const read = (f: string) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
-const byId = (f: string) => Object.fromEntries(read(f).map((r: { id: string }) => [r.id, r]));
-const data: GameData = { classes: byId('classes'), items: byId('items'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven'), dawn_shrine: read('maps/dawn_shrine') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp };
 
 const die = (value: number, sides: number): number => (value - 0.5) / sides;
 const script = (...values: number[]): Rng => () => {
