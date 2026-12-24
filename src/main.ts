@@ -9,7 +9,8 @@ import { InputManager } from './core/input';
 import { STAGE_WIDTH } from './core/layout';
 import { SettingsStore } from './core/settings';
 import type { GameData } from './core/session';
-import type { BiomeDef, MapDef } from './rules/data';
+import { withVariants } from './rules/crafting';
+import type { BiomeDef, ItemDef, MapDef, RecipeDef } from './rules/data';
 import { BootScene } from './scenes/boot';
 import { CombatScene } from './scenes/combat';
 import { OverworldScene } from './scenes/overworld';
@@ -30,10 +31,10 @@ async function table<T extends { id: string }>(name: string): Promise<Record<str
 }
 
 async function loadGameData(): Promise<GameData> {
-  const [classes, items, monsters, biomes] = await Promise.all([table('classes'), table('items'), table('monsters'), table<BiomeDef>('biomes')]);
+  const [classes, items, monsters, biomes, recipes, nodes] = await Promise.all([table('classes'), table<ItemDef>('items'), table('monsters'), table<BiomeDef>('biomes'), table<RecipeDef>('recipes'), table('nodes')]);
   const maps = Object.fromEntries(await Promise.all(Object.values(biomes).flatMap((b) => b.map ?? []).map(async (m) => [m, await json<MapDef>(`data/maps/${m}.json`)])));
   const [dialogue, places, { xp: levels }] = await Promise.all([json('data/dialogue.json'), json('data/world_map.json'), json<{ xp: number[] }>('data/levels.json')]);
-  return { classes, items, monsters, biomes, maps, dialogue, places, levels } as GameData;
+  return { classes, items: withVariants(items, Object.values(recipes)), monsters, biomes, recipes, nodes, maps, dialogue, places, levels } as GameData;
 }
 
 async function start(root: HTMLElement): Promise<void> {

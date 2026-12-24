@@ -41,7 +41,7 @@ export type CombatEvent =
   | { type: 'attack'; side: Side; nameKey: string; damageType: string; spell: boolean; d20: number; bonus: number; total: number; ac: number; result: 'critical' | 'fumble' | 'hit' | 'miss' }
   | { type: 'damage'; target: Side; damageType: string; roll: Roll; extra?: Roll; multiplier: number; amount: number; hp: number }
   | { type: 'item'; nameKey: string }
-  | { type: 'heal'; target: Side; /** Null when the healing is complete. */ roll: Roll | null; amount: number; hp: number }
+  | { type: 'heal'; target: Side; /** Null when the healing is complete. */ roll: Roll | null; multiplier: number; amount: number; hp: number }
   | { type: 'flee'; d20: number; bonus: number; total: number; dc: number; success: boolean }
   | { type: 'outcome'; outcome: Outcome };
 
@@ -63,6 +63,9 @@ export function classKit(cls: ClassDef, level: number, spent: string[] = []): Ki
   return { level, stats: cls.stats, proficiency: proficiencyBonus(cls, level), abilities: cls.abilities.filter((a) => a.level <= level && a.effect.kind !== 'passive'), spent };
 }
 
+/** Hit points from a healing roll. */
+export const healed = (total: number, multiplier = 1): number => Math.max(1, Math.round(total * multiplier));
+
 export function armorClass(cls: ClassDef, gear: ItemDef[]): number {
   const dex = abilityModifier(cls.stats.dex);
   const armor = gear.find((i) => i.armor)?.armor;
@@ -73,6 +76,7 @@ export function playerFighter(cls: ClassDef, gear: ItemDef[], hp: number, level 
   const weapon = gear.find((i) => i.slot === 'weapon');
   if (!weapon) throw new Error(`${cls.id} has no weapon`);
   const mod = abilityModifier(cls.stats[weapon.ability ?? 'str']);
+  const bonus = weapon.bonus ?? 0;
   const talents = { ...PLAIN };
   for (const { level: from, effect } of cls.abilities) if (from <= level && effect.kind === 'passive') {
     talents.critFrom = effect.crit_from ?? talents.critFrom;
@@ -81,7 +85,7 @@ export function playerFighter(cls: ClassDef, gear: ItemDef[], hp: number, level 
   }
   return {
     ...talents, nameKey: cls.name_key, type: 'humanoid', hp, maxHp: classMaxHp(cls, level), ac: armorClass(cls, gear), dexMod: abilityModifier(cls.stats.dex), d20Modifier: 0,
-    attacks: [{ nameKey: weapon.name_key, toHit: mod + proficiencyBonus(cls, level), dice: weapon.damage_dice!, bonus: mod, damageType: weapon.damage_type! }],
+    attacks: [{ nameKey: weapon.name_key, toHit: mod + proficiencyBonus(cls, level) + bonus, dice: weapon.damage_dice!, bonus: mod + bonus, damageType: weapon.damage_type! }],
     weaknesses: [], resistances: [],
   };
 }
@@ -256,7 +260,7 @@ export class Combat {
       else if (effect.kind === 'intervention') {
         const amount = this.player.maxHp - this.player.hp;
         this.player.hp = this.player.maxHp;
-        if (amount) events.push({ type: 'heal', target: 'player', roll: null, amount, hp: this.player.hp });
+        if (amount) events.push({ type: 'heal', target: 'player', roll: null, multiplier: 1, amount, hp: this.player.hp });
         this.damage('enemy', effect.damage_type, rollDice(parseDice(effect.dice), this.rng), events);
       }
     }
@@ -301,14 +305,14 @@ export class Combat {
   private useItem(item: ItemDef, events: CombatEvent[]): void {
     if (!item.heal_dice) throw new Error(`${item.id} cannot be used in combat`);
     events.push({ type: 'item', nameKey: item.name_key });
-    this.heal(parseDice(item.heal_dice), events);
+    this.heal(parseDice(item.heal_dice), events, item.heal_multiplier);
   }
 
-  private heal(spec: DiceSpec, events: CombatEvent[]): void {
+  private heal(spec: DiceSpec, events: CombatEvent[], multiplier = 1): void {
     const roll = rollDice(spec, this.rng);
     const before = this.player.hp;
-    this.player.hp = Math.min(this.player.maxHp, before + roll.total);
-    events.push({ type: 'heal', target: 'player', roll, amount: this.player.hp - before, hp: this.player.hp });
+    this.player.hp = Math.min(this.player.maxHp, before + healed(roll.total, multiplier));
+    events.push({ type: 'heal', target: 'player', roll, multiplier, amount: this.player.hp - before, hp: this.player.hp });
   }
 
   private flee(events: CombatEvent[]): boolean {

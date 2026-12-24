@@ -1,9 +1,11 @@
 import { t } from '../core/i18n';
-import { rollCoins } from '../core/inventory';
+import { COIN, collect } from '../core/inventory';
 import { biomeNow, currentSession, gearOf, grantXp, hasClass, maxHp, nextLevelXp, respawn, type Session } from '../core/session';
-import { classKit, Combat, HEALTHY, monsterFighter, playerFighter, RESISTANCE_MULTIPLIER, type CombatEvent, type Fighter, type Side } from '../rules/combat';
+import { classKit, Combat, healed, HEALTHY, monsterFighter, playerFighter, RESISTANCE_MULTIPLIER, type CombatEvent, type Fighter, type Side } from '../rules/combat';
+import { rollLoot, type Drop } from '../rules/crafting';
 import type { ClassDef, MonsterDef } from '../rules/data';
 import type { Roll } from '../rules/dice';
+import { itemCount } from '../ui/item';
 import { CombatScreen, type DiceView, type Die } from '../ui/combat';
 import { backdropScroll, BackdropScene } from './base';
 import type { CombatRequest } from './overworld';
@@ -166,7 +168,7 @@ export class CombatScene extends BackdropScene {
   }
 
   private async showHeal(e: Extract<CombatEvent, { type: 'heal' }>): Promise<void> {
-    if (e.roll) await this.rollDice({ dice: faces(e.roll), math: t('combat.dice.heal', { math: this.rollMath(e.roll) }) }, 600);
+    if (e.roll) await this.rollDice({ dice: faces(e.roll), math: t('combat.dice.heal', { math: this.rollMath(e.roll) + (e.multiplier === 1 ? '' : ` × ${String(e.multiplier).replace('.', ',')} = ${healed(e.roll.total, e.multiplier)}`) }) }, 600);
     this.ctx.audio.playSfx('heal');
     this.show(e.target, { hp: e.hp });
     this.pop(e.target, `+${e.amount}`, 'healed');
@@ -225,12 +227,12 @@ export class CombatScene extends BackdropScene {
       const before = s.level;
       const levelUp = grantXp(s, this.ctx.data, this.monster.xp_reward);
       await this.screen.prompt(t(capped ? 'combat.victory_max' : 'combat.victory', { monster: this.monsterName, xp: this.monster.xp_reward }));
-      const coins = rollCoins(this.monster, s.rng);
-      if (coins) {
-        s.coins += coins;
-        this.ctx.audio.playSfx('coins');
-        await this.screen.prompt(t('combat.coins', { coins }));
+      const { taken, left } = collect(s, this.ctx.data, rollLoot(this.monster.loot_table, s.rng));
+      if (taken.length) {
+        this.ctx.audio.playSfx(taken.some((d) => d.item === COIN) ? 'coins' : 'gather');
+        await this.screen.prompt(t('combat.loot', { items: this.dropList(taken) }));
       }
+      if (left.length) await this.screen.prompt(t('combat.loot_left', { items: this.dropList(left) }));
       if (levelUp) {
         this.ctx.audio.playSfx('level_up');
         this.show('player', { hp: s.hp, maxHp: maxHp(s, this.ctx.data) });
@@ -246,6 +248,10 @@ export class CombatScene extends BackdropScene {
     const cam = this.cameras.main;
     cam.once('camerafadeoutcomplete', () => this.scene.start('overworld'));
     cam.fadeOut((this.combat.outcome === 'defeat' ? 900 : 300) / this.ctx.settings.value.speed);
+  }
+
+  private dropList(drops: Drop[]): string {
+    return drops.map((d) => (d.item === COIN ? t('combat.loot_coins', { coins: d.qty }) : itemCount(this.ctx.data.items[d.item], d.qty))).join(', ');
   }
 
   // --- Presentation helpers ---

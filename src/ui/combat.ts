@@ -4,6 +4,7 @@ import { t } from '../core/i18n';
 import type { AbilityOption, Fighter, PlayerAction, Side } from '../rules/combat';
 import type { ItemDef } from '../rules/data';
 import { h, img } from './dom';
+import { itemName } from './item';
 import { MenuScreen } from './menu';
 import { SettingsScreen } from './settings';
 import { TextBox } from './textbox';
@@ -218,7 +219,7 @@ class ItemScreen extends MenuScreen {
         ctx.ui.close(this);
         onUse(item);
       });
-      el.textContent = t('combat.items.entry', { item: t(item.name_key), qty });
+      el.textContent = t('combat.items.entry', { item: itemName(item), qty });
       return el;
     });
     const back = this.button('ui.common.back', () => ctx.ui.close(this), 'btn-primary');

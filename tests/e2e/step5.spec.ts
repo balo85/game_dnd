@@ -108,6 +108,9 @@ test('north leads back to the woods, and a defeat to the altar', async ({ page }
       else await page.keyboard.press('Enter');
       await page.waitForTimeout(40);
     }
+    // A defeat moves the hero to the altar before its message opens.
+    await expect(world(page)).toBeVisible();
+    if ((await world(page).getAttribute('data-biome')) === 'dawn_shrine') break;
     await page.waitForTimeout(600);
   }
   await expect(message(page)).toContainText("ai piedi dell'altare");

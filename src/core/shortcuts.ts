@@ -14,13 +14,14 @@ export function readShortcuts(): URLSearchParams {
  *   5  Dawn Shrine, with the woods completed. Class as in step 4.
  *   6  Sunlit Meadows, at level 2.
  *   7  Village, in front of the merchant, at level 2 with 60 gold coins.
+ *   8  Village, in front of the workbench, with ingredients for some potions.
  * From step 3 on, `&level=N` starts a hero with a class at that level.
  * `&hp=N` starts it wounded, `&coins=N` sets the purse.
  */
 export function openingScene(data: GameData): 'title' | 'overworld' {
   const params = readShortcuts();
   const step = Number(params.get('step'));
-  if (![2, 3, 4, 5, 6, 7].includes(step)) return 'title';
+  if (![2, 3, 4, 5, 6, 7, 8].includes(step)) return 'title';
   const session = startGuestSession(data);
   if (step >= 3) {
     if (session.level < 1) grantXp(session, data, data.levels[1]);
@@ -48,12 +49,17 @@ export function openingScene(data: GameData): 'title' | 'overworld' {
       session.visited.push('dawn_shrine');
       travel(session, data, 'sunlit_meadows');
     }
-    if (step === 7) {
+    if (step >= 7) {
       session.visited.push('sunlit_meadows');
       travel(session, data, 'village_outskirts');
       const merchant = currentMap(session, data).npcs.find((n) => n.service === 'shop')!;
       Object.assign(session.position, { x: merchant.x, y: merchant.y + 1, facing: 'up' });
       session.coins = 60;
+    }
+    if (step === 8) {
+      const bench = currentMap(session, data).npcs.find((n) => n.service === 'craft')!;
+      Object.assign(session.position, { x: bench.x, y: bench.y + 1 });
+      Object.assign(session.inventory, { red_herb: 6, pure_water: 5, moon_mushroom: 1 });
     }
     if (params.has('coins')) session.coins = Number(params.get('coins'));
   }

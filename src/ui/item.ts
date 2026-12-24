@@ -1,0 +1,34 @@
+import type { GameContext } from '../core/context';
+import { t } from '../core/i18n';
+import type { ItemDef } from '../rules/data';
+import { h, img } from './dom';
+import { signedMod } from './page';
+
+/** Name of an item, with its quality when it is not standard. */
+export function itemName(item: ItemDef): string {
+  const name = t(item.name_key);
+  if (!item.quality) return name;
+  return t(item.quality === 'masterwork' ? 'ui.item.quality.masterwork' : 'ui.item.quality.flawed', { item: name });
+}
+
+export const itemCount = (item: ItemDef, qty: number): string => t('ui.item.entry', { item: itemName(item), qty });
+
+/** One line on what an item does. */
+export function itemFacts(item: ItemDef): string {
+  if (item.type === 'material') return t('ui.item.material');
+  if (item.heal_dice) {
+    const facts = t('ui.item.heals', { dice: item.heal_dice });
+    return item.heal_multiplier ? t('ui.item.healing_change', { facts, percent: signedMod(Math.round((item.heal_multiplier - 1) * 100)) }) : facts;
+  }
+  if (item.damage_dice) {
+    const facts = t('ui.item.damage', { dice: item.damage_dice, ability: t(`stat.${item.ability ?? 'str'}`) });
+    return item.bonus ? t('ui.item.bonus', { facts, bonus: signedMod(item.bonus) }) : facts;
+  }
+  if (item.armor) return item.armor.dex_cap ? t('ui.item.armor_dex', { ac: item.armor.base, cap: item.armor.dex_cap }) : t('ui.item.armor', { ac: item.armor.base });
+  return t('ui.item.slots', { slots: item.slots ?? 0 });
+}
+
+/** Item picture, tagged with a gold star when it is a masterwork. */
+export function itemIcon(ctx: GameContext, item: ItemDef): HTMLElement {
+  return h('span', 'item-icon', {}, h('img', 'icon', { src: ctx.assets.images[item.sprite!], alt: '' }), ...(item.quality === 'masterwork' ? [img('star', 'star')] : []));
+}

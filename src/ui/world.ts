@@ -2,6 +2,7 @@ import type { GameContext } from '../core/context';
 import type { ActionEvent, Direction } from '../core/input';
 import { t } from '../core/i18n';
 import { currentSession, exitLocked, hasClass, maxHp, nextLevelXp, type Session } from '../core/session';
+import { STAGE_WIDTH } from '../core/layout';
 import type { Line } from '../rules/data';
 import { BagScreen } from './bag';
 import { BestiaryScreen } from './bestiary';
@@ -12,6 +13,10 @@ import { SheetScreen } from './sheet';
 import type { Screen } from './stack';
 import { TextBox } from './textbox';
 import { WorldMapScreen } from './world-map';
+
+/** CSS pixels a finger may drift during a tap. */
+const TAP_TOLERANCE = 12;
+const MAX_NOTICES = 3;
 
 export function meter(className: string): { el: HTMLElement; set(value: number, max: number): void } {
   const fill = h('i');
@@ -29,6 +34,8 @@ export function meter(className: string): { el: HTMLElement; set(value: number, 
 export interface WorldHost {
   onDirection(direction: Direction): void;
   onInteract(): void;
+  /** A tap on the map, at a stage position in logical units. */
+  onTap(x: number, y: number): void;
   onQuit(): void;
   /** Fast travel to a visited place. */
   onTravel(biome: string): void;
@@ -47,13 +54,31 @@ export class WorldScreen implements Screen {
   private xp = meter('xp');
   private objective = h('p', 'objective');
   private plate: HTMLElement;
+  private notices = h('div', 'notices', { 'aria-live': 'polite' });
 
   constructor(ctx: GameContext, host: WorldHost) {
     this.ctx = ctx;
     this.host = host;
     this.plate = h('div', 'plate hud', {},
       h('div', 'plate-line', {}, this.level, this.hpText), this.hp.el, h('div', 'plate-line', {}, this.xpText), this.xp.el, this.objective);
-    this.el = h('section', 'screen screen-world', {}, this.plate);
+    this.el = h('section', 'screen screen-world', {}, this.plate, this.notices);
+    // A swipe also ends in a click, so the finger must not have moved.
+    let down = { x: 0, y: 0 };
+    this.el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    this.el.addEventListener('click', (e) => {
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > TAP_TOLERANCE) return;
+      const box = this.el.getBoundingClientRect();
+      const unit = box.width / STAGE_WIDTH;
+      host.onTap((e.clientX - box.left) / unit, (e.clientY - box.top) / unit);
+    });
+  }
+
+  /** Short text that fades away without stopping the game. */
+  notify(text: string): void {
+    const el = h('p', '', {}, text);
+    el.addEventListener('animationend', () => el.remove());
+    this.notices.append(el);
+    while (this.notices.childElementCount > MAX_NOTICES) this.notices.firstElementChild!.remove();
   }
 
   refresh(s: Session): void {

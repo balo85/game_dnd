@@ -1,0 +1,29 @@
+[
+  {
+    "id": "recipe_minor_healing_potion",
+    "result_item_id": "minor_healing_potion",
+    "category": "potion",
+    "minigame_type": "alchemy",
+    "ingredients": [
+      { "item_id": "red_herb", "qty": 1 },
+      { "item_id": "pure_water", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 14
+  },
+  {
+    "id": "recipe_greater_healing_potion",
+    "result_item_id": "greater_healing_potion",
+    "category": "potion",
+    "minigame_type": "alchemy",
+    "ingredients": [
+      { "item_id": "red_herb", "qty": 3 },
+      { "item_id": "pure_water", "qty": 2 },
+      { "item_id": "moon_mushroom", "qty": 1 }
+    ],
+    "tier": "major",
+    "difficulty": 2,
+    "time_limit_sec": 13
+  }
+]

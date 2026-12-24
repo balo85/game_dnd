@@ -65,3 +65,6 @@ for (const k of Object.keys(I.items)) out(I.icon(k), `sprites/items/${k}`);
 for (const k of ['inn', 'shop']) out(I.sign(k), `tiles/village/sign_${k}`);
 for (const k of ['merchant', 'innkeeper']) out(H.standing(H.LOOKS[k]), `sprites/npcs/${k}`);
 out(U.key('I'), 'ui/keys/key_i');
+for (const k of Object.keys(I.nodes)) out(I.nodes[k](), `tiles/village/node_${k}`);
+out(I.workbench(), 'tiles/village/workbench'); out(I.star(), 'ui/star');
+for (const k of ['cauldron', 'spoon', 'room']) out(I[k](), `ui/brew/${k}`);

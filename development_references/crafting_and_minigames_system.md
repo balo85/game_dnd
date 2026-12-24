@@ -34,6 +34,11 @@ All minigames must support **Pointer/Touch events** (`touchstart`, `touchmove`, 
 * **Mechanic:**
   1. Player drops ingredients into the cauldron by dragging them.
   2. Player moves their finger in circles on the screen (swirling the spoon) OR shakes the phone (using `DeviceMotionEvent` with a fallback shake button) to keep the temperature bar in the green zone for 5 seconds.
+* **Difficulty by item tier** (recipe field `tier`):
+  * **Minor items** (`minor`, e.g., *Minor Healing Potion*): the green zone stays **still**.
+  * **Major items** (`major`, e.g., *Greater Healing Potion*): the green zone **moves** back and forth.
+  * The green zone has the **same width** in both tiers. Only its movement changes the difficulty.
+* **Ruined potion (*Rovinata*):** The potion is lost with its ingredients if it stays above the green zone for 2 seconds in total, or if it is still almost raw when time runs out (score below 20%).
 
 ### 3.2 Tailoring / Leatherworking (*Sartoria / Concia*)
 * **Action:** **Trace & Stitch**
@@ -49,7 +54,7 @@ All minigames must support **Pointer/Touch events** (`touchstart`, `touchmove`, 
 
 ### 3.4 Quality Tiers
 Based on minigame score (0–100%):
-* **< 50% (Flawed / *Scadente*):** Item is still crafted (materials are not unfairly lost unless user cancels), but gives `-1` penalty or reduced healing.
+* **< 50% (Flawed / *Scadente*):** Item is still crafted (materials are not unfairly lost unless user cancels or ruins a potion, see 3.1), but gives `-1` penalty or reduced healing.
 * **50–84% (Standard / *Standard*):** Base stats as defined in `items.json`.
 * **85–100% (Masterwork / *Capolavoro*):** Grants `+1` bonus to AC/Attack/Damage or `+25%` healing potency, tagged with a gold star icon.
 
@@ -66,6 +71,7 @@ Based on minigame score (0–100%):
     { "item_id": "wolf_pelt", "qty": 4 },
     { "item_id": "boar_hide", "qty": 1 }
   ],
+  "tier": "major",
   "difficulty": 2,
   "time_limit_sec": 12
 }

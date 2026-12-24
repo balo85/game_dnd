@@ -104,7 +104,7 @@ export class InputManager {
     });
     let start: { id: number; x: number; y: number } | null = null;
     stage.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' || (e.target as Element).closest('input, .scroll')) return;
+      if (e.pointerType === 'mouse' || (e.target as Element).closest('input, .scroll, .gesture')) return;
       start = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
     window.addEventListener('pointermove', (e) => {

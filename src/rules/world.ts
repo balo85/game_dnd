@@ -30,6 +30,11 @@ export class GridMap {
     return this.cell(x, y)?.encounters ?? false;
   }
 
+  /** Id of the gathering node on a tile. */
+  nodeAt(x: number, y: number): string | undefined {
+    return this.cell(x, y)?.node;
+  }
+
   exitAt(x: number, y: number): ExitDef | undefined {
     return this.def.exits.find((e) => within(e, x, y));
   }

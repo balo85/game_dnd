@@ -116,7 +116,23 @@
     "sign_inn": "assets/tiles/village/sign_inn.png",
     "sign_shop": "assets/tiles/village/sign_shop.png",
     "merchant": "assets/sprites/npcs/merchant.png",
-    "innkeeper": "assets/sprites/npcs/innkeeper.png"
+    "innkeeper": "assets/sprites/npcs/innkeeper.png",
+    "red_herb": "assets/sprites/items/red_herb.png",
+    "pure_water": "assets/sprites/items/pure_water.png",
+    "moon_mushroom": "assets/sprites/items/moon_mushroom.png",
+    "wolf_pelt": "assets/sprites/items/wolf_pelt.png",
+    "boar_hide": "assets/sprites/items/boar_hide.png",
+    "leather_strip": "assets/sprites/items/leather_strip.png",
+    "goblin_rag": "assets/sprites/items/goblin_rag.png",
+    "iron_ore": "assets/sprites/items/iron_ore.png",
+    "flint": "assets/sprites/items/flint.png",
+    "wood": "assets/sprites/items/wood.png",
+    "whispering_wood": "assets/sprites/items/whispering_wood.png",
+    "rusty_dagger": "assets/sprites/items/rusty_dagger.png",
+    "node_red_flower": "assets/tiles/village/node_red_flower.png",
+    "node_spring": "assets/tiles/village/node_spring.png",
+    "node_crate": "assets/tiles/village/node_crate.png",
+    "workbench": "assets/tiles/village/workbench.png"
   },
   "sheets": {
     "portal": {
@@ -174,7 +190,8 @@
     "forest": "assets/audio/music/theme_forest",
     "shrine": "assets/audio/music/theme_shrine",
     "meadows": "assets/audio/music/theme_meadows",
-    "village": "assets/audio/music/theme_village"
+    "village": "assets/audio/music/theme_village",
+    "crafting": "assets/audio/music/theme_crafting"
   },
   "sfx": {
     "ui_move": "assets/audio/sfx/ui_move.wav",
@@ -198,6 +215,9 @@
     "defeat": "assets/audio/sfx/defeat.wav",
     "spell_cast": "assets/audio/sfx/spell_cast.wav",
     "key_item": "assets/audio/sfx/key_item.wav",
-    "coins": "assets/audio/sfx/coins.wav"
+    "coins": "assets/audio/sfx/coins.wav",
+    "node_hit": "assets/audio/sfx/node_hit.wav",
+    "gather": "assets/audio/sfx/gather.wav",
+    "bubble": "assets/audio/sfx/bubble.wav"
   }
 }

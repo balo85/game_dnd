@@ -1,8 +1,13 @@
 import type { Direction } from '../core/input';
+import { collect } from '../core/inventory';
 import { biomeNow, chooseClass, completeBiome, currentMap, currentSession, exitLocked, hasClass, neighbour, rest, travel, type Session } from '../core/session';
 import type { BiomeDef, ExitDef, Line, MapDef, NpcDef } from '../rules/data';
+import { hitsToBreak, rollLoot, type Drop } from '../rules/crafting';
+import { abilityModifier } from '../rules/dice';
 import { GridMap, rollGrassEncounter, STEP } from '../rules/world';
 import { ShopScreen } from '../ui/bag';
+import { CraftScreen } from '../ui/craft';
+import { itemCount } from '../ui/item';
 import { ClassSelectScreen } from '../ui/class-select';
 import { t } from '../core/i18n';
 import { DialogScreen } from '../ui/menu';
@@ -31,10 +36,15 @@ export class OverworldScene extends GameScene {
   private npcs: { def: NpcDef; x: number; y: number; marker: Phaser.GameObjects.Image }[] = [];
   private queued: Direction | null = null;
   private moving = false;
+  /** Set while the scene opens or closes: the hero takes no orders and monsters stand still. */
   private leaving = false;
   private grace = GRACE_STEPS;
   private clock = 0;
   private treasure: Phaser.GameObjects.Container | null = null;
+  /** Pictures of the gathering nodes, by "x,y". */
+  private nodes = new Map<string, Phaser.GameObjects.Image[]>();
+  /** Blows already given to a node, by "x,y". */
+  private blows = new Map<string, number>();
 
   constructor() {
     super('overworld');
@@ -46,10 +56,14 @@ export class OverworldScene extends GameScene {
     const { data } = this.ctx;
     this.biome = biomeNow(this.session, data);
     this.map = new GridMap(currentMap(this.session, data));
-    this.moving = this.leaving = false;
+    this.moving = false;
+    // Nothing may open before the greeting.
+    this.leaving = true;
     this.queued = null;
     this.grace = GRACE_STEPS;
     this.clock = 0;
+    this.nodes.clear();
+    this.blows.clear();
 
     this.drawMap();
     this.spawnHero();
@@ -64,6 +78,7 @@ export class OverworldScene extends GameScene {
     this.hud = new WorldScreen(this.ctx, {
       onDirection: (d) => { this.queued = d; },
       onInteract: () => this.interact(),
+      onTap: (x, y) => this.tap(x, y),
       onTravel: (id) => this.goTo(id, 'start'),
       onQuit: () => this.scene.start('title'),
       setPaused: (paused) => (paused ? this.scene.pause() : this.scene.resume()),
@@ -88,6 +103,7 @@ export class OverworldScene extends GameScene {
   }
 
   private greet(): void {
+    this.leaving = false;
     const s = this.session;
     if (!s.introSeen) {
       s.introSeen = true;
@@ -153,9 +169,71 @@ export class OverworldScene extends GameScene {
       this.collect(treasure.item);
       return;
     }
-    if (!this.map.hidesMonsters(x, y) || this.grace-- > 0) return;
-    const monster = rollGrassEncounter(this.biome, this.session.rng);
+    if (this.map.nodeAt(x, y)) {
+      this.gather(x, y);
+      return;
+    }
+    if (!this.map.hidesMonsters(x, y)) return;
+    const monster = this.grace-- > 0 ? null : rollGrassEncounter(this.biome, this.session.rng);
     if (monster) this.startCombat(monster, null);
+    else this.pickUp(rollLoot(this.biome.grass_forage ?? [], this.session.rng));
+  }
+
+  // --- Gathering ---
+
+  /** Works on a node: hard ones take several blows, the others give their materials at once. */
+  private gather(x: number, y: number): void {
+    const { data, audio } = this.ctx;
+    const key = `${x},${y}`;
+    const node = data.nodes[this.map.nodeAt(x, y)!];
+    const images = this.nodes.get(key)!;
+    if (node.toughness) {
+      const blows = (this.blows.get(key) ?? 0) + 1;
+      this.blows.set(key, blows);
+      audio.playSfx('node_hit');
+      if (!this.calm) this.tweens.add({ targets: images, x: '+=2', duration: 40, yoyo: true, repeat: 1 });
+      if (blows < hitsToBreak(node.toughness, abilityModifier(data.classes[this.session.classId].stats.str))) return;
+    }
+    const drops = rollLoot(node.loot, this.session.rng);
+    if (!this.pickUp(drops)) return;
+    if (!drops.length) this.hud.notify(t('world.gather.nothing'));
+    this.session.gathered.push(key);
+    this.map = new GridMap(currentMap(this.session, data));
+    this.nodes.delete(key);
+    this.tweens.killTweensOf(images);
+    this.tweens.add({ targets: images, alpha: 0, duration: 180, onComplete: () => images.forEach((i) => i.destroy()) });
+  }
+
+  /** Puts materials in the bag. Returns false when some were left behind for lack of room. */
+  private pickUp(drops: Drop[]): boolean {
+    if (!drops.length) return true;
+    const { taken, left } = collect(this.session, this.ctx.data, drops);
+    if (taken.length) {
+      this.ctx.audio.playSfx('gather');
+      this.hud.notify(t('world.gather.found', { items: taken.map((d) => itemCount(this.ctx.data.items[d.item], d.qty)).join(', ') }));
+    }
+    if (left.length) this.hud.notify(t('world.gather.full'));
+    // A node that gave part of its materials is used up all the same.
+    return taken.length > 0;
+  }
+
+  /** A tap next to the hero works like facing that tile and confirming. */
+  private tap(x: number, y: number): void {
+    if (this.moving || this.leaving) return;
+    const { tile_size: size } = this.map.def;
+    const view = this.cameras.main.worldView;
+    const pos = this.session.position;
+    const dx = Math.floor((view.x + x) / size) - pos.x;
+    const dy = Math.floor((view.y + y) / size) - pos.y;
+    const direction = (Object.keys(STEP) as Direction[]).find((d) => STEP[d][0] === dx && STEP[d][1] === dy);
+    if (!direction) return;
+    if (!this.map.blocked(pos.x + dx, pos.y + dy) && !this.npcAt(pos.x + dx, pos.y + dy)) {
+      if (this.map.nodeAt(pos.x + dx, pos.y + dy)) this.queued = direction;
+      return;
+    }
+    pos.facing = direction;
+    this.hero.setFrame(this.idleFrame(direction));
+    this.interact();
   }
 
   private collect(item: string): void {
@@ -260,8 +338,13 @@ export class OverworldScene extends GameScene {
     const npc = this.npcAt(x + dx, y + dy)?.def;
     if (npc) {
       if (npc.service === 'shop') this.ctx.ui.push(new ShopScreen(this.ctx, this.session, npc));
+      else if (npc.service === 'craft') this.ctx.ui.push(new CraftScreen(this.ctx, this.session, this.biome.bgm));
       else if (npc.service === 'inn') this.askToRest('ui.inn.title', npc.greeting_key, 'world.rested_inn');
       else this.talkToElder();
+      return;
+    }
+    if (this.map.nodeAt(x + dx, y + dy)) {
+      if (this.map.blocked(x + dx, y + dy)) this.gather(x + dx, y + dy);
       return;
     }
     if (this.map.restsAt(x + dx, y + dy)) {
@@ -407,6 +490,11 @@ export class OverworldScene extends GameScene {
       if (!cell.over) continue;
       const bottom = (y + 1) * size;
       const over = this.add.image((x + 0.5) * size, bottom, cell.over).setOrigin(0.5, 1).setDepth(cell.blocked ? ENTITY_DEPTH + bottom - 4 : 2);
+      if (cell.node) {
+        const glint = this.add.image(over.x + 5, bottom - 18, 'spark').setDepth(over.depth + 1).setAlpha(0.9).setScale(1.5);
+        if (!this.calm) this.tweens.add({ targets: glint, alpha: 0, duration: 700, yoyo: true, repeat: -1, delay: ((x * 5 + y * 3) % 9) * 150 });
+        this.nodes.set(`${x},${y}`, [over, glint]);
+      }
       // The lower blades cover the feet of whoever stands in the grass.
       if (cell.encounters) this.add.image(over.x, bottom, cell.over).setOrigin(0.5, 1).setCrop(0, 19, size, 13).setDepth(ENTITY_DEPTH + bottom);
     }

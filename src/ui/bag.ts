@@ -1,22 +1,15 @@
 import type { GameContext } from '../core/context';
 import { t } from '../core/i18n';
-import { buy, buyPrice, capacity, drink, equip, sell, sellPrice, slotsUsed, suits, unequip } from '../core/inventory';
+import { buy, buyPrice, capacity, discard, drink, equip, sell, sellPrice, slotsUsed, suits, unequip } from '../core/inventory';
 import type { Session } from '../core/session';
 import type { ItemDef, NpcDef, Slot } from '../rules/data';
 import { h } from './dom';
+import { itemFacts, itemIcon, itemName } from './item';
 import { DialogScreen } from './menu';
 import { PageScreen, selector } from './page';
 
-/** One line on what an item does. */
-export function itemFacts(item: ItemDef): string {
-  if (item.heal_dice) return t('ui.item.heals', { dice: item.heal_dice });
-  if (item.damage_dice) return t('ui.item.damage', { dice: item.damage_dice, ability: t(`stat.${item.ability ?? 'str'}`) });
-  if (item.armor) return item.armor.dex_cap ? t('ui.item.armor_dex', { ac: item.armor.base, cap: item.armor.dex_cap }) : t('ui.item.armor', { ac: item.armor.base });
-  return t('ui.item.slots', { slots: item.slots ?? 0 });
-}
-
 /** Page with coins, free slots and a list of items that open a confirmation. */
-abstract class ItemListScreen extends PageScreen {
+export abstract class ItemListScreen extends PageScreen {
   protected session: Session;
   private purse = h('span');
   private room = h('span');
@@ -43,9 +36,9 @@ abstract class ItemListScreen extends PageScreen {
     this.onFocus();
   }
 
-  protected entry(item: ItemDef, side: string, onClick: () => void, dim = false): HTMLButtonElement {
+  protected entry(item: ItemDef, side: string, onClick: () => void, dim = false, facts = itemFacts(item)): HTMLButtonElement {
     const el = this.button(item.name_key, onClick, `btn-ability btn-item${dim ? ' dim' : ''}`);
-    el.replaceChildren(h('img', 'icon', { src: this.ctx.assets.images[item.sprite!], alt: '' }), h('span', '', {}, t(item.name_key), h('small', '', {}, itemFacts(item))), h('b', '', {}, side));
+    el.replaceChildren(itemIcon(this.ctx, item), h('span', '', {}, itemName(item), h('small', '', {}, facts)), h('b', '', {}, side));
     return el;
   }
 
@@ -55,7 +48,7 @@ abstract class ItemListScreen extends PageScreen {
   }
 
   protected ask(item: ItemDef, confirm: string, body: string, params: Record<string, string | number>, onConfirm: () => void): void {
-    this.ctx.ui.push(new DialogScreen(this.ctx, { title: 'ui.item.title', params: { item: t(item.name_key), facts: itemFacts(item), ...params }, body, confirm, cancel: 'ui.common.cancel', onConfirm }));
+    this.ctx.ui.push(new DialogScreen(this.ctx, { title: 'ui.item.title', params: { item: itemName(item), facts: itemFacts(item), ...params }, body, confirm, cancel: 'ui.common.cancel', onConfirm }));
   }
 }
 
@@ -71,7 +64,7 @@ export class BagScreen extends ItemListScreen {
     const worn = (Object.entries(session.equipment) as [Slot, string][]).map(([slot, id]) => this.entry(data.items[id], t(`slot.${slot}`), () => this.takeOff(slot, data.items[id])));
     const carried = Object.entries(session.inventory).filter(([, qty]) => qty > 0).map(([id, qty]) => {
       const item = data.items[id];
-      return this.entry(item, `x${qty}`, () => (item.heal_dice ? this.drink(item) : this.wear(item)), !suits(session, item));
+      return this.entry(item, `x${qty}`, () => (item.heal_dice ? this.drink(item) : item.slot ? this.wear(item) : this.throwAway(item, qty)), !suits(session, item));
     });
     this.body.replaceChildren(
       h('h3', '', {}, t('ui.bag.worn')), h('div', 'list', {}, ...worn),
@@ -92,6 +85,13 @@ export class BagScreen extends ItemListScreen {
     else this.ask(item, 'ui.bag.wear', 'ui.item.facts', {}, () => {
       if (equip(this.session, this.ctx.data, item)) this.refuse('ui.bag.full');
       else this.refresh();
+    });
+  }
+
+  private throwAway(item: ItemDef, qty: number): void {
+    this.ask(item, 'ui.bag.discard', 'ui.bag.discard_body', { qty }, () => {
+      discard(this.session, item);
+      this.refresh();
     });
   }
 

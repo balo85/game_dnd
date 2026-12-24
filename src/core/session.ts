@@ -1,6 +1,6 @@
 import { classMaxHp } from '../rules/combat';
 import { generateMap, WILD_PREFIX } from '../rules/generate';
-import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, PlaceDef, Timed } from '../rules/data';
+import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, NodeDef, PlaceDef, RecipeDef, Timed } from '../rules/data';
 import { seededRng, type Rng } from '../rules/dice';
 import type { Direction } from './input';
 import { readShortcuts } from './shortcuts';
@@ -12,6 +12,8 @@ export interface GameData {
   monsters: Record<string, MonsterDef>;
   biomes: Record<string, BiomeDef>;
   maps: Record<string, MapDef>;
+  recipes: Record<string, RecipeDef>;
+  nodes: Record<string, NodeDef>;
   dialogue: Record<string, Line[]>;
   places: PlaceDef[];
   /** Total XP needed for each level, starting from level 0. */
@@ -35,6 +37,8 @@ export interface Session {
   lastSafeHub: Position;
   /** Map of the current visit, for biomes that are generated. */
   generated: MapDef | null;
+  /** Tiles, as "x,y", whose gathering node was used up during the current visit. */
+  gathered: string[];
   /** Once-per-visit abilities already used. */
   spentPowers: string[];
   questItems: string[];
@@ -62,7 +66,7 @@ export function createSession(data: GameData, rng: Rng = Math.random): Session {
   const start: Position = { biome: biome.id, ...data.maps[biome.map!].wake! };
   return {
     mode: 'guest', rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, coins: 0, equipment: { ...cls.equipment },
-    position: { ...start }, lastSafeHub: { ...start }, generated: null, spentPowers: [], questItems: [], completedBiomes: [], visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
+    position: { ...start }, lastSafeHub: { ...start }, generated: null, gathered: [], spentPowers: [], questItems: [], completedBiomes: [], visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
     knownPlaces: [biome.id], introSeen: false, summonsSeen: false, justRespawned: false,
   };
 }
@@ -104,14 +108,25 @@ function discoverNext(s: Session, data: GameData): void {
 /** The map the player is on. */
 export function currentMap(s: Session, data: GameData): MapDef {
   const biome = data.biomes[s.position.biome];
-  if (!biome.map) return s.generated!;
+  if (!biome.map) return harvested(s, s.generated!);
   const def = data.maps[biome.map];
   const { gate } = def;
   const now = hasClass(s) ? 'after_class' : 'before_class';
   const present = <T extends Timed>(list: T[]): T[] => list.filter((e) => !e.when || e.when === now);
   const map = { ...def, objects: present(def.objects), examine: present(def.examine), spawns: present(def.spawns), npcs: present(def.npcs) };
-  if (!hasClass(s)) return map;
-  return { ...map, wake: def.inn ?? def.wake, rows: gate ? def.rows.map((r) => r.replaceAll(gate.tile, gate.open)) : def.rows };
+  if (!hasClass(s)) return harvested(s, map);
+  return harvested(s, { ...map, wake: def.inn ?? def.wake, rows: gate ? def.rows.map((r) => r.replaceAll(gate.tile, gate.open)) : def.rows });
+}
+
+/** The map without the gathering nodes already used up. */
+function harvested(s: Session, map: MapDef): MapDef {
+  if (!s.gathered.length) return map;
+  const rows = map.rows.map((r) => [...r]);
+  for (const at of s.gathered) {
+    const [x, y] = at.split(',').map(Number);
+    rows[y][x] = map.legend[rows[y][x]].leaves!;
+  }
+  return { ...map, rows: rows.map((r) => r.join('')) };
 }
 
 /** A biome as it is now. The village changes once the player has a class. */
@@ -132,6 +147,7 @@ export function travel(s: Session, data: GameData, biomeId: string, arrival: 'st
   s.defeated = s.defeated.filter((id) => !id.startsWith(WILD_PREFIX));
   const found = s.completedBiomes.includes(biomeId) || (item !== undefined && s.questItems.includes(item));
   s.spentPowers = [];
+  s.gathered = [];
   s.generated = generator ? generateMap(generator, s.rng, found ? null : (item ?? null)) : null;
   const map = s.generated ?? data.maps[biome.map!];
   s.position = { biome: biomeId, ...map[arrival] };
@@ -189,6 +205,7 @@ export function respawn(s: Session, data: GameData): void {
   s.hp = maxHp(s, data);
   s.position = { ...s.lastSafeHub };
   s.generated = null;
+  s.gathered = [];
   s.spentPowers = [];
   s.justRespawned = true;
 }

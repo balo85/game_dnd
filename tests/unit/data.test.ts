@@ -69,6 +69,7 @@ describe('game data', () => {
     const used = new Set([...code.matchAll(/'((?:ui|app|prologue|world|combat)\.[a-z0-9_.]+)'/g)].map((m) => m[1]));
     // Keys built from a rule result.
     for (const r of ['critical', 'fumble', 'hit', 'miss']) used.add(`combat.result.${r}`);
+    for (const q of ['ruined', 'flawed', 'standard', 'masterwork']) used.add(`ui.brew.result.${q}`);
     for (const side of ['player', 'enemy']) used.add(`combat.initiative.${side}`);
     for (const k of textKeys([tables, maps, extra])) used.add(k);
     // Labels built from ids and tags in the data.

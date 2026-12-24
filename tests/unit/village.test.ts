@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BASE_SLOTS, buy, buyPrice, capacity, drink, equip, rollCoins, sell, sellPrice, slotsUsed, suits, unequip } from '../../src/core/inventory';
+import { BASE_SLOTS, buy, buyPrice, capacity, drink, equip, sell, sellPrice, slotsUsed, suits, unequip } from '../../src/core/inventory';
 import { biomeNow, chooseClass, createSession, currentMap, gearOf, grantXp, maxHp, respawn, rest, travel, type Session } from '../../src/core/session';
 import { armorClass } from '../../src/rules/combat';
+import { rollLoot } from '../../src/rules/crafting';
 import { seededRng } from '../../src/rules/dice';
 import { GridMap, STEP } from '../../src/rules/world';
 import { data } from './data';
@@ -102,8 +103,14 @@ describe('merchant', () => {
   it('gets its coins from the monsters', () => {
     const rng = seededRng(5);
     for (const m of Object.values(data.monsters)) {
-      const rolls = Array.from({ length: 400 }, () => rollCoins(m, rng));
-      const [{ min, max }] = m.loot_table;
+      const coins = m.loot_table.find((l) => l.item_id === 'gold_coin');
+      // Beasts with a hide leave that instead.
+      if (!coins) {
+        expect(m.loot_table.length, m.id).toBeGreaterThan(0);
+        continue;
+      }
+      const rolls = Array.from({ length: 400 }, () => rollLoot(m.loot_table, rng).find((d) => d.item === 'gold_coin')?.qty ?? 0);
+      const { min, max } = coins;
       expect([...new Set(rolls)].filter((n) => n && (n < min || n > max)), m.id).toEqual([]);
       expect(rolls).toContain(max);
     }
@@ -119,7 +126,7 @@ describe('village after the class choice', () => {
     const after = currentMap(s, data);
     expect(after.spawns).toEqual([]);
     expect(after.objects.some((o) => o.key.startsWith('flame'))).toBe(false);
-    expect(after.npcs.map((n) => n.service)).toEqual([undefined, 'shop', 'inn']);
+    expect(after.npcs.map((n) => n.service)).toEqual([undefined, 'shop', 'inn', 'craft']);
     expect(biomeNow(s, data).bgm).toBe('village');
     const map = new GridMap(after);
     // Villagers never close a way: every tile open without them can still be reached around them.

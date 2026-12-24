@@ -1,0 +1,128 @@
+import type { ItemDef, LootEntry, Quality, RecipeDef } from './data';
+import type { Rng } from './dice';
+
+export interface Drop { item: string; qty: number }
+
+/** Rolls every entry of a loot table on its own. */
+export function rollLoot(table: LootEntry[], rng: Rng): Drop[] {
+  return table.flatMap((l) => (rng() < l.chance ? [{ item: l.item_id, qty: l.min + Math.floor(rng() * (l.max - l.min + 1)) }] : []));
+}
+
+const STANDARD_FROM = 50;
+const MASTERWORK_FROM = 85;
+
+/** Quality earned by a minigame score from 0 to 100. */
+export function qualityOf(score: number): Quality {
+  if (score >= MASTERWORK_FROM) return 'masterwork';
+  return score >= STANDARD_FROM ? 'standard' : 'flawed';
+}
+
+export const variantId = (item: string, quality: Quality): string => (quality === 'standard' ? item : `${item}@${quality}`);
+
+const HEALING = { flawed: 0.75, masterwork: 1.25 };
+const PRICE = { flawed: 0.5, masterwork: 1.5 };
+
+/** The flawed or masterwork version of an item: 1 point of armor, attack and damage, or a quarter of the healing. */
+export function variant(item: ItemDef, quality: 'flawed' | 'masterwork'): ItemDef {
+  const step = quality === 'masterwork' ? 1 : -1;
+  return {
+    ...item, id: variantId(item.id, quality), quality,
+    ...(item.price ? { price: Math.max(1, Math.round(item.price * PRICE[quality])) } : {}),
+    ...(item.heal_dice ? { heal_multiplier: HEALING[quality] } : {}),
+    ...(item.armor ? { armor: { ...item.armor, base: item.armor.base + step } } : {}),
+    ...(item.damage_dice ? { bonus: step } : {}),
+  };
+}
+
+/** Adds the variants of everything the recipes can make to the item table. */
+export function withVariants(items: Record<string, ItemDef>, recipes: RecipeDef[]): Record<string, ItemDef> {
+  const all = { ...items };
+  for (const { result_item_id: id } of recipes) for (const quality of ['flawed', 'masterwork'] as const) all[variantId(id, quality)] = variant(items[id], quality);
+  return all;
+}
+
+/** Hits needed to break something with the given toughness: strong arms need fewer. */
+export const hitsToBreak = (toughness: number, strengthModifier: number): number => Math.ceil(toughness / (1 + Math.max(0, strengthModifier)));
+
+/** Seconds the brew must spend in the green zone. */
+export const HOLD_SECONDS = 5;
+/** Temperature gained per turn of the spoon, and share lost per second. A steady turn per second settles at 0.6. */
+const HEAT_PER_TURN = 0.45;
+const COOLING = 0.75;
+/** The green zone has the same width for every potion. It stands still for minor items and slides around its centre for major ones. */
+const ZONE_CENTRE = 0.56;
+const ZONE_WIDTH = 0.17;
+const ZONE_REACH = 0.14;
+const ZONE_PERIOD = 4.5;
+/** Seconds above the zone, in all, that burn the potion. */
+const BURN_SECONDS = 2;
+/** Weight of a second out of the zone against one inside it. */
+const LOST_WEIGHT = 2.5;
+/** Below this score the brew is not a potion at all. */
+const RUINED_BELOW = 20;
+
+/** Potion brewing: follow the green zone until the potion is ready, time is up or everything burns. */
+export class Brew {
+  temperature = 0;
+  held = 0;
+  timeLeft: number;
+  private reach: number;
+  private phase: number;
+  private time = 0;
+  /** Seconds out of the zone after reaching it for the first time. */
+  private lost = 0;
+  private hot = 0;
+
+  /** The phase, from 0 to 1, is where the zone starts its slide. */
+  constructor(recipe: Pick<RecipeDef, 'tier' | 'time_limit_sec'>, phase = 0) {
+    this.reach = recipe.tier === 'major' ? ZONE_REACH : 0;
+    this.phase = phase;
+    this.timeLeft = recipe.time_limit_sec;
+  }
+
+  get zone(): { from: number; to: number } {
+    const centre = ZONE_CENTRE + this.reach * Math.sin((this.time / ZONE_PERIOD + this.phase) * Math.PI * 2);
+    return { from: centre - ZONE_WIDTH / 2, to: centre + ZONE_WIDTH / 2 };
+  }
+
+  get state(): 'cold' | 'good' | 'hot' {
+    const { from, to } = this.zone;
+    if (this.temperature < from) return 'cold';
+    return this.temperature > to ? 'hot' : 'good';
+  }
+
+  /** From 0 to 1, how close the potion is to burning. */
+  get burn(): number {
+    return Math.min(1, this.hot / BURN_SECONDS);
+  }
+
+  get done(): boolean {
+    return this.held >= HOLD_SECONDS || this.timeLeft <= 0 || this.burn >= 1;
+  }
+
+  /** Nothing usable is left in the pot. */
+  get ruined(): boolean {
+    return this.burn >= 1 || this.score < RUINED_BELOW;
+  }
+
+  /** From 0 to 100. Time out of the zone and time missing both lower it. */
+  get score(): number {
+    return Math.round((100 * this.held) / (HOLD_SECONDS + this.lost * LOST_WEIGHT));
+  }
+
+  stir(turns: number): void {
+    if (!this.done) this.temperature = Math.min(1, this.temperature + turns * HEAT_PER_TURN);
+  }
+
+  /** Advances by real seconds. */
+  update(dt: number): void {
+    if (this.done) return;
+    this.time += dt;
+    this.temperature *= Math.exp(-COOLING * dt);
+    this.timeLeft = Math.max(0, this.timeLeft - dt);
+    const { state } = this;
+    if (state === 'hot') this.hot += dt;
+    if (state === 'good') this.held = Math.min(HOLD_SECONDS, this.held + dt);
+    else if (this.held > 0) this.lost += dt;
+  }
+}

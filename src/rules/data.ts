@@ -65,6 +65,8 @@ export interface ClassDef {
 
 export interface MonsterAttack { id: string; name_key: string; type: string; damage_dice: string; damage_bonus: number; to_hit_bonus: number; /** Added to the damage, such as venom. */ extra_dice?: string }
 
+export interface LootEntry { item_id: string; chance: number; min: number; max: number }
+
 export interface MonsterDef {
   id: string;
   name_key: string;
@@ -78,14 +80,14 @@ export interface MonsterDef {
   weaknesses: string[];
   resistances: string[];
   xp_reward: number;
-  loot_table: { item_id: string; chance: number; min: number; max: number }[];
+  loot_table: LootEntry[];
   bestiary: { habitat_key: string; social_key: string; monk_note_key: string };
 }
 
 export interface ItemDef {
   id: string;
   name_key: string;
-  type: 'weapon' | 'armor' | 'backpack' | 'consumable' | 'quest' | 'currency';
+  type: 'weapon' | 'armor' | 'backpack' | 'consumable' | 'quest' | 'currency' | 'material';
   /** Image key. */
   sprite?: string;
   slot?: Slot;
@@ -95,6 +97,12 @@ export interface ItemDef {
   damage_dice?: string;
   damage_type?: string;
   heal_dice?: string;
+  /** Applied to the healing roll. */
+  heal_multiplier?: number;
+  /** Added to attack and damage rolls. */
+  bonus?: number;
+  /** Set on crafted items that differ from the standard. */
+  quality?: 'flawed' | 'masterwork';
   /** In gold coins. Things without a price cannot be traded. */
   price?: number;
   /** Pieces that share one bag slot. One when absent. */
@@ -103,6 +111,28 @@ export interface ItemDef {
   slots?: number;
   /** Classes trained to use it. Everyone when absent. */
   classes?: string[];
+}
+
+export type Quality = 'flawed' | 'standard' | 'masterwork';
+
+export interface RecipeDef {
+  id: string;
+  result_item_id: string;
+  category: string;
+  minigame_type: 'alchemy';
+  ingredients: { item_id: string; qty: number }[];
+  /** Major items have a harder minigame. */
+  tier: 'minor' | 'major';
+  difficulty: number;
+  time_limit_sec: number;
+}
+
+/** Something on the map that yields materials once per visit. */
+export interface NodeDef {
+  id: string;
+  /** Broken with blows. The higher, the more blows it takes. Gathered at once when absent. */
+  toughness?: number;
+  loot: LootEntry[];
 }
 
 /** One monster that may appear. Weakened ones fled from the village attack. */
@@ -144,9 +174,11 @@ export interface BiomeDef {
   /** State of the weakened monsters, where there are any. */
   condition?: EncounterCondition;
   grass_encounters?: { chance: number; pool: PoolEntry[] };
+  /** What a step in the tall grass may turn up. */
+  grass_forage?: LootEntry[];
 }
 
-export type Legend = Record<string, { tile: string; over?: string; blocked?: boolean; encounters?: boolean }>;
+export type Legend = Record<string, { tile: string; over?: string; blocked?: boolean; encounters?: boolean; /** Gathering node id, and the tile left behind. */ node?: string; leaves?: string }>;
 
 export interface GeneratorDef {
   tile_size: number;
@@ -204,7 +236,7 @@ export interface NpcDef extends Timed {
   y: number;
   /** Player level that makes them appear. */
   min_level: number;
-  service?: 'inn' | 'shop';
+  service?: 'inn' | 'shop' | 'craft';
   greeting_key?: string;
   /** Item ids a merchant sells. */
   stock?: string[];

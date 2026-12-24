@@ -122,7 +122,7 @@ export function generateMap(def: GeneratorDef, rng: Rng, questItem: string | nul
     const p = pick(free);
     grid[p.y][p.x] = tile;
     const now = reachable();
-    if (now === total - 1) total = now;
+    if (now === (def.legend[tile].blocked ? total - 1 : total)) total = now;
     else grid[p.y][p.x] = tiles.floor;
   }
 

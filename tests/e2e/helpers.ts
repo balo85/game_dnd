@@ -74,6 +74,8 @@ export async function walkTo(page: Page, to: { x: number; y: number }, grid?: Gr
       continue;
     }
     settled = false;
+    // Something found on the way opens a message that holds the hero still.
+    await dismissMessages(page);
     await press(page, path[0]);
     // The position changes when the step ends. A blocked step never ends, so the wait is short.
     await page.waitForFunction(({ x, y }) => {

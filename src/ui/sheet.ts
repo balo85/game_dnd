@@ -5,6 +5,7 @@ import { armorClass } from '../rules/combat';
 import type { Ability, Slot } from '../rules/data';
 import { abilityModifier } from '../rules/dice';
 import { h } from './dom';
+import { itemName } from './item';
 import { heroPortrait, PageScreen, selector, signedMod } from './page';
 import { meter } from './world';
 
@@ -50,7 +51,7 @@ export class SheetScreen extends PageScreen {
     const found = this.session.questItems.map((id) => t(items[id].name_key));
     return h('dl', 'slots', {}, ...(found.length ? [h('div', 'wide', {}, h('dt', '', {}, t('ui.sheet.quest_items')), h('dd', '', {}, found.join(', ')))] : []), ...SLOTS.map((slot) => {
       const id = this.session.equipment[slot];
-      return h('div', id ? '' : 'empty', {}, h('dt', '', {}, t(`slot.${slot}`)), h('dd', '', {}, t(id ? items[id].name_key : 'ui.sheet.empty')));
+      return h('div', id ? '' : 'empty', {}, h('dt', '', {}, t(`slot.${slot}`)), h('dd', '', {}, id ? itemName(items[id]) : t('ui.sheet.empty')));
     }));
   }
 

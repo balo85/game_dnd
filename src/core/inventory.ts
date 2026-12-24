@@ -1,5 +1,7 @@
-import type { ItemDef, MonsterDef, Slot } from '../rules/data';
-import { abilityModifier, parseDice, rollDice, type Rng } from '../rules/dice';
+import { healed } from '../rules/combat';
+import { qualityOf, variantId, type Drop } from '../rules/crafting';
+import type { ItemDef, RecipeDef, Slot } from '../rules/data';
+import { abilityModifier, parseDice, rollDice } from '../rules/dice';
 import { maxHp, type GameData, type Session } from './session';
 
 /** Slots every hero has without a backpack. */
@@ -95,13 +97,45 @@ export function drink(s: Session, data: GameData, item: ItemDef): number {
   if (!item.heal_dice || !s.inventory[item.id]) throw new Error(`${item.id} cannot be drunk`);
   const missing = maxHp(s, data) - s.hp;
   if (missing <= 0) return 0;
-  const gained = Math.min(missing, rollDice(parseDice(item.heal_dice), s.rng).total);
+  const gained = Math.min(missing, healed(rollDice(parseDice(item.heal_dice), s.rng).total, item.heal_multiplier));
   s.hp += gained;
   change(s, item.id, -1);
   return gained;
 }
 
-/** Coins a beaten monster leaves. */
-export function rollCoins(monster: MonsterDef, rng: Rng): number {
-  return monster.loot_table.filter((l) => l.item_id === COIN).reduce((sum, l) => sum + (rng() < l.chance ? l.min + Math.floor(rng() * (l.max - l.min + 1)) : 0), 0);
+/** Throws away every piece of an item. */
+export const discard = (s: Session, item: ItemDef): void => change(s, item.id, -(s.inventory[item.id] ?? 0));
+
+/** Takes what fits, one kind at a time. Coins never need room. */
+export function collect(s: Session, data: GameData, drops: Drop[]): { taken: Drop[]; left: Drop[] } {
+  const taken: Drop[] = [];
+  const left: Drop[] = [];
+  for (const d of drops) {
+    if (d.item === COIN) s.coins += d.qty;
+    const got = d.item === COIN || fits(s, data, () => change(s, d.item, d.qty));
+    (got ? taken : left).push(d);
+  }
+  return { taken, left };
+}
+
+/** Why a recipe cannot start, or null. */
+export function craftBlock(s: Session, data: GameData, recipe: RecipeDef): 'missing' | 'full' | null {
+  if (recipe.ingredients.some((i) => (s.inventory[i.item_id] ?? 0) < i.qty)) return 'missing';
+  const after: Session = { ...s, inventory: { ...s.inventory } };
+  consume(after, recipe);
+  // The result may need a slot of its own, since each quality is a separate stack.
+  return slotsUsed(after, data) < capacity(s, data) ? null : 'full';
+}
+
+export function consume(s: Session, recipe: RecipeDef): void {
+  for (const i of recipe.ingredients) change(s, i.item_id, -i.qty);
+}
+
+/** Turns the ingredients into an item whose quality follows the minigame score. */
+export function craft(s: Session, data: GameData, recipe: RecipeDef, score: number): ItemDef {
+  if (craftBlock(s, data, recipe)) throw new Error(`${recipe.id} cannot be made now`);
+  consume(s, recipe);
+  const item = data.items[variantId(recipe.result_item_id, qualityOf(score))];
+  change(s, item.id, 1);
+  return item;
 }

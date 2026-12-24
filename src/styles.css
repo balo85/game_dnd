@@ -260,3 +260,42 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 
 @media (prefers-reduced-motion: reduce) { .next-arrow, .here, .rolling, .rolling img { animation: none; } }
 .ability-list { padding: calc(var(--u) * 3); margin: calc(var(--u) * -3); max-height: calc(var(--u) * 224); overflow-y: auto; align-content: start; }
+
+/* --- Gathering --- */
+.notices { position: absolute; left: 50%; bottom: calc(var(--u) * 14); translate: -50% 0; display: grid; justify-items: center; gap: calc(var(--u) * 3); pointer-events: none; }
+.notices p { padding: calc(var(--u) * 4) calc(var(--u) * 10); background: #0a0814d8; border: calc(var(--u) * 1.5) solid var(--gold); white-space: nowrap; font-size: calc(var(--u) * 18); line-height: 1; animation: toast 1.8s forwards; }
+.item-icon { position: relative; flex: none; display: block; width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
+.item-icon .icon { display: block; }
+.item-icon .star { position: absolute; right: calc(var(--u) * -4); bottom: calc(var(--u) * -3); width: calc(var(--u) * 13); height: calc(var(--u) * 13); }
+.btn-item > .item-icon { flex: none; }
+
+/* --- Potion brewing --- */
+.screen-brew { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 5); padding: calc(var(--u) * 7) calc(var(--u) * 8) calc(var(--u) * 8); background: url('/assets/ui/brew/room.png') center bottom / cover; image-rendering: pixelated; }
+.brew-head { width: 100%; padding: calc(var(--u) * 5) calc(var(--u) * 9); background: #0f1230f2; border: calc(var(--u) * 2) solid var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 2) #4a5a9a; font-size: calc(var(--u) * 18); line-height: 1.05; }
+.brew-head b { font-weight: 400; color: var(--gold); }
+.gauge { position: relative; height: calc(var(--u) * 18); margin: calc(var(--u) * 5) 0 calc(var(--u) * 3); border: calc(var(--u) * 2) solid var(--ink); background: linear-gradient(90deg, #3a78c8, #c8b050 55%, #d84830 90%); }
+.gauge .zone { position: absolute; top: 0; bottom: 0; background: #4ccc60; box-shadow: 0 0 0 calc(var(--u) * 1) #e8ffd8; }
+.gauge .needle { position: absolute; top: calc(var(--u) * -4); bottom: calc(var(--u) * -4); width: calc(var(--u) * 6); translate: -50% 0; background: #fff; border: calc(var(--u) * 1.5) solid var(--ink); }
+.brew-progress i { transition: none; background: var(--gold); }
+.brew-hint { position: relative; z-index: 2; padding: calc(var(--u) * 3) calc(var(--u) * 10); background: #0a0814c8; font-size: calc(var(--u) * 20); line-height: 1; text-align: center; }
+[data-state='good'] .brew-hint { color: #8fe0a0; }
+[data-state='hot'] .brew-hint { color: #ff8a78; }
+.pot { position: relative; flex: 0 1 auto; width: calc(var(--u) * 200); height: calc(var(--u) * 150); margin: auto 0; touch-action: none; cursor: grab; }
+.pot .cauldron { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pot .spoon { position: absolute; left: 50%; top: calc(var(--u) * 38); width: calc(var(--u) * 30); height: calc(var(--u) * 90); pointer-events: none; translate: calc(-50% + var(--u) * var(--x)) calc(-80% + var(--u) * var(--y)); }
+.pot .cauldron { filter: sepia(var(--burn, 0)) brightness(calc(1 - 0.6 * var(--burn, 0))); }
+.pot.splash .cauldron { animation: splash 0.3s; }
+@keyframes splash { 40% { transform: translateY(calc(var(--u) * -5)) scale(1.04, 0.96); } }
+.brew-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 3); }
+.piece { width: max(48px, calc(var(--u) * 48)); min-height: max(48px, calc(var(--u) * 48)); padding: 0; touch-action: none; z-index: 1; }
+.piece:focus::before { content: none !important; }
+.piece .item-icon, .piece .icon { width: calc(var(--u) * 32); height: calc(var(--u) * 32); pointer-events: none; }
+.brew-controls { width: 100%; display: grid; }
+.brew-controls.pair { grid-template-columns: 1fr 1fr; }
+.brew-result { position: absolute; left: 50%; top: 50%; translate: -50% -50%; justify-items: center; }
+.brew-result .btn { width: 100%; }
+.brew-result .item-icon, .brew-result .item-icon .icon { width: calc(var(--u) * 48); height: calc(var(--u) * 48); }
+.brew-result .star { width: calc(var(--u) * 24) !important; height: calc(var(--u) * 24) !important; }
+.brew-result small { display: block; font-size: calc(var(--u) * 17); color: #c4bbe0; }
+.brew-result.flawed h2, .brew-result.ruined h2 { color: #ff8a78; }
+#app:has(.screen-brew) .badges { display: none; }

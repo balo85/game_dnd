@@ -8,6 +8,7 @@ const WOOD = pal('4a2a14 7a4a24 ac7038 d8a060');
 const GOLD = pal('7a4c10 b88020 ecc04c fff2b0');
 const LEATHER = pal('4a2814 7a4420 b06a32 e0a052');
 const RED = pal('5a1018 a02830 e05848 ffa890');
+const LEAF = pal('1c4a24 34782c 64a83c a8dc64');
 const make = (fn) => { const i = new Img(24, 24); fn(i, () => i.mask()); return i.outline(INK); };
 
 const blade = (len, w, cols = STEEL) => (i, m) => {
@@ -57,6 +58,18 @@ export const items = {
   adventurers_satchel: bag(LEATHER, (i) => i.rect(11, 12, 3, 4, GOLD[2])),
   adventurers_pack: bag(pal('24401c 3e682c 64984a a0cc70'), (i, m) => { i.part(m().limb(5, 4, 19, 4, 2), RED); i.rect(7, 12, 2, 6, LEATHER[2]); i.rect(16, 12, 2, 6, LEATHER[2]); }),
   bag_of_holding: bag(pal('2c1458 502888 8048c0 b888f0'), (i, m) => { i.fill(m().ell(12, 13, 3.4), GOLD[2]); i.fill(m().ell(12, 13, 1.8), hex('#40e0e8')); for (const [x, y] of [[7, 18], [17, 17], [12, 19]]) i.set(x, y, GOLD[3]); }),
+  red_herb: (i, m) => { i.line(12, 22, 12, 9, LEAF[1], 2); for (const [x, y, a, b] of [[12, 18, 5, 13], [12, 16, 19, 12]]) i.part(m().limb(x, y, a, b, 1.4, 2.6), LEAF); for (const [x, y] of [[12, 3], [7, 7], [17, 7], [9, 11], [15, 11]]) i.part(m().ell(x, y, 3.2), RED); i.part(m().ell(12, 7.5, 2.4), GOLD); },
+  pure_water: (i, m) => { i.part(m().spline([[9, 7], [15, 7], [20, 14], [18, 21], [6, 21], [4, 14]]), pal('2050a0 3888d8 78c8f8 d8f8ff')); i.rect(9, 4, 7, 4, hex('#d4ecf0')); i.rect(8, 2, 9, 3, WOOD[2]); i.fill(m().ell(9, 14, 1.6, 2.6), hex('#ffffff')); },
+  moon_mushroom: (i, m) => { i.part(m().limb(12, 12, 12, 20, 3, 3.6), pal('8890a8 c8d0e0 f8fcff')); i.part(m().spline([[2, 12], [5, 5], [12, 2], [19, 5], [22, 12], [12, 14]]), pal('5a2468 8a3c98 c068c8 f0a8e8')); for (const [x, y] of [[8, 7], [14, 5], [17, 10]]) i.fill(m().ell(x, y, 1.6), hex('#fffbd0')); },
+  wolf_pelt: (i, m) => i.part(m().spline([[4, 4], [9, 6], [15, 6], [20, 4], [21, 9], [18, 13], [21, 20], [15, 18], [12, 22], [9, 18], [3, 20], [6, 13], [3, 9]]), pal('3c404c 5e6470 8c929a c4c6c4'), { tex: 0.6, scale: 1.8 }),
+  boar_hide: (i, m) => i.part(m().spline([[4, 4], [9, 6], [15, 6], [20, 4], [21, 9], [18, 13], [21, 20], [15, 18], [12, 22], [9, 18], [3, 20], [6, 13], [3, 9]]), pal('3a2018 6a4028 9a6840 c89868'), { tex: 0.6, scale: 1.8 }),
+  leather_strip: (i, m) => { i.part(m().spline([[3, 8], [12, 4], [21, 8], [21, 12], [12, 8], [3, 12]]), LEATHER); i.part(m().spline([[3, 15], [12, 11], [21, 15], [21, 19], [12, 15], [3, 19]]), LEATHER); },
+  goblin_rag: (i, m) => { i.part(m().poly([[4, 4], [20, 3], [19, 13], [21, 20], [15, 17], [11, 22], [8, 17], [3, 19], [5, 11]]), pal('3c4424 646c38 8c9450 b4b878'), { tex: 0.4, scale: 3 }); i.rect(9, 8, 5, 5, hex('#8a4a30')); },
+  iron_ore: (i, m) => { i.part(m().spline([[4, 18], [6, 8], [13, 4], [20, 9], [21, 18], [13, 21]]), pal('3c3c48 5c5c6c 84848c b0b0b4'), { tex: 0.3, scale: 3 }); for (const [x, y] of [[9, 10], [15, 9], [12, 15], [17, 15], [8, 16]]) { i.rect(x, y, 3, 2, hex('#d8885c')); i.set(x, y, hex('#ffd0b0')); } },
+  flint: (i, m) => { i.part(m().poly([[5, 20], [3, 12], [10, 3], [15, 7], [13, 15]]), pal('20242c 3c444c 687480 a8b4bc')); i.part(m().poly([[13, 21], [14, 13], [19, 9], [21, 17]]), pal('20242c 3c444c 687480 a8b4bc')); },
+  wood: (i, m) => { for (const y of [17, 11]) { i.part(m().limb(6, y, 19, y - 5, 3.6), WOOD, { tex: 0.3, scale: 2 }); i.fill(m().ell(6, y, 2.6, 3.2), WOOD[3]); i.fill(m().ell(6, y, 1.2, 1.6), WOOD[1]); } },
+  whispering_wood: (i, m) => { i.part(m().limb(4, 20, 18, 5, 3), pal('204038 38705c 60a888 a8e8c8'), { tex: 0.3, scale: 2 }); i.part(m().limb(12, 12, 19, 14, 1.8, 1), pal('204038 38705c 60a888')); for (const [x, y] of [[8, 14], [13, 9]]) { i.rect(x, y, 2, 3, hex('#d8fff0')); } i.part(m().ell(20, 5, 2.4), LEAF); },
+  rusty_dagger: blade(11, 1.5, pal('5a3828 8a5438 b07850 c8a888')),
   gold_coin: (i, m) => { i.part(m().ell(12, 12, 9), GOLD, { tex: 0.03 }); i.fill(m().ell(12, 12, 6), GOLD[1]); i.fill(m().ell(11.6, 11.6, 5.4), GOLD[2]); i.rect(11, 8, 2, 8, GOLD[3]); i.rect(9, 10, 6, 2, GOLD[3]); },
 };
 export const icon = (name) => make(items[name]);
@@ -68,4 +81,73 @@ export function sign(kind) {
   i.rect(3, 7, 24, 19, (x, y) => ramp(WOOD, 0.75 - (y % 6 === 0 ? 0.35 : 0) - x / 90, x, y)); i.rect(5, 9, 20, 15, hex('#f4e0b0'));
   if (kind === 'inn') { i.rect(8, 11, 2, 10, WOOD[1]); i.rect(8, 16, 15, 3, RED[2]); i.rect(10, 14, 4, 2, hex('#ffffff')); i.rect(21, 15, 2, 6, WOOD[1]); } else { i.part(m().spline([[11, 14], [18, 14], [21, 19], [19, 22], [10, 22], [8, 19]]), LEATHER); i.rect(12, 11, 5, 3, LEATHER[1]); i.rect(14, 16, 2, 5, GOLD[2]); }
   return i.outline(INK);
+}
+
+/** Things on the map that yield materials. */
+export const nodes = {
+  red_flower() {
+    const i = new Img(32, 32), m = () => i.mask();
+    for (const [x, y] of [[9, 20], [22, 18], [16, 11]]) { i.line(x, y, 16 + (x - 16) * 0.5, 30, LEAF[1], 2); i.part(m().limb(x, y + 6, x + (x < 16 ? -5 : 5), y + 4, 1, 2), LEAF); for (let a = 0; a < 5; a++) i.part(m().ell(x + Math.cos(a * 1.257 - 1.57) * 3.6, y + Math.sin(a * 1.257 - 1.57) * 3.6, 2.6), RED, { edge: false }); i.part(m().ell(x, y, 2), GOLD); }
+    return i.outline(INK);
+  },
+  spring() {
+    const i = new Img(32, 32), m = () => i.mask();
+    for (let a = 0; a < 11; a++) i.part(m().ell(16 + Math.cos(a * 0.571) * 12, 20 + Math.sin(a * 0.571) * 8, 3.8, 3.2), DARK, { tex: 0.2 });
+    i.fill(m().ell(16, 20, 10, 6), (x, y) => ramp(pal('2458a8 3c90dc 78ccf8 d0f4ff'), 0.4 + Math.sin(Math.hypot(x - 16, (y - 20) * 1.6) * 1.3) * 0.25 - (y - 20) * 0.03, x, y));
+    i.rect(11, 18, 4, 1, hex('#ffffff')); i.rect(18, 22, 3, 1, hex('#ffffff'));
+    return i.outline(INK);
+  },
+  crate() {
+    const i = new Img(32, 32);
+    i.rect(4, 7, 24, 22, (x, y) => ramp(WOOD, 0.8 - x / 60 - (y % 6 === 0 ? 0.4 : 0) - (y > 26 ? 0.2 : 0), x, y));
+    for (const x of [4, 25]) i.rect(x, 7, 3, 22, WOOD[1]); i.rect(4, 7, 24, 3, WOOD[3]); i.rect(4, 26, 24, 3, WOOD[1]); i.line(7, 25, 23, 10, WOOD[3], 2);
+    return i.outline(INK);
+  },
+};
+
+/** Table with a small cauldron, a mortar and bottles. */
+export function workbench() {
+  const i = new Img(48, 50), m = () => i.mask();
+  for (const x of [5, 39]) i.rect(x, 30, 5, 17, WOOD[1]);
+  i.rect(2, 24, 44, 9, (x, y) => ramp(WOOD, 0.95 - (y - 24) / 11 - (x % 11 === 0 ? 0.25 : 0), x, y));
+  i.part(m().ell(16, 17, 9, 8), pal('1c1e28 343846 5a6072 8a92a4')); i.fill(m().ell(16, 11, 8, 2.6), hex('#58d878')); i.rect(12, 10, 3, 1, hex('#d8ffd0')); for (const [x, y] of [[13, 6], [18, 3], [20, 7]]) i.part(m().ell(x, y, 1.6), pal('40b060 a0f0a0'), { edge: false });
+  i.part(m().ell(32, 20, 3.6, 4), RED); i.rect(31, 13, 3, 4, hex('#d4ecf0')); i.part(m().ell(40, 21, 3, 3.4), pal('2050a0 3888d8 78c8f8')); i.rect(39, 15, 3, 3, hex('#d4ecf0'));
+  return i.outline(INK);
+}
+
+export function star() {
+  const i = new Img(12, 12);
+  i.part(i.mask().poly(Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? 2.3 : 5.2, a = (k * Math.PI) / 5 - Math.PI / 2; return [6 + Math.cos(a) * r, 6.2 + Math.sin(a) * r]; })), GOLD, { edge: false });
+  return i.outline(INK);
+}
+
+export function cauldron() {
+  const i = new Img(200, 150), m = () => i.mask(), IRON = pal('14161e 262a38 40465a 687088 98a2b8');
+  for (const [x, h] of [[52, 20], [74, 28], [98, 32], [122, 28], [146, 20]]) i.part(m().spline([[x - 10, 149], [x, 148 - h], [x + 10, 149]]), pal('b83018 f08020 ffd850'), { edge: false });
+  for (const s of [-1, 1]) i.part(m().limb(100 + s * 62, 118, 100 + s * 72, 146, 7, 5), IRON);
+  i.part(m().ell(100, 84, 88, 56), IRON, { tex: 0.1, scale: 6 });
+  i.part(m().ell(100, 40, 92, 27), IRON); i.fill(m().ell(100, 40, 82, 21), IRON[0]);
+  i.fill(m().ell(100, 43, 79, 18), (x, y) => ramp(pal('187040 28a058 60d880 c0ffc0'), 0.45 + Math.sin(Math.hypot((x - 100) / 4, y - 43) * 0.7 + Math.atan2(y - 43, (x - 100) / 4) * 2) * 0.22, x, y));
+  for (const [x, y, r] of [[52, 44, 5], [138, 38, 4], [120, 52, 6], [80, 34, 3]]) { i.part(m().ell(x, y, r, r * 0.8), pal('40b868 90f0a0 f0fff0'), { edge: false }); }
+  for (const s of [-1, 1]) i.part(m().ell(100 + s * 91, 62, 6, 11), GOLD);
+  return i.outline(INK);
+}
+
+export function spoon() {
+  const i = new Img(30, 90), m = () => i.mask();
+  i.part(m().limb(20, 4, 14, 68, 3.4, 3), WOOD, { tex: 0.2 }); i.part(m().ell(13, 76, 8, 10), WOOD); i.fill(m().ell(12, 76, 5, 7), WOOD[1]);
+  return i.outline(INK);
+}
+
+/** Alchemist's corner behind the cauldron. */
+export function room() {
+  const i = new Img(360, 640), m = () => i.mask(), WALL = pal('1c1420 30222e 48343c 64484a');
+  i.rect(0, 0, 360, 500, (x, y) => ramp(WALL, 0.6 - Math.abs(x - 180) / 500 - (y % 36 < 2 || (x + (Math.floor(y / 36) % 2) * 40) % 80 < 2 ? 0.35 : 0) + ((x * 7 + y * 13) % 17) / 170, x, y));
+  const cols = [RED, pal('2050a0 3888d8 78c8f8'), pal('1c6038 34a058 80e098'), pal('502888 8048c0 b888f0'), GOLD];
+  for (const y of [250, 330]) {
+    i.rect(0, y, 360, 8, (x, yy) => ramp(WOOD, 0.8 - (yy - y) / 10, x, yy));
+    for (let k = 0; k < 13; k++) { const x = 16 + k * 28, c = cols[(k * 3 + y) % 5], r = 8 + (k * 5) % 4; if ((k + y) % 7 === 3) continue; i.part(m().ell(x, y - r, r), c); i.rect(x - 3, y - r * 2 - 8, 6, 9, hex('#b8ccd0')); i.rect(x - 4, y - r * 2 - 11, 8, 4, WOOD[2]); }
+  }
+  i.rect(0, 480, 360, 160, (x, y) => ramp(WOOD, 0.75 - (y - 480) / 330 - ((y - 480) % 32 < 2 ? 0.35 : 0) + Math.sin(x / 23 + Math.floor((y - 480) / 32) * 4) * 0.08, x, y));
+  return i;
 }

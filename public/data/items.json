@@ -20,5 +20,17 @@
   {"id": "plate", "name_key": "item.plate.name", "type": "armor", "slot": "chest", "armor": {"base": 18, "dex_cap": 0}, "price": 300, "classes": ["warrior"], "sprite": "plate"},
   {"id": "adventurers_pack", "name_key": "item.adventurers_pack.name", "type": "backpack", "slot": "backpack", "slots": 12, "price": 30, "sprite": "adventurers_pack"},
   {"id": "bag_of_holding", "name_key": "item.bag_of_holding.name", "type": "backpack", "slot": "backpack", "slots": 24, "price": 80, "sprite": "bag_of_holding"},
-  {"id": "gold_coin", "name_key": "item.gold_coin.name", "type": "currency", "sprite": "gold_coin"}
+  {"id": "gold_coin", "name_key": "item.gold_coin.name", "type": "currency", "sprite": "gold_coin"},
+  {"id": "red_herb", "name_key": "item.red_herb.name", "type": "material", "price": 1, "stack": 10, "sprite": "red_herb"},
+  {"id": "pure_water", "name_key": "item.pure_water.name", "type": "material", "price": 1, "stack": 10, "sprite": "pure_water"},
+  {"id": "moon_mushroom", "name_key": "item.moon_mushroom.name", "type": "material", "price": 4, "stack": 10, "sprite": "moon_mushroom"},
+  {"id": "wolf_pelt", "name_key": "item.wolf_pelt.name", "type": "material", "price": 3, "stack": 10, "sprite": "wolf_pelt"},
+  {"id": "boar_hide", "name_key": "item.boar_hide.name", "type": "material", "price": 3, "stack": 10, "sprite": "boar_hide"},
+  {"id": "leather_strip", "name_key": "item.leather_strip.name", "type": "material", "price": 1, "stack": 10, "sprite": "leather_strip"},
+  {"id": "goblin_rag", "name_key": "item.goblin_rag.name", "type": "material", "price": 1, "stack": 10, "sprite": "goblin_rag"},
+  {"id": "iron_ore", "name_key": "item.iron_ore.name", "type": "material", "price": 2, "stack": 10, "sprite": "iron_ore"},
+  {"id": "flint", "name_key": "item.flint.name", "type": "material", "price": 1, "stack": 10, "sprite": "flint"},
+  {"id": "wood", "name_key": "item.wood.name", "type": "material", "price": 1, "stack": 10, "sprite": "wood"},
+  {"id": "whispering_wood", "name_key": "item.whispering_wood.name", "type": "material", "price": 2, "stack": 10, "sprite": "whispering_wood"},
+  {"id": "rusty_dagger", "name_key": "item.rusty_dagger.name", "type": "weapon", "slot": "weapon", "ability": "dex", "damage_dice": "1d4", "damage_type": "physical", "price": 1, "sprite": "rusty_dagger"}
 ]

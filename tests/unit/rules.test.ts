@@ -2,13 +2,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { chooseClass, createSession, gearOf, grantXp, knownWeaknesses, respawn, type GameData, type Session } from '../../src/core/session';
 import { armorClass, classKit, classMaxHp, Combat, monsterFighter, playerFighter, type CombatEvent, type Fighter } from '../../src/rules/combat';
-import type { BiomeDef, ClassDef, ItemDef, MapDef, MonsterDef, PlaceDef } from '../../src/rules/data';
+import type { BiomeDef, ClassDef, ItemDef, MapDef, MonsterDef, NodeDef, PlaceDef, RecipeDef } from '../../src/rules/data';
 import { abilityModifier, parseDice, rollDice, seededRng, type Rng } from '../../src/rules/dice';
 import { GridMap, rollGrassEncounter, STEP } from '../../src/rules/world';
 
 const read = <T>(f: string): T => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8')) as T;
 const byId = <T extends { id: string }>(f: string): Record<string, T> => Object.fromEntries(read<T[]>(f).map((r) => [r.id, r]));
-const data: GameData = { classes: byId<ClassDef>('classes'), items: byId<ItemDef>('items'), monsters: byId<MonsterDef>('monsters'), biomes: byId<BiomeDef>('biomes'), maps: { oakhaven: read<MapDef>('maps/oakhaven'), dawn_shrine: read<MapDef>('maps/dawn_shrine') }, dialogue: read<GameData['dialogue']>('dialogue'), places: read<PlaceDef[]>('world_map'), levels: read<{ xp: number[] }>('levels').xp };
+const data: GameData = { recipes: byId<RecipeDef>('recipes'), nodes: byId<NodeDef>('nodes'), classes: byId<ClassDef>('classes'), items: byId<ItemDef>('items'), monsters: byId<MonsterDef>('monsters'), biomes: byId<BiomeDef>('biomes'), maps: { oakhaven: read<MapDef>('maps/oakhaven'), dawn_shrine: read<MapDef>('maps/dawn_shrine') }, dialogue: read<GameData['dialogue']>('dialogue'), places: read<PlaceDef[]>('world_map'), levels: read<{ xp: number[] }>('levels').xp };
 const { commoner } = data.classes;
 const outskirts = data.biomes.village_outskirts;
 
