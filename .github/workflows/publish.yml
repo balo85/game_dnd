@@ -42,6 +42,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
+      # Both reports are useful when one screen size fails.
+      fail-fast: false
       matrix:
         project: [mobile, desktop]
     steps:
