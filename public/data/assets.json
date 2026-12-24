@@ -132,7 +132,16 @@
     "node_red_flower": "assets/tiles/village/node_red_flower.png",
     "node_spring": "assets/tiles/village/node_spring.png",
     "node_crate": "assets/tiles/village/node_crate.png",
-    "workbench": "assets/tiles/village/workbench.png"
+    "workbench": "assets/tiles/village/workbench.png",
+    "leather_armor": "assets/sprites/items/leather_armor.png",
+    "leather_cap": "assets/sprites/items/leather_cap.png",
+    "leather_boots": "assets/sprites/items/leather_boots.png",
+    "travelers_backpack": "assets/sprites/items/travelers_backpack.png",
+    "iron_shortsword": "assets/sprites/items/iron_shortsword.png",
+    "oak_wand": "assets/sprites/items/oak_wand.png",
+    "sun_talisman": "assets/sprites/items/sun_talisman.png",
+    "protection_ring": "assets/sprites/items/protection_ring.png",
+    "arcane_dust": "assets/sprites/items/arcane_dust.png"
   },
   "sheets": {
     "portal": {
@@ -218,6 +227,8 @@
     "coins": "assets/audio/sfx/coins.wav",
     "node_hit": "assets/audio/sfx/node_hit.wav",
     "gather": "assets/audio/sfx/gather.wav",
-    "bubble": "assets/audio/sfx/bubble.wav"
+    "bubble": "assets/audio/sfx/bubble.wav",
+    "hammer": "assets/audio/sfx/hammer.wav",
+    "stitch": "assets/audio/sfx/stitch.wav"
   }
 }

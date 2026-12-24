@@ -26,9 +26,14 @@ export interface Fighter {
   /** Strikes of a basic attack. */
   strikes: number;
   weaknessMultiplier: number;
+  /** Armor class from caps and rings, which also counts on top of magical armor. */
+  acBonus: number;
+  fleeBonus: number;
+  /** Added to attack and damage rolls of spells. */
+  spellBonus: number;
 }
 
-const PLAIN = { critFrom: 20, strikes: 1, weaknessMultiplier: 1.5 };
+const PLAIN = { critFrom: 20, strikes: 1, weaknessMultiplier: 1.5, acBonus: 0, fleeBonus: 0, spellBonus: 0 };
 /** A monster in good shape. */
 export const HEALTHY: EncounterCondition = { hp_factor: 1, exhaustion: 0, ac_modifier: 0 };
 
@@ -69,15 +74,17 @@ export const healed = (total: number, multiplier = 1): number => Math.max(1, Mat
 export function armorClass(cls: ClassDef, gear: ItemDef[]): number {
   const dex = abilityModifier(cls.stats.dex);
   const armor = gear.find((i) => i.armor)?.armor;
-  return armor ? armor.base + Math.min(dex, armor.dex_cap) : cls.base_ac + dex;
+  return (armor ? armor.base + Math.min(dex, armor.dex_cap) : cls.base_ac + dex) + total(gear, 'ac_bonus');
 }
+
+const total = (gear: ItemDef[], key: 'ac_bonus' | 'flee_bonus' | 'spell_bonus'): number => gear.reduce((sum, i) => sum + (i[key] ?? 0), 0);
 
 export function playerFighter(cls: ClassDef, gear: ItemDef[], hp: number, level = 1): Fighter {
   const weapon = gear.find((i) => i.slot === 'weapon');
   if (!weapon) throw new Error(`${cls.id} has no weapon`);
   const mod = abilityModifier(cls.stats[weapon.ability ?? 'str']);
   const bonus = weapon.bonus ?? 0;
-  const talents = { ...PLAIN };
+  const talents = { ...PLAIN, acBonus: total(gear, 'ac_bonus'), fleeBonus: total(gear, 'flee_bonus'), spellBonus: total(gear, 'spell_bonus') };
   for (const { level: from, effect } of cls.abilities) if (from <= level && effect.kind === 'passive') {
     talents.critFrom = effect.crit_from ?? talents.critFrom;
     talents.strikes = effect.strikes ?? talents.strikes;
@@ -235,13 +242,14 @@ export class Combat {
       this.repeat(effect.strikes ?? 1, () => this.strike('player', { ...weapon, nameKey: ability.name_key, toHit: weapon.toHit + effect.to_hit }, events, { extraDice: effect.extra_dice }));
     } else if (effect.kind === 'spell_attack') {
       const mod = abilityModifier(stats[effect.ability]);
-      const attack = { nameKey: ability.name_key, toHit: mod + proficiency, dice: effect.dice, bonus: effect.flat ? 0 : mod, damageType: damageType ?? effect.damage_types[0] };
+      const { spellBonus } = this.player;
+      const attack = { nameKey: ability.name_key, toHit: mod + proficiency + spellBonus, dice: effect.dice, bonus: (effect.flat ? 0 : mod) + spellBonus, damageType: damageType ?? effect.damage_types[0] };
       this.strike('player', attack, events, { spell: true, ignoresArmor: effect.ignores_armor, doubleVs: effect.double_vs });
     } else {
       events.push({ type: 'ability', nameKey: ability.name_key });
       if (effect.kind === 'heal') this.heal({ ...parseDice(effect.dice), bonus: effect.add === 'level' ? level : abilityModifier(stats[effect.add]) }, events);
       else if (effect.kind === 'armor') {
-        this.player.ac = Math.max(this.player.ac, effect.base + this.player.dexMod);
+        this.player.ac = Math.max(this.player.ac, effect.base + this.player.dexMod + this.player.acBonus);
         events.push({ type: 'armor', ac: this.player.ac });
       } else if (effect.kind === 'buff') {
         const { ac = 0, to_hit: toHit = 0, turns } = effect;
@@ -317,7 +325,7 @@ export class Combat {
 
   private flee(events: CombatEvent[]): boolean {
     const d20 = this.d20();
-    const bonus = this.player.dexMod + this.player.d20Modifier;
+    const bonus = this.player.dexMod + this.player.d20Modifier + this.player.fleeBonus;
     const dc = FLEE_BASE_DC + this.enemy.dexMod;
     const success = d20 + bonus >= dc;
     events.push({ type: 'flee', d20, bonus, total: d20 + bonus, dc, success });

@@ -1,6 +1,6 @@
 import { classMaxHp } from '../rules/combat';
 import { generateMap, WILD_PREFIX } from '../rules/generate';
-import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, NodeDef, PlaceDef, RecipeDef, Timed } from '../rules/data';
+import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, NodeDef, PatternDef, PlaceDef, RecipeDef, Timed } from '../rules/data';
 import { seededRng, type Rng } from '../rules/dice';
 import type { Direction } from './input';
 import { readShortcuts } from './shortcuts';
@@ -14,6 +14,7 @@ export interface GameData {
   maps: Record<string, MapDef>;
   recipes: Record<string, RecipeDef>;
   nodes: Record<string, NodeDef>;
+  patterns: Record<string, PatternDef>;
   dialogue: Record<string, Line[]>;
   places: PlaceDef[];
   /** Total XP needed for each level, starting from level 0. */

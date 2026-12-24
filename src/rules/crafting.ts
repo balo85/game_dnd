@@ -1,3 +1,4 @@
+import { RUINED_BELOW, type Work } from './minigames';
 import type { ItemDef, LootEntry, Quality, RecipeDef } from './data';
 import type { Rng } from './dice';
 
@@ -22,7 +23,10 @@ export const variantId = (item: string, quality: Quality): string => (quality ==
 const HEALING = { flawed: 0.75, masterwork: 1.25 };
 const PRICE = { flawed: 0.5, masterwork: 1.5 };
 
-/** The flawed or masterwork version of an item: 1 point of armor, attack and damage, or a quarter of the healing. */
+/** Bag slots gained or lost by a backpack. */
+const SLOTS = 2;
+
+/** The flawed or masterwork version of an item: 1 point of its bonus, a quarter of the healing or 2 bag slots. */
 export function variant(item: ItemDef, quality: 'flawed' | 'masterwork'): ItemDef {
   const step = quality === 'masterwork' ? 1 : -1;
   return {
@@ -30,7 +34,11 @@ export function variant(item: ItemDef, quality: 'flawed' | 'masterwork'): ItemDe
     ...(item.price ? { price: Math.max(1, Math.round(item.price * PRICE[quality])) } : {}),
     ...(item.heal_dice ? { heal_multiplier: HEALING[quality] } : {}),
     ...(item.armor ? { armor: { ...item.armor, base: item.armor.base + step } } : {}),
-    ...(item.damage_dice ? { bonus: step } : {}),
+    ...(item.ac_bonus ? { ac_bonus: item.ac_bonus + step } : {}),
+    ...(item.flee_bonus ? { flee_bonus: item.flee_bonus + step } : {}),
+    ...(item.slots ? { slots: item.slots + step * SLOTS } : {}),
+    // A focus improves the spells, not the blows.
+    ...(item.spell_bonus ? { spell_bonus: item.spell_bonus + step } : item.damage_dice ? { bonus: step } : {}),
   };
 }
 
@@ -58,11 +66,9 @@ const ZONE_PERIOD = 4.5;
 const BURN_SECONDS = 2;
 /** Weight of a second out of the zone against one inside it. */
 const LOST_WEIGHT = 2.5;
-/** Below this score the brew is not a potion at all. */
-const RUINED_BELOW = 20;
 
 /** Potion brewing: follow the green zone until the potion is ready, time is up or everything burns. */
-export class Brew {
+export class Brew implements Work {
   temperature = 0;
   held = 0;
   timeLeft: number;

@@ -254,3 +254,5 @@ sfx('coins', 0.45, (t) => [0, 0.06, 0.13, 0.19].reduce((a, d, i) => { const s = 
 { const n = lowNoise(); sfx('node_hit', 0.2, (t) => n(0.6) * 1.2 * Math.exp(-t * 34) + Math.sin(TAU * (240 * t - 300 * t * t)) * Math.exp(-t * 24), 0.55); }
 sfx('gather', 0.35, (t) => [659.3, 880, 1174.7].reduce((a, f, i) => { const s = t - i * 0.06; return s < 0 ? a : a + Math.sin(TAU * f * s) * Math.exp(-s * 16); }, 0), 0.4);
 sfx('bubble', 0.22, (t) => [0, 0.08].reduce((a, d, i) => { const s = t - d; return s < 0 ? a : a + Math.sin(TAU * ((260 + i * 90) * s + 900 * s * s)) * Math.exp(-s * 22); }, 0), 0.35);
+{ const n = lowNoise(); sfx('hammer', 0.4, (t) => [1240, 1893, 2760, 3630].reduce((a, f, i) => a + Math.sin(TAU * f * t) * Math.exp(-t * (11 + i * 5)) / (i + 1.4), 0) + n(0.7) * Math.exp(-t * 60), 0.5); }
+{ const n = lowNoise(); sfx('stitch', 0.07, (t, u) => n(0.8) * Math.sin(Math.PI * u) + Math.sin(TAU * 1500 * t) * Math.exp(-t * 90) * 0.4, 0.16); }

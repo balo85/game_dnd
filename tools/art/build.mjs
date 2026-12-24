@@ -68,3 +68,4 @@ out(U.key('I'), 'ui/keys/key_i');
 for (const k of Object.keys(I.nodes)) out(I.nodes[k](), `tiles/village/node_${k}`);
 out(I.workbench(), 'tiles/village/workbench'); out(I.star(), 'ui/star');
 for (const k of ['cauldron', 'spoon', 'room']) out(I[k](), `ui/brew/${k}`);
+for (const k of ['pelt', 'needle', 'anvil', 'ingot', 'hammer']) out(I[k](), `ui/craft/${k}`);

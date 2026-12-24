@@ -112,9 +112,9 @@
         "H": { "tile": "grass", "over": "meadows_hill_1", "blocked": true },
         "h": { "tile": "grass", "over": "meadows_hill_2", "blocked": true },
         "T": { "tile": "grass", "over": "meadows_tree", "blocked": true },
-        "c": { "tile": "grass", "over": "meadows_column", "blocked": true },
+        "c": { "tile": "grass", "over": "meadows_column", "blocked": true, "node": "ruin", "leaves": "." },
         "w": { "tile": "grass", "over": "meadows_wall", "blocked": true },
-        "r": { "tile": "grass", "over": "meadows_rock", "blocked": true },
+        "r": { "tile": "grass", "over": "meadows_rock", "blocked": true, "node": "rock", "leaves": "." },
         "f": { "tile": "grass", "over": "meadows_sunflowers", "blocked": true }
       },
       "decorations": [

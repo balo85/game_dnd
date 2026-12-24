@@ -269,33 +269,63 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .item-icon .star { position: absolute; right: calc(var(--u) * -4); bottom: calc(var(--u) * -3); width: calc(var(--u) * 13); height: calc(var(--u) * 13); }
 .btn-item > .item-icon { flex: none; }
 
-/* --- Potion brewing --- */
-.screen-brew { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 5); padding: calc(var(--u) * 7) calc(var(--u) * 8) calc(var(--u) * 8); background: url('/assets/ui/brew/room.png') center bottom / cover; image-rendering: pixelated; }
-.brew-head { width: 100%; padding: calc(var(--u) * 5) calc(var(--u) * 9); background: #0f1230f2; border: calc(var(--u) * 2) solid var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 2) #4a5a9a; font-size: calc(var(--u) * 18); line-height: 1.05; }
-.brew-head b { font-weight: 400; color: var(--gold); }
+/* --- Crafting minigames --- */
+.screen-work { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 5); padding: calc(var(--u) * 7) calc(var(--u) * 8) calc(var(--u) * 8); background: url('/assets/ui/brew/room.png') center bottom / cover; image-rendering: pixelated; }
+.work-head { width: 100%; padding: calc(var(--u) * 5) calc(var(--u) * 9); background: #0f1230f2; border: calc(var(--u) * 2) solid var(--ink); box-shadow: inset 0 0 0 calc(var(--u) * 2) #4a5a9a; font-size: calc(var(--u) * 18); line-height: 1.05; }
+.work-head b { font-weight: 400; color: var(--gold); }
 .gauge { position: relative; height: calc(var(--u) * 18); margin: calc(var(--u) * 5) 0 calc(var(--u) * 3); border: calc(var(--u) * 2) solid var(--ink); background: linear-gradient(90deg, #3a78c8, #c8b050 55%, #d84830 90%); }
 .gauge .zone { position: absolute; top: 0; bottom: 0; background: #4ccc60; box-shadow: 0 0 0 calc(var(--u) * 1) #e8ffd8; }
 .gauge .needle { position: absolute; top: calc(var(--u) * -4); bottom: calc(var(--u) * -4); width: calc(var(--u) * 6); translate: -50% 0; background: #fff; border: calc(var(--u) * 1.5) solid var(--ink); }
-.brew-progress i { transition: none; background: var(--gold); }
-.brew-hint { position: relative; z-index: 2; padding: calc(var(--u) * 3) calc(var(--u) * 10); background: #0a0814c8; font-size: calc(var(--u) * 20); line-height: 1; text-align: center; }
-[data-state='good'] .brew-hint { color: #8fe0a0; }
-[data-state='hot'] .brew-hint { color: #ff8a78; }
+.work-progress i { transition: none; background: var(--gold); }
+.work-hint { position: relative; z-index: 2; padding: calc(var(--u) * 3) calc(var(--u) * 10); background: #0a0814c8; font-size: calc(var(--u) * 20); line-height: 1; text-align: center; }
+[data-state='good'] .work-hint { color: #8fe0a0; }
+[data-state='hot'] .work-hint { color: #ff8a78; }
 .pot { position: relative; flex: 0 1 auto; width: calc(var(--u) * 200); height: calc(var(--u) * 150); margin: auto 0; touch-action: none; cursor: grab; }
 .pot .cauldron { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pot .spoon { position: absolute; left: 50%; top: calc(var(--u) * 38); width: calc(var(--u) * 30); height: calc(var(--u) * 90); pointer-events: none; translate: calc(-50% + var(--u) * var(--x)) calc(-80% + var(--u) * var(--y)); }
 .pot .cauldron { filter: sepia(var(--burn, 0)) brightness(calc(1 - 0.6 * var(--burn, 0))); }
-.pot.splash .cauldron { animation: splash 0.3s; }
+.splash > :is(.cauldron, .pelt, .base) { animation: splash 0.3s; }
 @keyframes splash { 40% { transform: translateY(calc(var(--u) * -5)) scale(1.04, 0.96); } }
-.brew-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 3); }
+.work-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 3); }
 .piece { width: max(48px, calc(var(--u) * 48)); min-height: max(48px, calc(var(--u) * 48)); padding: 0; touch-action: none; z-index: 1; }
 .piece:focus::before { content: none !important; }
 .piece .item-icon, .piece .icon { width: calc(var(--u) * 32); height: calc(var(--u) * 32); pointer-events: none; }
-.brew-controls { width: 100%; display: grid; }
-.brew-controls.pair { grid-template-columns: 1fr 1fr; }
-.brew-result { position: absolute; left: 50%; top: 50%; translate: -50% -50%; justify-items: center; }
-.brew-result .btn { width: 100%; }
-.brew-result .item-icon, .brew-result .item-icon .icon { width: calc(var(--u) * 48); height: calc(var(--u) * 48); }
-.brew-result .star { width: calc(var(--u) * 24) !important; height: calc(var(--u) * 24) !important; }
-.brew-result small { display: block; font-size: calc(var(--u) * 17); color: #c4bbe0; }
-.brew-result.flawed h2, .brew-result.ruined h2 { color: #ff8a78; }
-#app:has(.screen-brew) .badges { display: none; }
+.work-controls { width: 100%; display: grid; }
+.work-controls.pair { grid-template-columns: 1fr 1fr; }
+.work-result { position: absolute; left: 50%; top: 50%; translate: -50% -50%; justify-items: center; }
+.work-result .btn { width: 100%; }
+.work-result .item-icon, .work-result .item-icon .icon { width: calc(var(--u) * 48); height: calc(var(--u) * 48); }
+.work-result .star { width: calc(var(--u) * 24) !important; height: calc(var(--u) * 24) !important; }
+.work-result small { display: block; font-size: calc(var(--u) * 17); color: #c4bbe0; }
+.work-result.flawed h2, .work-result.ruined h2 { color: #ff8a78; }
+#app:has(.screen-work) .badges { display: none; }
+
+.screen-forge { background: linear-gradient(#e0602030, #40100010), url('/assets/ui/brew/room.png') center bottom / cover; }
+.cloth, .anvil { position: relative; flex: 0 1 auto; margin: auto 0; touch-action: none; cursor: crosshair; }
+.cloth { height: 100%; max-height: calc(var(--u) * 220); min-height: 0; aspect-ratio: 1 / 0.84; }
+.cloth > * { position: absolute; pointer-events: none; }
+.cloth .pelt, .anvil .base { inset: 0; width: 100%; height: 100%; }
+.cloth .slide { inset: 0; }
+.cloth .pelt { opacity: calc(0.25 + 0.75 * var(--filled, 0)); }
+.cloth:not(.laid) .slide { visibility: hidden; }
+.anvil .ingot { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: var(--filled, 0); }
+.piece .qty { position: absolute; right: calc(var(--u) * 3); bottom: calc(var(--u) * 1); font-weight: 400; font-size: calc(var(--u) * 18); line-height: 1; color: #fff; text-shadow: 1px 1px 0 var(--ink), -1px -1px 0 var(--ink); pointer-events: none; }
+.cloth svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cloth .dots { fill: none; stroke: #fff3d0; stroke-width: 0.018; stroke-dasharray: 0.018 0.03; }
+.cloth .thread { fill: none; stroke-width: 0.026; stroke-dasharray: 0.034 0.012; }
+.cloth .thread.good { stroke: #58e070; }
+.cloth .thread.poor { stroke: #ff6a50; }
+.cloth .goal { fill: #0a0814; stroke: var(--gold); stroke-width: 0.016; }
+.cloth .pin { position: absolute; left: calc(var(--px) * 100%); top: calc(var(--py) * 100% / 0.84); width: calc(var(--u) * 24); height: calc(var(--u) * 36); translate: 0 -100%; }
+.anvil { width: calc(var(--u) * 260); height: calc(var(--u) * 200); max-width: 100%; }
+.anvil .spot { position: absolute; left: calc(var(--px) * 100%); top: calc(var(--py) * 100% * 1.3); width: calc(var(--u) * 40); height: calc(var(--u) * 40); translate: -50% -50%; border-radius: 50%; background: radial-gradient(#fffbd0 25%, #ffc040 55%, #ff702000 72%); border: calc(var(--u) * 3) solid #fff; pointer-events: none; }
+.anvil .ring { position: absolute; inset: calc(var(--u) * -3); border-radius: 50%; border: calc(var(--u) * 4) solid var(--gold); transform: scale(calc(1 + 2.2 * max(0, var(--gap)))); }
+.anvil .now { position: absolute; left: 50%; bottom: 108%; translate: -50% 0; visibility: hidden; padding: 0 calc(var(--u) * 6); background: #0a0814d8; color: #8fe0a0; font-weight: 400; font-size: calc(var(--u) * 24); line-height: 1.1; white-space: nowrap; }
+.anvil .ready { border-color: #58e070; background: radial-gradient(#f0fff0 25%, #58e070 60%, #58e07000 74%); }
+.anvil .ready .ring { border-color: #58e070; }
+.anvil .ready .now { visibility: visible; }
+.anvil .hammer { position: absolute; left: calc(var(--px, 0.8) * 100%); top: calc(var(--py, 0.2) * 130%); width: calc(var(--u) * 64); height: calc(var(--u) * 64); translate: -12% -88%; transform-origin: 90% 90%; transform: rotate(38deg); pointer-events: none; }
+.anvil .hammer.blow { animation: blow 0.22s; }
+.anvil .base, .cloth .pelt { pointer-events: none; }
+@keyframes blow { 25% { transform: rotate(-6deg); } }
+[data-state='poor'] .work-hint { color: #ff8a78; }

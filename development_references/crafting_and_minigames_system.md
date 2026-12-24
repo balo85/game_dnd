@@ -43,20 +43,29 @@ All minigames must support **Pointer/Touch events** (`touchstart`, `touchmove`, 
 ### 3.2 Tailoring / Leatherworking (*Sartoria / Concia*)
 * **Action:** **Trace & Stitch**
 * **Mechanic:**
-  1. Dotted outline of a sewing pattern appears across the pelt.
-  2. Player traces along the dots with a continuous finger swipe to stitch the pieces together before the timer runs out. Accuracy controls the item quality.
+  1. Player drops the materials onto the frame by dragging them, as in Alchemy.
+  2. Dotted outline of a sewing pattern appears across the pelt. Outlines are detailed, with narrow parts, notches and sharp corners.
+  3. Player traces along the dots with a continuous finger swipe to stitch the pieces together before the timer runs out. Accuracy controls the item quality.
+* **Difficulty by item tier:** for **minor** items the cloth stays still, for **major** items it slides under the finger. The accuracy limits are the same.
+* **Lifting the finger** costs points. Cutting across the shape does not count.
+* **Desktop / D-pad:** the mouse traces like a finger. With the keys, the needle runs along the outline by itself and the directions bring it back to the line.
 
 ### 3.3 Blacksmithing / Forging (*Forgiatura*)
 * **Action:** **Rhythm Hammering**
 * **Mechanic:**
-  1. Glowing spots appear on the anvil with shrinking timing rings.
-  2. Player taps the glowing spot right as the ring aligns with the target circle to hammer the ingot into shape.
+  1. Player drops the materials onto the anvil by dragging them, as in Alchemy.
+  2. Before the start, an example ring closes over and over to show the right moment. It gives no points.
+  3. Glowing spots appear on the anvil with shrinking timing rings. Spot and ring turn green and *Ora!* appears when a blow is perfect.
+  4. Player taps the glowing spot right as the ring aligns with the target circle to hammer the ingot into shape.
+* **Difficulty by item tier:** the ring closes **slowly** for **minor** items (2 seconds) and **fast** for **major** items (1.1 seconds). The spots stay still and the rhythm is even in both tiers. The good distance between the two circles looks the same.
 
 ### 3.4 Quality Tiers
 Based on minigame score (0–100%):
-* **< 50% (Flawed / *Scadente*):** Item is still crafted (materials are not unfairly lost unless user cancels or ruins a potion, see 3.1), but gives `-1` penalty or reduced healing.
+* **< 50% (Flawed / *Scadente*):** Item is still crafted (materials are not unfairly lost unless user cancels or ruins the work, see below), but gives `-1` penalty or reduced healing.
 * **50–84% (Standard / *Standard*):** Base stats as defined in `items.json`.
 * **85–100% (Masterwork / *Capolavoro*):** Grants `+1` bonus to AC/Attack/Damage or `+25%` healing potency, tagged with a gold star icon.
+* **Other bonuses:** a masterwork or flawed item gains or loses 1 point of its own bonus (spells for a focus, fleeing for boots), or 2 bag slots for a backpack.
+* **< 20% (Ruined / *Rovinata*):** in every minigame the materials are lost and nothing is crafted.
 
 ---
 
@@ -67,6 +76,7 @@ Based on minigame score (0–100%):
   "result_item_id": "leather_armor",
   "category": "armor",
   "minigame_type": "tailoring",
+  "pattern": "jerkin",
   "ingredients": [
     { "item_id": "wolf_pelt", "qty": 4 },
     { "item_id": "boar_hide", "qty": 1 }

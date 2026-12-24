@@ -8,4 +8,4 @@ const byId = (f: string) => Object.fromEntries(read(f).map((r: { id: string }) =
 const recipes = byId('recipes');
 
 /** The content tables as the game loads them. */
-export const data: GameData = { classes: byId('classes'), items: withVariants(byId('items'), Object.values(recipes)), recipes, nodes: byId('nodes'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven'), dawn_shrine: read('maps/dawn_shrine') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp };
+export const data: GameData = { classes: byId('classes'), items: withVariants(byId('items'), Object.values(recipes)), recipes, nodes: byId('nodes'), patterns: byId('patterns'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven'), dawn_shrine: read('maps/dawn_shrine') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp };

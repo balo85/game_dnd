@@ -15,13 +15,14 @@ export function readShortcuts(): URLSearchParams {
  *   6  Sunlit Meadows, at level 2.
  *   7  Village, in front of the merchant, at level 2 with 60 gold coins.
  *   8  Village, in front of the workbench, with ingredients for some potions.
+ *   9  As step 8, with materials for every recipe.
  * From step 3 on, `&level=N` starts a hero with a class at that level.
  * `&hp=N` starts it wounded, `&coins=N` sets the purse.
  */
 export function openingScene(data: GameData): 'title' | 'overworld' {
   const params = readShortcuts();
   const step = Number(params.get('step'));
-  if (![2, 3, 4, 5, 6, 7, 8].includes(step)) return 'title';
+  if (![2, 3, 4, 5, 6, 7, 8, 9].includes(step)) return 'title';
   const session = startGuestSession(data);
   if (step >= 3) {
     if (session.level < 1) grantXp(session, data, data.levels[1]);
@@ -56,10 +57,11 @@ export function openingScene(data: GameData): 'title' | 'overworld' {
       Object.assign(session.position, { x: merchant.x, y: merchant.y + 1, facing: 'up' });
       session.coins = 60;
     }
-    if (step === 8) {
+    if (step >= 8) {
       const bench = currentMap(session, data).npcs.find((n) => n.service === 'craft')!;
       Object.assign(session.position, { x: bench.x, y: bench.y + 1 });
       Object.assign(session.inventory, { red_herb: 6, pure_water: 5, moon_mushroom: 1 });
+      if (step === 9) Object.assign(session.inventory, { wolf_pelt: 10, boar_hide: 10, leather_strip: 10, goblin_rag: 5, iron_ore: 20, flint: 4, wood: 5, whispering_wood: 4, arcane_dust: 5 });
     }
     if (params.has('coins')) session.coins = Number(params.get('coins'));
   }

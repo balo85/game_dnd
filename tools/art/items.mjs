@@ -70,6 +70,15 @@ export const items = {
   wood: (i, m) => { for (const y of [17, 11]) { i.part(m().limb(6, y, 19, y - 5, 3.6), WOOD, { tex: 0.3, scale: 2 }); i.fill(m().ell(6, y, 2.6, 3.2), WOOD[3]); i.fill(m().ell(6, y, 1.2, 1.6), WOOD[1]); } },
   whispering_wood: (i, m) => { i.part(m().limb(4, 20, 18, 5, 3), pal('204038 38705c 60a888 a8e8c8'), { tex: 0.3, scale: 2 }); i.part(m().limb(12, 12, 19, 14, 1.8, 1), pal('204038 38705c 60a888')); for (const [x, y] of [[8, 14], [13, 9]]) { i.rect(x, y, 2, 3, hex('#d8fff0')); } i.part(m().ell(20, 5, 2.4), LEAF); },
   rusty_dagger: blade(11, 1.5, pal('5a3828 8a5438 b07850 c8a888')),
+  leather_armor: armor(LEATHER, (i, m) => { i.line(12, 7, 12, 16, LEATHER[0]); for (const y of [8, 11, 14]) i.rect(11, y, 3, 1, LEATHER[3]); }),
+  leather_cap: (i, m) => { i.part(m().spline([[4, 16], [5, 8], [12, 3], [19, 8], [20, 16], [12, 14]]), LEATHER, { tex: 0.05 }); i.part(m().spline([[2, 17], [12, 14], [22, 17], [21, 20], [12, 17], [3, 20]]), LEATHER); i.line(12, 4, 12, 13, LEATHER[0]); },
+  leather_boots: (i, m) => { for (const x of [0, 8]) { i.part(m().spline([[4 + x, 3], [10 + x, 3], [10 + x, 13], [14 + x, 17], [14 + x, 21], [3 + x, 21], [4 + x, 12]]), LEATHER); i.rect(4 + x, 5, 6, 2, LEATHER[3]); } },
+  travelers_backpack: bag(pal('3c2c20 6c5038 a08058 d0b488'), (i, m) => { i.part(m().limb(5, 4, 19, 4, 1.8), pal('24446c 3c70a8 78a8d8')); i.rect(11, 12, 3, 3, GOLD[2]); }),
+  iron_shortsword: blade(13, 2, pal('34343e 60606e 9494a2 d0d0d8')),
+  oak_wand: (i, m) => { i.part(m().limb(4, 21, 16, 8, 1.8, 1.2), WOOD, { tex: 0.2 }); i.part(m().ell(18, 6, 3.6), pal('184870 2890c8 78e0f8 e8ffff')); for (const [x, y] of [[22, 2], [13, 3], [21, 11]]) i.set(x, y, hex('#d8ffff')); },
+  sun_talisman: (i, m) => { i.line(6, 1, 12, 9, DARK[2]); i.line(18, 1, 12, 9, DARK[2]); for (let a = 0; a < 8; a++) i.part(m().limb(12, 15, 12 + Math.cos(a * 0.785) * 7.5, 15 + Math.sin(a * 0.785) * 7, 1.6, 0.6), GOLD); i.part(m().ell(12, 15, 4.6), GOLD); i.fill(m().ell(12, 15, 2), hex('#e05848')); },
+  protection_ring: (i, m) => { i.part(m().ell(12, 15, 7.5), STEEL); i.fill(m().ell(12, 15, 4.6), [0, 0, 0, 0]); i.part(m().poly([[8, 6], [12, 2], [16, 6], [12, 10]]), pal('184870 2890c8 78e0f8 e8ffff')); },
+  arcane_dust: (i, m) => { i.part(m().spline([[3, 20], [7, 14], [12, 11], [17, 14], [21, 20], [12, 22]]), pal('3c2080 7048c8 a890f8 e8e0ff'), { tex: 0.7, scale: 1.2 }); for (const [x, y] of [[6, 7], [13, 5], [18, 9], [10, 9]]) { i.set(x, y, hex('#ffffff')); i.set(x - 1, y, hex('#a890f8')); i.set(x + 1, y, hex('#a890f8')); i.set(x, y - 1, hex('#a890f8')); i.set(x, y + 1, hex('#a890f8')); } },
   gold_coin: (i, m) => { i.part(m().ell(12, 12, 9), GOLD, { tex: 0.03 }); i.fill(m().ell(12, 12, 6), GOLD[1]); i.fill(m().ell(11.6, 11.6, 5.4), GOLD[2]); i.rect(11, 8, 2, 8, GOLD[3]); i.rect(9, 10, 6, 2, GOLD[3]); },
 };
 export const icon = (name) => make(items[name]);
@@ -150,4 +159,40 @@ export function room() {
   }
   i.rect(0, 480, 360, 160, (x, y) => ramp(WOOD, 0.75 - (y - 480) / 330 - ((y - 480) % 32 < 2 ? 0.35 : 0) + Math.sin(x / 23 + Math.floor((y - 480) / 32) * 4) * 0.08, x, y));
   return i;
+}
+
+/** Stretched hide on which an outline is sewn. */
+export function pelt() {
+  const i = new Img(250, 210), m = () => i.mask();
+  i.part(m().spline([[14, 12], [70, 20], [125, 12], [180, 20], [236, 12], [240, 70], [230, 110], [242, 196], [180, 192], [125, 202], [70, 192], [8, 196], [20, 110], [10, 70]]), pal('3c2014 5c3420 744830 8c5c3c'), { tex: 0.35, scale: 5 });
+  for (const [x, y] of [[20, 20], [228, 20], [18, 186], [230, 186]]) i.part(m().ell(x, y, 5), DARK);
+  return i.outline(INK);
+}
+
+export function needle() {
+  const i = new Img(24, 36), m = () => i.mask();
+  i.part(m().limb(1, 34, 17, 7, 0.8, 2.2), STEEL); i.fill(m().ell(16.4, 8.4, 1, 1.8), INK); i.line(17, 8, 22, 2, hex('#e05848'), 2);
+  return i.outline(INK);
+}
+
+export function anvil() {
+  const i = new Img(260, 200), m = () => i.mask(), IRON = pal('14161e 262a38 40465a 687088 98a2b8');
+  i.part(m().poly([[70, 199], [84, 160], [176, 160], [190, 199]]), WOOD, { tex: 0.3, scale: 4 });
+  i.part(m().spline([[92, 162], [104, 138], [100, 118], [160, 118], [156, 138], [168, 162]]), IRON);
+  i.part(m().poly([[6, 72], [52, 62], [238, 62], [250, 74], [246, 104], [196, 122], [72, 122], [50, 100]]), IRON, { tex: 0.1, scale: 6 });
+  i.rect(52, 64, 186, 4, IRON[4]);
+  return i.outline(INK);
+}
+
+/** Hot metal on the anvil, on the same canvas. */
+export function ingot() {
+  const i = new Img(260, 200), m = () => i.mask();
+  i.part(m().poly([[44, 74], [58, 56], [204, 56], [218, 74], [204, 96], [58, 96]]), pal('8c2410 d85018 ff9830 ffe080'), { tex: 0.25, scale: 5 });
+  return i.outline(INK);
+}
+
+export function hammer() {
+  const i = new Img(64, 64), m = () => i.mask();
+  i.part(m().limb(20, 34, 60, 60, 3.4, 4), WOOD, { tex: 0.2 }); i.part(m().poly([[2, 40], [24, 12], [38, 23], [16, 51]]), DARK, { tex: 0.06 }); i.part(m().poly([[2, 40], [6, 35], [20, 46], [16, 51]]), STEEL);
+  return i.outline(INK);
 }
