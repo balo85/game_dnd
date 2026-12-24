@@ -20,7 +20,7 @@ const script = (...values: number[]): Rng => () => {
 };
 const PICK = 0;
 const FIRST = [die(20, 20), die(1, 20)];
-const fresh = { hp_factor: 1, exhaustion: 0 };
+const fresh = { hp_factor: 1, exhaustion: 0, ac_modifier: 0 };
 const hero = (hp = 8): Fighter => playerFighter(commoner, [data.items.pitchfork], hp);
 const foe = (id = 'goblin_scavenger', condition = fresh): Fighter => monsterFighter(data.monsters[id], condition);
 const find = <T extends CombatEvent['type']>(events: CombatEvent[], type: T) => events.filter((e) => e.type === type) as Extract<CombatEvent, { type: T }>[];
@@ -40,7 +40,7 @@ describe('combat', () => {
   it('starts from SRD numbers', () => {
     expect(classMaxHp(commoner)).toBe(8);
     expect(hero()).toMatchObject({ ac: 10, attacks: [{ toHit: 2, dice: '1d8', bonus: 0 }] });
-    expect(foe('goblin_scavenger', outskirts.condition)).toMatchObject({ hp: 3, maxHp: 7, ac: 13, d20Modifier: -6 });
+    expect(foe('goblin_scavenger', outskirts.condition)).toMatchObject({ hp: 3, maxHp: 7, ac: 10, d20Modifier: -6 });
   });
 
   it('hits when the total reaches the armor class', () => {
@@ -146,8 +146,8 @@ describe('session', () => {
         }
       }
     }
-    // The chosen balance averages about 1.4 defeats.
-    expect(defeats / runs).toBeLessThan(1.6);
+    // The chosen balance averages about 0.8 defeats.
+    expect(defeats / runs).toBeLessThan(1);
     expect(fights / runs).toBeGreaterThan(3);
     expect(fights / runs).toBeLessThan(8);
   });

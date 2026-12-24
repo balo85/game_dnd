@@ -75,7 +75,7 @@ export function classMaxHp(cls: ClassDef): number {
 export function monsterFighter(m: MonsterDef, condition: EncounterCondition): Fighter {
   const maxHp = m.stats.hp;
   return {
-    nameKey: m.name_key, type: m.type, hp: Math.max(1, Math.floor(maxHp * condition.hp_factor)), maxHp, ac: m.stats.ac, dexMod: abilityModifier(m.stats.dex), d20Modifier: -2 * condition.exhaustion,
+    nameKey: m.name_key, type: m.type, hp: Math.max(1, Math.floor(maxHp * condition.hp_factor)), maxHp, ac: m.stats.ac + condition.ac_modifier, dexMod: abilityModifier(m.stats.dex), d20Modifier: -2 * condition.exhaustion,
     attacks: m.attacks.map((a) => ({ nameKey: a.name_key, toHit: a.to_hit_bonus, dice: a.damage_dice, bonus: a.damage_bonus, damageType: a.type })),
     weaknesses: m.weaknesses, resistances: m.resistances,
   };

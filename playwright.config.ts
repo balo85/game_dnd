@@ -6,7 +6,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 6,
   use: { baseURL: 'http://127.0.0.1:4179', channel: 'chrome' },
-  webServer: { command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4179 --strictPort', url: 'http://127.0.0.1:4179', reuseExistingServer: false },
+  webServer: { command: 'npx vite build --mode test --outDir test-dist && npx vite preview --outDir test-dist --host 127.0.0.1 --port 4179 --strictPort', url: 'http://127.0.0.1:4179', reuseExistingServer: false },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'], channel: 'chrome' } },
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },

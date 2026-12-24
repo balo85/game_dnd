@@ -83,7 +83,7 @@ export class CombatScene extends BackdropScene {
     await this.wait(1100);
     const penalty = this.combat.enemy.d20Modifier;
     if (penalty) {
-      this.screen.log(t('combat.weakened', { penalty: `−${-penalty}` }));
+      this.screen.log(t('combat.weakened', { penalty: `−${-penalty}`, ac: `−${this.monster.stats.ac - this.combat.enemy.ac}` }));
       await this.wait(1500);
     }
     await this.play(this.combat.start());

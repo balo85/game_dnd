@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { GameContext } from '../core/context';
+import { openingScene } from '../core/shortcuts';
 
 const WALK_ROWS = ['down', 'left', 'right', 'up'];
 
@@ -26,7 +27,7 @@ export class BootScene extends Phaser.Scene {
       }
       this.anims.create({ key, frames: this.anims.generateFrameNumbers(key), frameRate: s.fps, repeat: -1 });
     }
-    this.scene.start('title');
+    this.scene.start(openingScene(data));
   }
 
   /** Derives the half-size map sprite, so a monster needs only its one 64x64 PNG. */

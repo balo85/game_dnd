@@ -101,7 +101,7 @@
   "examine.barricade": "Una barricata chiude la strada verso il bosco.",
   "examine.house": "Bussi alla porta. Non risponde nessuno.",
   "combat.start": "{monster} ti sbarra la strada!",
-  "combat.weakened": "È ferito e allo stremo: {penalty} a ogni tiro di d20.",
+  "combat.weakened": "È ferito e allo stremo: {penalty} ai tiri di d20, {ac} alla CA.",
   "combat.initiative.player": "Iniziativa {player} a {enemy}: agisci per primo.",
   "combat.initiative.enemy": "Iniziativa {player} a {enemy}: {monster} è più veloce.",
   "combat.choose": "Che cosa fai?",

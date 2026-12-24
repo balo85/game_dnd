@@ -85,6 +85,8 @@ export interface EncounterCondition {
   hp_factor: number;
   /** SRD exhaustion: each level subtracts 2 from every d20 roll. */
   exhaustion: number;
+  /** Added to armor class: dented shields, torn hides. */
+  ac_modifier: number;
 }
 
 export interface BiomeDef {

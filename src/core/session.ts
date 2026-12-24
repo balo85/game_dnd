@@ -2,6 +2,7 @@ import { classMaxHp } from '../rules/combat';
 import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, PlaceDef } from '../rules/data';
 import { seededRng, type Rng } from '../rules/dice';
 import type { Direction } from './input';
+import { readShortcuts } from './shortcuts';
 
 /** Highest level that exists so far. */
 export const MAX_LEVEL = 1;
@@ -103,7 +104,7 @@ const warnBeforeUnload = (e: BeforeUnloadEvent): void => e.preventDefault();
 
 export function startGuestSession(data: GameData): Session {
   // ?seed=N makes the dice repeatable, to reproduce a fight.
-  const params = new URLSearchParams(location.search);
+  const params = readShortcuts();
   const seed = params.get('seed');
   session = createSession(data, seed === null ? Math.random : seededRng(Number(seed)));
   // ?xp=N starts with that much experience, to test later chapters.

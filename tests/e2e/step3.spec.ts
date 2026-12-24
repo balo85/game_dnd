@@ -133,3 +133,22 @@ test('map and bestiary fill in as the hero progresses', async ({ page }, info) =
   await expect(page.getByText('Nota del Saggio Monaco')).toBeAttached();
   await shot(page, info, 'monster');
 });
+
+test('step shortcuts open the game at each chapter', async ({ page }) => {
+  await page.goto('/?step=2');
+  await expect(message(page)).toContainText('Le strade sono piene di fumo');
+  await expect(world(page)).toContainText('Liv. 0');
+
+  await page.goto('/?step=3');
+  await expect(message(page)).toContainText('Una campana');
+  await dismissMessages(page);
+  await page.keyboard.press('Enter');
+  await expect(message(page)).toContainText('Fratello Aldous');
+
+  await page.goto('/?step=3&class=wizard');
+  await expect(world(page)).toContainText('PF 7/7');
+  await expect(world(page)).toContainText('Prova le tue capacità');
+
+  await page.goto('/?step=99');
+  await expect(page.getByRole('button', { name: 'Gioca come Ospite' })).toBeVisible();
+});

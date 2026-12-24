@@ -8,7 +8,8 @@
     "battle_background": "battle_oakhaven",
     "condition": {
       "hp_factor": 0.5,
-      "exhaustion": 3
+      "exhaustion": 3,
+      "ac_modifier": -3
     },
     "grass_encounters": {
       "chance": 0.15,

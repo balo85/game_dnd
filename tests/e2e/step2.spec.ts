@@ -35,7 +35,7 @@ test('a fight shows dice, armor class and the four actions', async ({ page }, in
   const attack = page.getByRole('button', { name: 'Attacca' });
   const confirm = () => (info.project.name === 'mobile' ? page.locator('.round.a').tap() : page.keyboard.press('Enter'));
   await expect(async () => { if (!(await attack.isVisible())) await confirm(); await expect(attack).toBeVisible({ timeout: 100 }); }).toPass();
-  await expect(page.locator('.plate-enemy')).toContainText('CA 13');
+  await expect(page.locator('.plate-enemy')).toContainText('CA 10');
   await page.waitForTimeout(400);
   await shot(page, info, 'actions');
   for (const b of await page.locator('.combat-actions .btn').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(48);
@@ -49,11 +49,11 @@ test('a fight shows dice, armor class and the four actions', async ({ page }, in
 
   await attack.click();
   await expect(page.locator('.die.d20')).toBeVisible();
-  await expect(page.locator('.dice-math')).toHaveText(/^\d+ \+ 2 = \d+ contro CA 13$/);
+  await expect(page.locator('.dice-math')).toHaveText(/^\d+ \+ 2 = \d+ contro CA 10$/);
   await shot(page, info, 'dice');
   const [, d20, total] = /^(\d+) \+ 2 = (\d+)/.exec((await page.locator('.dice-math').textContent())!)!.map(Number);
   expect(total).toBe(d20 + 2);
-  await expect(page.locator('.dice-result')).toHaveText(d20 === 20 ? 'Colpo critico!' : d20 === 1 ? 'Fallimento critico!' : total >= 13 ? 'Colpito!' : 'Mancato');
+  await expect(page.locator('.dice-result')).toHaveText(d20 === 20 ? 'Colpo critico!' : d20 === 1 ? 'Fallimento critico!' : total >= 10 ? 'Colpito!' : 'Mancato');
 });
 
 test('fleeing or finishing a fight returns to the map', async ({ page }) => {
