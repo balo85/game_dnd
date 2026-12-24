@@ -8,7 +8,7 @@ import { GridMap, rollGrassEncounter, STEP } from '../../src/rules/world';
 
 const read = <T>(f: string): T => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8')) as T;
 const byId = <T extends { id: string }>(f: string): Record<string, T> => Object.fromEntries(read<T[]>(f).map((r) => [r.id, r]));
-const data: GameData = { classes: byId<ClassDef>('classes'), items: byId<ItemDef>('items'), monsters: byId<MonsterDef>('monsters'), biomes: byId<BiomeDef>('biomes'), maps: { oakhaven: read<MapDef>('maps/oakhaven') }, dialogue: read<GameData['dialogue']>('dialogue'), places: read<PlaceDef[]>('world_map'), levels: read<{ xp: number[] }>('levels').xp };
+const data: GameData = { classes: byId<ClassDef>('classes'), items: byId<ItemDef>('items'), monsters: byId<MonsterDef>('monsters'), biomes: byId<BiomeDef>('biomes'), maps: { oakhaven: read<MapDef>('maps/oakhaven'), dawn_shrine: read<MapDef>('maps/dawn_shrine') }, dialogue: read<GameData['dialogue']>('dialogue'), places: read<PlaceDef[]>('world_map'), levels: read<{ xp: number[] }>('levels').xp };
 const { commoner } = data.classes;
 const outskirts = data.biomes.village_outskirts;
 
@@ -40,7 +40,7 @@ describe('combat', () => {
   it('starts from SRD numbers', () => {
     expect(classMaxHp(commoner)).toBe(8);
     expect(hero()).toMatchObject({ ac: 10, attacks: [{ toHit: 2, dice: '1d8', bonus: 0 }] });
-    expect(foe('goblin_scavenger', outskirts.condition)).toMatchObject({ hp: 3, maxHp: 7, ac: 10, d20Modifier: -6 });
+    expect(foe('goblin_scavenger', outskirts.condition!)).toMatchObject({ hp: 3, maxHp: 7, ac: 10, d20Modifier: -6 });
   });
 
   it('hits when the total reaches the armor class', () => {
@@ -129,7 +129,7 @@ describe('session', () => {
       const s = createSession(data);
       while (s.level === 0) {
         const monster = data.monsters[pool[Math.floor(rng() * pool.length)]];
-        const c = new Combat(hero(s.hp), monsterFighter(monster, outskirts.condition), rng);
+        const c = new Combat(hero(s.hp), monsterFighter(monster, outskirts.condition!), rng);
         c.start();
         fights++;
         while (!c.outcome) {
@@ -301,8 +301,8 @@ describe('classes', () => {
 });
 
 describe('world', () => {
-  it('has ten places, starting from the village', () => {
-    expect(data.places).toHaveLength(10);
+  it('has ten biomes and a shrine, starting from the village', () => {
+    expect(data.places.filter((p) => p.id !== 'dawn_shrine')).toHaveLength(10);
     expect(data.places[0].id).toBe('village_outskirts');
   });
 

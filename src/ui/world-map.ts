@@ -1,6 +1,6 @@
 import type { GameContext } from '../core/context';
 import { t } from '../core/i18n';
-import type { Session } from '../core/session';
+import { travelBlock, type Session } from '../core/session';
 import type { PlaceDef } from '../rules/data';
 import { h, img } from './dom';
 import { PageScreen, selector } from './page';
@@ -10,9 +10,10 @@ const MAP = { width: 320, height: 200 };
 
 /** Parchment map of the journey. Clouds cover the places the player has not heard of. */
 export class WorldMapScreen extends PageScreen {
-  constructor(ctx: GameContext, session: Session) {
+  constructor(ctx: GameContext, session: Session, onTravel: (placeId: string) => void) {
     super(ctx, t('ui.map.title'));
-    const { places } = ctx.data;
+    const { places, biomes } = ctx.data;
+    let chosen = '';
     const here = session.position.biome;
     const put = <T extends HTMLElement>(el: T, p: PlaceDef): T => {
       el.style.left = `${(p.x / MAP.width) * 100}%`;
@@ -29,9 +30,24 @@ export class WorldMapScreen extends PageScreen {
       el.setAttribute('aria-label', t(p.name_key));
       return [p.id, el];
     }));
+    const travel = this.button('ui.map.travel', () => {
+      const block = travelBlock(session, chosen);
+      if (block) this.toast(t(block === 'here' ? 'ui.map.travel_here' : 'ui.map.travel_unvisited'));
+      else {
+        ctx.ui.close(this);
+        onTravel(chosen);
+      }
+    });
+    const status = (id: string): string => {
+      if (id === here) return 'ui.map.here';
+      if (!session.visited.includes(id)) return 'ui.map.known';
+      return biomes[id].hub ? 'ui.map.safe' : session.completedBiomes.includes(id) ? 'ui.map.completed' : 'ui.map.visited';
+    };
     const select = selector(buttons, (id) => {
       name.textContent = t(places.find((p) => p.id === id)!.name_key);
-      note.textContent = t(id === here ? 'ui.map.here' : session.completedBiomes.includes(id) || id === places[0].id ? 'ui.map.completed' : 'ui.map.known');
+      note.textContent = t(status(id));
+      chosen = id;
+      travel.classList.toggle('btn-locked', travelBlock(session, id) !== null);
     });
     this.panel.prepend(h('header', '', {}, h('h2', '', {}, t('ui.map.title'))));
     this.body.append(
@@ -39,7 +55,8 @@ export class WorldMapScreen extends PageScreen {
       h('div', 'plate-line map-label', { 'aria-live': 'polite' }, name, note),
       h('p', 'map-hidden', {}, t('ui.map.unknown', { count: hidden.length })));
     // Focus starts on the farthest known place, the one that matters next.
-    this.rows = [Object.values(buttons), [this.back]];
+    this.panel.append(h('div', 'pair', {}, travel, this.back));
+    this.rows = [Object.values(buttons), [travel, this.back]];
     this.focused = Object.values(buttons).at(-1)!;
     select(known.at(-1)!.id);
   }

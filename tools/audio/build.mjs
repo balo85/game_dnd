@@ -161,6 +161,15 @@ function forest() {
   return s;
 }
 
+/** Slow hymn in D major: long pads, a harp and a distant flute. */
+function shrine() {
+  const s = new Song(60, 32);
+  const ch = [['D3', 'A3', 'D4', 'F#4'], ['B2', 'F#3', 'B3', 'D4'], ['G2', 'D3', 'G3', 'B3'], ['A2', 'E3', 'A3', 'C#4'], ['D3', 'A3', 'D4', 'F#4'], ['G2', 'D3', 'B3', 'D4'], ['E3', 'B3', 'E4', 'G4'], ['A2', 'E3', 'A3', 'C#4']];
+  ch.forEach((c, bar) => { s.pad(bar * 4, c, 4, 0.04, 3); [0, 1, 2, 3, 2, 1].forEach((k, i) => s.harp(bar * 4 + i * 0.66, c[k], 0.12, i / 5 - 0.5)); });
+  for (const [a, n, d] of [[0, 'F#5', 3], [3, 'E5', 1], [4, 'D5', 4], [8, 'B4', 2], [10, 'D5', 2], [12, 'C#5', 4], [16, 'A5', 3], [19, 'F#5', 1], [20, 'G5', 2], [22, 'D5', 2], [24, 'E5', 3], [27, 'G5', 1], [28, 'E5', 3]]) s.flute(a, n, d, 0.09);
+  return s;
+}
+
 function sfx(name, dur, fn, peak = 0.7) {
   // Own noise seed per effect, so adding one never alters the others.
   seed = [...name].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -174,7 +183,7 @@ const sq = (p) => (Math.sin(p) > 0 ? 1 : -1);
 const lowNoise = () => { let z = 0; return (k) => { z += (rnd() * 2 - 1 - z) * k; return z; }; };
 
 const tmp = mkdtempSync(join(tmpdir(), 'game-audio-'));
-try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); forest().save('theme_forest', tmp, 0.55); } finally { rmSync(tmp, { recursive: true }); }
+try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); forest().save('theme_forest', tmp, 0.55); shrine().save('theme_shrine', tmp, 0.5); } finally { rmSync(tmp, { recursive: true }); }
 
 sfx('ui_move', 0.05, (t) => sq(TAU * 520 * t) * Math.exp(-t * 60), 0.22);
 sfx('ui_click', 0.13, (t) => sq(TAU * (t < 0.045 ? 620 : 930) * t) * Math.exp(-t * 22), 0.32);

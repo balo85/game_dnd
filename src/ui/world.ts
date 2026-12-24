@@ -29,6 +29,8 @@ export interface WorldHost {
   onDirection(direction: Direction): void;
   onInteract(): void;
   onQuit(): void;
+  /** Fast travel to a visited place. */
+  onTravel(biome: string): void;
   setPaused(paused: boolean): void;
 }
 
@@ -71,7 +73,7 @@ export class WorldScreen implements Screen {
     const { biomes, items } = this.ctx.data;
     const biome = biomes[s.position.biome];
     if (!hasClass(s)) return t(s.level >= 1 ? 'ui.hud.objective_temple' : 'ui.hud.objective');
-    if (!biome.quest_item) return t('ui.hud.objective_woods');
+    if (!biome.quest_item) return t(biome.objective_key!);
     if (s.completedBiomes.includes(biome.id)) return t('ui.hud.objective_completed');
     return exitLocked(s, this.ctx.data) ? t('ui.hud.objective_quest', { item: t(items[biome.quest_item].name_key) }) : t('ui.hud.objective_exit');
   }
@@ -93,23 +95,26 @@ export class WorldScreen implements Screen {
   onAction({ action, repeat }: ActionEvent): void {
     if (repeat) return;
     if (action === 'confirm') this.host.onInteract();
-    else if (action === 'menu') this.ctx.ui.push(new PauseScreen(this.ctx, () => this.host.onQuit()));
-    else if (action === 'map') this.ctx.ui.push(new WorldMapScreen(this.ctx, currentSession()));
+    else if (action === 'menu') this.ctx.ui.push(new PauseScreen(this.ctx, this.host));
+    else if (action === 'map') this.ctx.ui.push(new WorldMapScreen(this.ctx, currentSession(), (id) => this.host.onTravel(id)));
     else if (action === 'up' || action === 'down' || action === 'left' || action === 'right') this.host.onDirection(action);
   }
 }
 
 export class PauseScreen extends MenuScreen {
-  constructor(ctx: GameContext, onQuit: () => void) {
+  constructor(ctx: GameContext, host: Pick<WorldHost, 'onQuit' | 'onTravel'>) {
     super(ctx, 'screen-modal');
     const resume = this.button('ui.pause.resume', () => ctx.ui.close(this), 'btn-primary');
     const open = (key: string, screen: () => Screen): HTMLButtonElement => this.button(key, () => ctx.ui.push(screen()));
     const sheet = open('ui.pause.sheet', () => new SheetScreen(ctx, currentSession()));
-    const map = open('ui.pause.map', () => new WorldMapScreen(ctx, currentSession()));
+    const map = open('ui.pause.map', () => new WorldMapScreen(ctx, currentSession(), (id) => {
+      ctx.ui.close(this);
+      host.onTravel(id);
+    }));
     const bestiary = open('ui.pause.bestiary', () => new BestiaryScreen(ctx, currentSession()));
     const settings = this.button('ui.title.settings', () => ctx.ui.push(new SettingsScreen(ctx)));
     const quit = this.button('ui.pause.quit', () => ctx.ui.push(new DialogScreen(ctx, {
-      title: 'ui.quit.title', body: 'ui.quit.body', confirm: 'ui.quit.confirm', cancel: 'ui.common.cancel', onConfirm: onQuit,
+      title: 'ui.quit.title', body: 'ui.quit.body', confirm: 'ui.quit.confirm', cancel: 'ui.common.cancel', onConfirm: () => host.onQuit(),
     })));
     this.rows = [[resume], [sheet, map], [bestiary, settings], [quit]];
     this.el.setAttribute('role', 'dialog');

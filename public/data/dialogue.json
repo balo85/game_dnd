@@ -58,5 +58,10 @@
   "enter_whispering_woods": [
     { "text_key": "dialogue.enter_whispering_woods.1" },
     { "text_key": "dialogue.enter_whispering_woods.2" }
+  ],
+  "enter_dawn_shrine": [
+    { "text_key": "dialogue.enter_dawn_shrine.1" },
+    { "text_key": "dialogue.enter_dawn_shrine.2" },
+    { "text_key": "dialogue.enter_dawn_shrine.3" }
   ]
 }

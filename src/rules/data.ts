@@ -115,14 +115,19 @@ export interface BiomeDef {
   generator?: GeneratorDef;
   /** Prefix of the ground tile images. */
   tiles: string;
-  particles: 'embers' | 'fireflies';
+  particles: 'embers' | 'fireflies' | 'motes';
+  /** Safe place: a defeated hero wakes up in the last one entered. */
+  hub?: { respawn_key: string };
+  /** What to do here, for places without a key item. */
+  objective_key?: string;
   /** Needed to leave through the far exit. */
   quest_item?: string;
   bgm: string;
-  battle_bgm: string;
-  battle_background: string;
-  condition: EncounterCondition;
-  grass_encounters: { chance: number; pool: PoolEntry[] };
+  /** The fields below are missing where nothing attacks. */
+  battle_bgm?: string;
+  battle_background?: string;
+  condition?: EncounterCondition;
+  grass_encounters?: { chance: number; pool: PoolEntry[] };
 }
 
 export type Legend = Record<string, { tile: string; over?: string; blocked?: boolean; encounters?: boolean }>;
@@ -152,6 +157,10 @@ export interface MapDef {
   /** Arrival from the previous place, and from the next one. */
   start: Spot;
   end: Spot;
+  /** Where a defeated hero wakes up, in safe places. */
+  wake?: Spot;
+  /** Tiles to face in order to rest. */
+  rest?: { x: number; y: number; w: number; h: number };
   exits: ExitDef[];
   /** Tiles that become walkable once the player has a class. */
   gate?: { tile: string; open: string };

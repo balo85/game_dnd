@@ -1,0 +1,48 @@
+{
+  "tile_size": 32,
+  "rows": [
+    "POPOPOP,,POPOPOP",
+    "OPOPOP.,,.POPOPO",
+    "POPOP..,,..POPOP",
+    "OPO.b..,,..b.OPO",
+    "PO.....,,.....OP",
+    "OP..,,,,,,,,..PO",
+    "PO.i,,,,,,,,i.OP",
+    "OP.,,,,,,,,,,.PO",
+    "PO.,,,####,,,.OP",
+    "OP.,,,####,,,.PO",
+    "PO.,,,,,,,,,,.OP",
+    "OP.i,,,,,,,,i.PO",
+    "PO..,,,,,,,,..OP",
+    "OP.....,,.....PO",
+    "PO..b..,,..b..OP",
+    "OP.....,,.....PO",
+    "POP....,,....POP",
+    "OPO....,,....OPO",
+    "POPO...,,...OPOP",
+    "OPOPO..,,..OPOPO",
+    "POPOPO.,,.OPOPOP",
+    "OPOPOPO,,OPOPOPO"
+  ],
+  "legend": {
+    ".": { "tile": "grass" },
+    ",": { "tile": "path" },
+    "#": { "tile": "path", "blocked": true },
+    "P": { "tile": "grass", "over": "forest_pine", "blocked": true },
+    "O": { "tile": "grass", "over": "forest_oak", "blocked": true },
+    "b": { "tile": "grass", "over": "forest_bush", "blocked": true },
+    "i": { "tile": "path", "over": "shrine_pillar", "blocked": true }
+  },
+  "start": { "x": 7, "y": 1, "facing": "down" },
+  "end": { "x": 7, "y": 20, "facing": "up" },
+  "wake": { "x": 7, "y": 10, "facing": "up" },
+  "rest": { "x": 6, "y": 8, "w": 4, "h": 2 },
+  "exits": [
+    { "x": 7, "y": 0, "w": 2, "h": 1, "to": "previous" },
+    { "x": 7, "y": 21, "w": 2, "h": 1, "to": "next" }
+  ],
+  "objects": [{ "key": "shrine_altar", "x": 8, "y": 10 }],
+  "examine": [],
+  "spawns": [],
+  "npcs": []
+}

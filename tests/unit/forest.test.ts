@@ -9,7 +9,7 @@ import { GridMap, pickWeighted, STEP } from '../../src/rules/world';
 
 const read = (f: string) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
 const byId = (f: string) => Object.fromEntries(read(f).map((r: { id: string }) => [r.id, r]));
-const data: GameData = { classes: byId('classes'), items: byId('items'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp };
+const data: GameData = { classes: byId('classes'), items: byId('items'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven'), dawn_shrine: read('maps/dawn_shrine') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp };
 const woods = data.biomes.whispering_woods;
 const SEEDS = 400;
 
@@ -62,7 +62,7 @@ describe('forest generator', () => {
   });
 
   it('meets as many weakened monsters as healthy ones in the grass', () => {
-    const weight = (weak: boolean) => woods.grass_encounters.pool.filter((p) => Boolean(p.weakened) === weak).reduce((n, p) => n + p.weight, 0);
+    const weight = (weak: boolean) => woods.grass_encounters!.pool.filter((p) => Boolean(p.weakened) === weak).reduce((n, p) => n + p.weight, 0);
     expect(weight(true)).toBe(weight(false));
   });
 });
@@ -118,8 +118,8 @@ describe('journey', () => {
       const s = hero(rng, id);
       let alive = true;
       for (let f = 0; f < 3 && alive; f++) {
-        const { monster, weakened } = pickWeighted(woods.grass_encounters.pool, rng);
-        const c = new Combat(playerFighter(cls, gearOf(s, data), s.hp, s.level), monsterFighter(data.monsters[monster], weakened ? woods.condition : HEALTHY), rng, classKit(cls, s.level));
+        const { monster, weakened } = pickWeighted(woods.grass_encounters!.pool, rng);
+        const c = new Combat(playerFighter(cls, gearOf(s, data), s.hp, s.level), monsterFighter(data.monsters[monster], weakened ? woods.condition! : HEALTHY), rng, classKit(cls, s.level));
         c.start();
         while (!c.outcome) {
           const ready = c.options().filter((o) => o.ready);

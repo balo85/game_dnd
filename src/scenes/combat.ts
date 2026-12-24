@@ -45,7 +45,7 @@ export class CombatScene extends BackdropScene {
     const biome = data.biomes[this.session.position.biome];
     if (!this.session.unlockedBestiary.includes(this.monster.id)) this.session.unlockedBestiary.push(this.monster.id);
 
-    this.add.image(0, 0, biome.battle_background).setOrigin(0);
+    this.add.image(0, 0, biome.battle_background!).setOrigin(0);
     this.emitter('embers').setFrequency(140);
     this.sprites = {
       enemy: this.add.image(STAND.enemy.x + 150, STAND.enemy.y, this.monster.id).setOrigin(0.5, 1).setScale(FIGHTER_SCALE),
@@ -53,7 +53,7 @@ export class CombatScene extends BackdropScene {
     };
     for (const side of ['enemy', 'player'] as const) this.tweens.add({ targets: this.sprites[side], x: STAND[side].x, duration: 480, ease: 'Cubic.out' });
 
-    this.combat = new Combat(playerFighter(this.cls, gearOf(this.session, data), this.session.hp, this.session.level), monsterFighter(this.monster, this.request.weakened ? biome.condition : HEALTHY), this.session.rng, classKit(this.cls, this.session.level, this.session.spentPowers));
+    this.combat = new Combat(playerFighter(this.cls, gearOf(this.session, data), this.session.hp, this.session.level), monsterFighter(this.monster, this.request.weakened ? biome.condition! : HEALTHY), this.session.rng, classKit(this.cls, this.session.level, this.session.spentPowers));
     this.shown = { player: { ...this.combat.player }, enemy: { ...this.combat.enemy } };
     this.screen = new CombatScreen(this.ctx, this.session.inventory, hasClass(this.session) ? () => this.combat.options() : null, () => { if (this.pending) this.pending.left = 0; });
     for (const side of ['player', 'enemy'] as const) this.screen.setFighter(side, this.shown[side]);

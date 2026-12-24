@@ -8,7 +8,7 @@ watchProblems();
 
 const read = (f: string) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
 const byId = (f: string) => Object.fromEntries(read(f).map((r: { id: string }) => [r.id, r]));
-const data = { classes: byId('classes'), items: byId('items'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp } as GameData;
+const data = { classes: byId('classes'), items: byId('items'), monsters: byId('monsters'), biomes: byId('biomes'), maps: { oakhaven: read('maps/oakhaven'), dawn_shrine: read('maps/dawn_shrine') }, dialogue: read('dialogue'), places: read('world_map'), levels: read('levels').xp } as GameData;
 
 /** The map that `?step=4&seed=N` opens. */
 function forest(seed: number, classId = 'warrior', level = 4) {
@@ -76,11 +76,14 @@ test('find the emblem, open the exit, come back to a new wood', async ({ page },
   expect(done).toBe(true);
 
   await press(page, 'down');
-  const chapter = page.getByRole('dialog', { name: /completato/ });
-  await expect(chapter).toBeVisible();
-  await page.waitForTimeout(200);
-  await shot(page, info, 'chapter');
-  await chapter.getByRole('button', { name: 'Rientra nel bosco' }).click();
+  await expect(message(page)).toContainText('Il bosco si apre');
+  expect(await biome(page)).toBe('dawn_shrine');
+  await dismissMessages(page);
+  await page.keyboard.press('m');
+  await page.locator('.screen-modal').getByRole('button', { name: 'Mappa', exact: true }).click();
+  await page.getByRole('button', { name: 'Bosco dei Sussurri' }).click();
+  await expect(page.getByRole('dialog', { name: 'Mappa del mondo' })).toContainText('Completato');
+  await page.getByRole('button', { name: 'Viaggia qui' }).click();
   await expect(world(page)).toContainText('Zona completata');
   expect(await biome(page)).toBe('whispering_woods');
   await expect(world(page)).toHaveAttribute('data-y', '1');

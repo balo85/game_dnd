@@ -58,7 +58,7 @@ export interface Session {
 export function createSession(data: GameData, rng: Rng = Math.random): Session {
   const cls = data.classes.commoner;
   const biome = data.biomes.village_outskirts;
-  const start: Position = { biome: biome.id, ...data.maps[biome.map!].start };
+  const start: Position = { biome: biome.id, ...data.maps[biome.map!].wake! };
   return {
     mode: 'guest', rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, equipment: { ...cls.equipment },
     position: { ...start }, lastSafeHub: { ...start }, generated: null, spentPowers: [], questItems: [], completedBiomes: [], visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
@@ -115,7 +115,23 @@ export function travel(s: Session, data: GameData, biomeId: string, arrival: 'st
   const found = s.completedBiomes.includes(biomeId) || (item !== undefined && s.questItems.includes(item));
   s.spentPowers = [];
   s.generated = generator ? generateMap(generator, s.rng, found ? null : (item ?? null)) : null;
-  s.position = { biome: biomeId, ...(s.generated ?? data.maps[biome.map!])[arrival] };
+  const map = s.generated ?? data.maps[biome.map!];
+  s.position = { biome: biomeId, ...map[arrival] };
+  if (!biome.hub) return;
+  s.lastSafeHub = { biome: biomeId, ...map.wake! };
+  discoverNext(s, data);
+}
+
+/** A rest in a safe place brings back hit points and every ability. */
+export function rest(s: Session, data: GameData): void {
+  s.hp = maxHp(s, data);
+  s.spentPowers = [];
+}
+
+/** Why the player cannot travel to a known place from the map, or null. */
+export function travelBlock(s: Session, placeId: string): 'here' | 'unvisited' | null {
+  if (placeId === s.position.biome) return 'here';
+  return s.visited.includes(placeId) ? null : 'unvisited';
 }
 
 /** True when the far exit of the current biome is still closed. */

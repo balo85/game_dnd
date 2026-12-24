@@ -14,6 +14,8 @@
         { "monster": "goblin_scavenger", "weight": 1, "weakened": true }
       ]
     },
+    "hub": { "respawn_key": "world.respawn_village" },
+    "objective_key": "ui.hud.objective_woods",
     "tiles": "",
     "particles": "embers"
   },
@@ -69,5 +71,15 @@
         { "monster": "wolf", "weight": 1 }
       ]
     }
+  },
+  {
+    "id": "dawn_shrine",
+    "name_key": "biome.dawn_shrine.name",
+    "map": "dawn_shrine",
+    "hub": { "respawn_key": "world.respawn_shrine" },
+    "objective_key": "ui.hud.objective_shrine",
+    "tiles": "shrine_",
+    "particles": "motes",
+    "bgm": "shrine"
   }
 ]

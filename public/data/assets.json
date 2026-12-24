@@ -62,7 +62,18 @@
     "forest_rock": "assets/tiles/forest/rock.png",
     "battle_forest": "assets/tiles/forest/battle.png",
     "sunwood_emblem": "assets/sprites/items/sunwood_emblem.png",
-    "icon_wounded": "assets/ui/icon_wounded.png"
+    "icon_wounded": "assets/ui/icon_wounded.png",
+    "shrine_grass_1": "assets/tiles/forest/grass_1.png",
+    "shrine_grass_2": "assets/tiles/forest/grass_2.png",
+    "shrine_grass_3": "assets/tiles/forest/grass_3.png",
+    "shrine_edge_n": "assets/tiles/forest/edge_n.png",
+    "shrine_edge_e": "assets/tiles/forest/edge_e.png",
+    "shrine_edge_s": "assets/tiles/forest/edge_s.png",
+    "shrine_edge_w": "assets/tiles/forest/edge_w.png",
+    "shrine_path_1": "assets/tiles/shrine/path_1.png",
+    "shrine_path_2": "assets/tiles/shrine/path_2.png",
+    "shrine_pillar": "assets/tiles/shrine/pillar.png",
+    "shrine_altar": "assets/tiles/shrine/altar.png"
   },
   "sheets": {
     "portal": {
@@ -117,7 +128,8 @@
     "prologue": "assets/audio/music/theme_prologue",
     "battle": "assets/audio/music/theme_battle",
     "victory": "assets/audio/music/theme_victory",
-    "forest": "assets/audio/music/theme_forest"
+    "forest": "assets/audio/music/theme_forest",
+    "shrine": "assets/audio/music/theme_shrine"
   },
   "sfx": {
     "ui_move": "assets/audio/sfx/ui_move.wav",

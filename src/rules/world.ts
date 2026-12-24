@@ -4,6 +4,8 @@ import type { Rng } from './dice';
 
 export const STEP: Record<Direction, readonly [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
+const within = (r: { x: number; y: number; w: number; h: number }, x: number, y: number): boolean => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
+
 /** Read-only questions about a map's tiles. */
 export class GridMap {
   readonly def: MapDef;
@@ -29,16 +31,21 @@ export class GridMap {
   }
 
   exitAt(x: number, y: number): ExitDef | undefined {
-    return this.def.exits.find((e) => x >= e.x && x < e.x + e.w && y >= e.y && y < e.y + e.h);
+    return this.def.exits.find((e) => within(e, x, y));
   }
 
   examineAt(x: number, y: number): string | undefined {
-    return this.def.examine.find((e) => x >= e.x && x < e.x + e.w && y >= e.y && y < e.y + e.h)?.text_key;
+    return this.def.examine.find((e) => within(e, x, y))?.text_key;
+  }
+
+  restsAt(x: number, y: number): boolean {
+    return this.def.rest !== undefined && within(this.def.rest, x, y);
   }
 }
 
 /** Monster met on a tall-grass step, or null. */
 export function rollGrassEncounter(biome: BiomeDef, rng: Rng): PoolEntry | null {
+  if (!biome.grass_encounters) return null;
   const { chance, pool } = biome.grass_encounters;
   if (rng() >= chance) return null;
   return pickWeighted(pool, rng);

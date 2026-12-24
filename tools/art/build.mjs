@@ -7,6 +7,7 @@ import * as W from './world.mjs';
 import * as H from './heroes.mjs';
 import * as M from './map.mjs';
 import * as R from './forest.mjs';
+import * as D from './shrine.mjs';
 
 const out = (img, file) => img.save(`public/assets/${file}.png`);
 
@@ -51,3 +52,5 @@ for (const side of ['n', 'e', 's', 'w']) out(R.edge(side), `tiles/forest/edge_${
 for (const k of ['fern', 'pine', 'oak', 'bush', 'stump', 'mushrooms', 'rock', 'battle']) out(R[k](), `tiles/forest/${k}`);
 out(R.boar(), 'sprites/monsters/wild_boar'); out(R.emblem(), 'sprites/items/sunwood_emblem');
 out(R.wounded(), 'ui/icon_wounded');
+for (const n of [1, 2]) out(D.floor(n), `tiles/shrine/path_${n}`);
+for (const k of ['pillar', 'altar']) out(D[k](), `tiles/shrine/${k}`);

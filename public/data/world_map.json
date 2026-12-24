@@ -1,6 +1,7 @@
 [
   {"id": "village_outskirts", "name_key": "biome.village_outskirts.name", "x": 40, "y": 168},
   {"id": "whispering_woods", "name_key": "biome.whispering_woods.name", "x": 112, "y": 162},
+  {"id": "dawn_shrine", "name_key": "biome.dawn_shrine.name", "x": 149, "y": 142},
   {"id": "sunlit_meadows", "name_key": "biome.sunlit_meadows.name", "x": 186, "y": 170},
   {"id": "mire_of_sighs", "name_key": "biome.mire_of_sighs.name", "x": 262, "y": 160},
   {"id": "cursed_graveyard", "name_key": "biome.cursed_graveyard.name", "x": 284, "y": 104},

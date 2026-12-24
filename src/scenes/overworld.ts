@@ -1,5 +1,5 @@
 import type { Direction } from '../core/input';
-import { chooseClass, completeBiome, currentMap, currentSession, exitLocked, hasClass, neighbour, travel, type Session } from '../core/session';
+import { chooseClass, completeBiome, currentMap, currentSession, exitLocked, hasClass, neighbour, rest, travel, type Session } from '../core/session';
 import type { BiomeDef, ExitDef, Line, MapDef, NpcDef } from '../rules/data';
 import { GridMap, rollGrassEncounter, STEP } from '../rules/world';
 import { ClassSelectScreen } from '../ui/class-select';
@@ -58,11 +58,12 @@ export class OverworldScene extends GameScene {
 
     const { tile_size: size } = this.map.def;
     this.cameras.main.setBounds(0, 0, this.map.width * size, this.map.height * size).startFollow(this.hero, true).fadeIn(300);
-    if (!this.calm) this.emitter(this.biome.particles, this.biome.particles === 'fireflies' ? { y: { min: 0, max: this.scale.height } } : {}).setScrollFactor(0).setDepth(5000).setFrequency(this.biome.particles === 'embers' ? 160 : 220);
+    if (!this.calm) this.emitter(this.biome.particles, this.biome.particles === 'embers' ? {} : { x: { min: 0, max: 360 }, y: { min: 0, max: this.scale.height } }).setScrollFactor(0).setDepth(5000).setFrequency(this.biome.particles === 'embers' ? 160 : 220);
 
     this.hud = new WorldScreen(this.ctx, {
       onDirection: (d) => { this.queued = d; },
       onInteract: () => this.interact(),
+      onTravel: (id) => this.goTo(id, 'start'),
       onQuit: () => this.scene.start('title'),
       setPaused: (paused) => (paused ? this.scene.pause() : this.scene.resume()),
     });
@@ -92,7 +93,7 @@ export class OverworldScene extends GameScene {
       this.ctx.ui.push(new MessageScreen(this.ctx, ['world.intro.1', 'world.intro.2', 'world.intro.3'].map((text_key) => ({ text_key })), () => this.greet()));
     } else if (s.justRespawned) {
       s.justRespawned = false;
-      this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key: 'world.respawn' }]));
+      this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key: this.biome.hub!.respawn_key }]));
     } else if (!s.visited.includes(this.biome.id)) {
       s.visited.push(this.biome.id);
       this.ctx.ui.push(new MessageScreen(this.ctx, this.ctx.data.dialogue[`enter_${this.biome.id}`]));
@@ -116,12 +117,12 @@ export class OverworldScene extends GameScene {
       this.startCombat(roamer, roamer.spawnId);
       return;
     }
-    const locked = this.map.exitAt(x, y)?.to === 'next' && !this.map.blocked(x, y) && exitLocked(this.session, this.ctx.data);
-    if (locked || this.map.blocked(x, y) || this.npcAt(x, y)) {
+    const barrier = this.barrier(x, y);
+    if (barrier || this.map.blocked(x, y) || this.npcAt(x, y)) {
       this.hero.anims.stop();
       this.hero.setFrame(this.idleFrame(direction));
       this.hud.refresh(this.session);
-      if (locked) this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key: 'world.exit_locked' }]));
+      if (barrier) this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key: barrier }]));
       return;
     }
     this.moving = true;
@@ -183,27 +184,47 @@ export class OverworldScene extends GameScene {
 
   // --- Travel ---
 
-  private leaveThrough(exit: ExitDef): void {
-    const { data, ui } = this.ctx;
-    const from = this.biome.id;
-    const to = neighbour(this.session, data, exit.to)!;
-    this.leaving = true;
-    this.hero.anims.stop();
-    if (exit.to === 'next' && this.biome.quest_item) completeBiome(this.session, data);
-    if (data.biomes[to]) {
-      this.goTo(to, exit.to === 'next' ? 'start' : 'end');
-      return;
+  private leaveThrough({ to }: ExitDef): void {
+    const { data, audio } = this.ctx;
+    if (to === 'next' && this.biome.quest_item && !this.session.completedBiomes.includes(this.biome.id)) {
+      completeBiome(this.session, data);
+      audio.playSfx('level_up');
     }
-    this.ctx.audio.playSfx('level_up');
-    this.hud.refresh(this.session);
-    ui.push(new DialogScreen(this.ctx, {
-      title: 'ui.chapter.title', params: { biome: t(this.biome.name_key) }, body: 'ui.chapter.body', confirm: 'ui.chapter.again', cancel: 'ui.chapter.village',
-      onConfirm: () => this.goTo(from, 'start'),
-      onCancel: () => this.goTo(neighbour(this.session, data, 'previous')!, 'end'),
-    }));
+    this.goTo(neighbour(this.session, data, to)!, to === 'next' ? 'start' : 'end');
+  }
+
+  /** Text of what closes the way out, or null when it is open. */
+  private barrier(x: number, y: number): string | null {
+    const { data } = this.ctx;
+    if (this.map.blocked(x, y) || this.map.exitAt(x, y)?.to !== 'next') return null;
+    if (exitLocked(this.session, data)) return 'world.exit_locked';
+    return data.biomes[neighbour(this.session, data, 'next')!] ? null : 'world.road_closed';
+  }
+
+  private askToRest(): void {
+    this.ctx.ui.push(new DialogScreen(this.ctx, { title: 'ui.rest.title', body: 'ui.rest.body', confirm: 'ui.rest.confirm', cancel: 'ui.common.cancel', onConfirm: () => this.rest() }));
+  }
+
+  private rest(): void {
+    const cam = this.cameras.main;
+    const { speed } = this.ctx.settings.value;
+    this.leaving = true;
+    cam.once('camerafadeoutcomplete', () => {
+      rest(this.session, this.ctx.data);
+      this.ctx.audio.playSfx('heal');
+      this.hud.refresh(this.session);
+      cam.once('camerafadeincomplete', () => {
+        this.leaving = false;
+        this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key: 'world.rested' }]));
+      });
+      cam.fadeIn(700 / speed);
+    });
+    cam.fadeOut(700 / speed);
   }
 
   private goTo(biome: string, arrival: 'start' | 'end'): void {
+    this.leaving = true;
+    this.hero.anims.stop();
     const cam = this.cameras.main;
     cam.once('camerafadeoutcomplete', () => {
       travel(this.session, this.ctx.data, biome, arrival);
@@ -223,6 +244,10 @@ export class OverworldScene extends GameScene {
     }
     if (this.npcAt(x + dx, y + dy)) {
       this.talkToElder();
+      return;
+    }
+    if (this.map.restsAt(x + dx, y + dy)) {
+      this.askToRest();
       return;
     }
     // Only solid things have a description: an open gate has none.
@@ -252,7 +277,7 @@ export class OverworldScene extends GameScene {
     this.leaving = true;
     this.hero.anims.stop();
     this.ctx.audio.playSfx('encounter');
-    this.ctx.audio.playMusic(this.biome.battle_bgm);
+    this.ctx.audio.playMusic(this.biome.battle_bgm!);
     const cam = this.cameras.main;
     const speed = this.ctx.settings.value.speed;
     if (!this.calm) cam.flash(180 / speed, 255, 240, 220);
@@ -366,6 +391,11 @@ export class OverworldScene extends GameScene {
       const over = this.add.image((x + 0.5) * size, bottom, cell.over).setOrigin(0.5, 1).setDepth(cell.blocked ? ENTITY_DEPTH + bottom - 4 : 2);
       // The lower blades cover the feet of whoever stands in the grass.
       if (cell.encounters) this.add.image(over.x, bottom, cell.over).setOrigin(0.5, 1).setCrop(0, 19, size, 13).setDepth(ENTITY_DEPTH + bottom);
+    }
+    if (map.def.rest) {
+      const { x, y, w } = map.def.rest;
+      const glow = this.add.image((x + w / 2) * size, (y - 1) * size, 'glow_warm').setBlendMode('ADD').setAlpha(0.5).setDepth(ENTITY_DEPTH + y * size);
+      if (!this.calm) this.tweens.add({ targets: glow, alpha: 0.25, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
     for (const o of objects) {
       const s = this.add.sprite(o.x * size, o.y * size, o.key).setOrigin(0.5, 1).setDepth(ENTITY_DEPTH + o.y * size - 4);

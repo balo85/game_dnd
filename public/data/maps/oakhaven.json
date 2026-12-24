@@ -87,6 +87,7 @@
   "npcs": [
     { "id": "elder_aldous", "name_key": "npc.elder_aldous.name", "sprite": "elder_aldous", "x": 13, "y": 6, "min_level": 1 }
   ],
+  "wake": { "x": 13, "y": 14, "facing": "down" },
   "end": { "x": 13, "y": 24, "facing": "up" },
   "gate": { "tile": "c", "open": "," },
   "exits": [{ "x": 11, "y": 26, "w": 4, "h": 1, "to": "next" }]

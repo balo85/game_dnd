@@ -112,8 +112,8 @@ test('map and bestiary fill in as the hero progresses', async ({ page }, info) =
   }
   const map = dialog(page, 'Mappa del mondo');
   await expect(map).toContainText('Dintorni di Poggioquercia');
-  await expect(map).toContainText('Le nubi nascondono 9 luoghi');
-  await expect(map.locator('.fog')).toHaveCount(9);
+  await expect(map).toContainText('Le nubi nascondono 10 luoghi');
+  await expect(map.locator('.fog')).toHaveCount(10);
   await page.waitForTimeout(150);
   await shot(page, info, 'map');
   await page.keyboard.press('Escape');
