@@ -11,7 +11,7 @@ const grid = { legend: village.legend, rows: village.rows.map((r, y) => [...r].m
 const dialog = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true });
 const bench = (page: Page) => dialog(page, 'Banco da lavoro');
 const brew = (page: Page) => page.locator('.screen-brew');
-const result = (page: Page) => page.locator('.brew-result');
+const result = (page: Page) => page.locator('.work-result');
 
 /** Slow computers need several real seconds for one second of simulated clock. */
 const TIMED = 120_000;
@@ -26,7 +26,7 @@ async function arrive(page: Page): Promise<void> {
 /** Distance from the needle to the middle of the green zone, and how much is cooked. */
 const gauge = (page: Page) => brew(page).evaluate((el) => {
   const left = (sel: string, key: 'left' | 'width') => parseFloat(el.querySelector<HTMLElement>(sel)!.style[key]) / 100;
-  return { gap: left('.zone', 'left') + left('.zone', 'width') / 2 - left('.needle', 'left'), held: left('.brew-progress i', 'width') * 100 };
+  return { gap: left('.zone', 'left') + left('.zone', 'width') / 2 - left('.needle', 'left'), held: left('.work-progress i', 'width') * 100 };
 });
 
 async function start(page: Page, potion: RegExp, title: string): Promise<void> {
@@ -79,7 +79,7 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
   await page.mouse.up();
   await page.clock.resume();
   await expect(result(page)).toContainText(/Standard|Capolavoro!/);
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(500);
   await shot(page, info, 'good');
   await page.keyboard.press('Enter');
   await expect(bench(page)).toContainText('Erba rossa 5/1 · Acqua pura 4/1');
@@ -114,7 +114,7 @@ test('brew with the keyboard, then give up a potion', async ({ page }, info) => 
   }
   await page.clock.resume();
   await expect(result(page)).toBeVisible();
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(500);
   await shot(page, info, 'result');
   await page.getByRole('button', { name: 'Continua' }).click();
   await page.setViewportSize(size);
@@ -130,7 +130,7 @@ test('brew with the keyboard, then give up a potion', async ({ page }, info) => 
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
-  await expect(dialog(page, 'Lasciare la pozione?')).toBeVisible();
+  await expect(dialog(page, 'Lasciare il lavoro?')).toBeVisible();
   await page.getByRole('button', { name: 'Lascia', exact: true }).click();
   await expect(bench(page)).toContainText('Erba rossa 2/1');
 });
@@ -151,7 +151,7 @@ test('stirring too fast burns the potion', async ({ page }, info) => {
   }
   await page.clock.resume();
   await expect(result(page)).toContainText('La pozione è bruciata. Ingredienti persi.');
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(500);
   await shot(page, info, 'ruined');
   await page.keyboard.press('Enter');
   await expect(bench(page)).toContainText('Erba rossa 5/1 · Acqua pura 4/1');

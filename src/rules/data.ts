@@ -87,12 +87,18 @@ export interface MonsterDef {
 export interface ItemDef {
   id: string;
   name_key: string;
-  type: 'weapon' | 'armor' | 'backpack' | 'consumable' | 'quest' | 'currency' | 'material';
+  type: 'weapon' | 'armor' | 'backpack' | 'consumable' | 'quest' | 'currency' | 'material' | 'focus' | 'accessory';
   /** Image key. */
   sprite?: string;
   slot?: Slot;
   /** Armor class of worn armor, with the most Dexterity it lets through. */
   armor?: { base: number; dex_cap: number };
+  /** Armor class added by a cap or a ring, on top of the armor. */
+  ac_bonus?: number;
+  /** Added to the roll to flee. */
+  flee_bonus?: number;
+  /** Added to attack and damage rolls of spells. */
+  spell_bonus?: number;
   ability?: Ability;
   damage_dice?: string;
   damage_type?: string;
@@ -119,13 +125,18 @@ export interface RecipeDef {
   id: string;
   result_item_id: string;
   category: string;
-  minigame_type: 'alchemy';
+  minigame_type: 'alchemy' | 'tailoring' | 'forging';
+  /** Outline to sew, for tailoring. */
+  pattern?: string;
   ingredients: { item_id: string; qty: number }[];
   /** Major items have a harder minigame. */
   tier: 'minor' | 'major';
   difficulty: number;
   time_limit_sec: number;
 }
+
+/** A closed outline, where 1 is the width of the cloth. */
+export interface PatternDef { id: string; points: [number, number][] }
 
 /** Something on the map that yields materials once per visit. */
 export interface NodeDef {

@@ -32,5 +32,14 @@
   {"id": "flint", "name_key": "item.flint.name", "type": "material", "price": 1, "stack": 10, "sprite": "flint"},
   {"id": "wood", "name_key": "item.wood.name", "type": "material", "price": 1, "stack": 10, "sprite": "wood"},
   {"id": "whispering_wood", "name_key": "item.whispering_wood.name", "type": "material", "price": 2, "stack": 10, "sprite": "whispering_wood"},
-  {"id": "rusty_dagger", "name_key": "item.rusty_dagger.name", "type": "weapon", "slot": "weapon", "ability": "dex", "damage_dice": "1d4", "damage_type": "physical", "price": 1, "sprite": "rusty_dagger"}
+  {"id": "rusty_dagger", "name_key": "item.rusty_dagger.name", "type": "weapon", "slot": "weapon", "ability": "dex", "damage_dice": "1d4", "damage_type": "physical", "price": 1, "sprite": "rusty_dagger"},
+  {"id": "leather_armor", "name_key": "item.leather_armor.name", "type": "armor", "slot": "chest", "armor": {"base": 11, "dex_cap": 10}, "classes": ["warrior", "cleric"], "price": 2, "sprite": "leather_armor"},
+  {"id": "leather_cap", "name_key": "item.leather_cap.name", "type": "armor", "slot": "head", "ac_bonus": 1, "price": 3, "sprite": "leather_cap"},
+  {"id": "leather_boots", "name_key": "item.leather_boots.name", "type": "armor", "slot": "boots", "flee_bonus": 2, "price": 3, "sprite": "leather_boots"},
+  {"id": "travelers_backpack", "name_key": "item.travelers_backpack.name", "type": "backpack", "slot": "backpack", "slots": 8, "price": 12, "sprite": "travelers_backpack"},
+  {"id": "iron_shortsword", "name_key": "item.iron_shortsword.name", "type": "weapon", "slot": "weapon", "ability": "dex", "damage_dice": "1d6", "damage_type": "physical", "price": 2, "sprite": "iron_shortsword"},
+  {"id": "oak_wand", "name_key": "item.oak_wand.name", "type": "focus", "slot": "weapon", "ability": "str", "damage_dice": "1d4", "damage_type": "physical", "spell_bonus": 1, "classes": ["wizard"], "price": 10, "sprite": "oak_wand"},
+  {"id": "sun_talisman", "name_key": "item.sun_talisman.name", "type": "focus", "slot": "weapon", "ability": "str", "damage_dice": "1d4", "damage_type": "physical", "spell_bonus": 1, "classes": ["cleric"], "price": 10, "sprite": "sun_talisman"},
+  {"id": "protection_ring", "name_key": "item.protection_ring.name", "type": "accessory", "slot": "ring", "ac_bonus": 1, "price": 12, "sprite": "protection_ring"},
+  {"id": "arcane_dust", "name_key": "item.arcane_dust.name", "type": "material", "stack": 10, "price": 5, "sprite": "arcane_dust"}
 ]

@@ -25,5 +25,174 @@
     "tier": "major",
     "difficulty": 2,
     "time_limit_sec": 13
+  },
+  {
+    "id": "recipe_leather_armor",
+    "result_item_id": "leather_armor",
+    "category": "armor",
+    "minigame_type": "tailoring",
+    "pattern": "jerkin",
+    "ingredients": [
+      { "item_id": "wolf_pelt", "qty": 4 },
+      { "item_id": "boar_hide", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 12
+  },
+  {
+    "id": "recipe_leather_cap",
+    "result_item_id": "leather_cap",
+    "category": "armor",
+    "minigame_type": "tailoring",
+    "pattern": "cap",
+    "ingredients": [
+      { "item_id": "wolf_pelt", "qty": 1 },
+      { "item_id": "leather_strip", "qty": 2 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 12
+  },
+  {
+    "id": "recipe_leather_boots",
+    "result_item_id": "leather_boots",
+    "category": "armor",
+    "minigame_type": "tailoring",
+    "pattern": "boot",
+    "ingredients": [
+      { "item_id": "boar_hide", "qty": 1 },
+      { "item_id": "leather_strip", "qty": 2 },
+      { "item_id": "goblin_rag", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 12
+  },
+  {
+    "id": "recipe_travelers_backpack",
+    "result_item_id": "travelers_backpack",
+    "category": "backpack",
+    "minigame_type": "tailoring",
+    "pattern": "bag",
+    "ingredients": [
+      { "item_id": "boar_hide", "qty": 2 },
+      { "item_id": "wolf_pelt", "qty": 1 },
+      { "item_id": "leather_strip", "qty": 2 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 12
+  },
+  {
+    "id": "recipe_adventurers_pack",
+    "result_item_id": "adventurers_pack",
+    "category": "backpack",
+    "minigame_type": "tailoring",
+    "pattern": "pack",
+    "ingredients": [
+      { "item_id": "boar_hide", "qty": 5 },
+      { "item_id": "leather_strip", "qty": 4 },
+      { "item_id": "goblin_rag", "qty": 2 }
+    ],
+    "tier": "major",
+    "difficulty": 2,
+    "time_limit_sec": 12
+  },
+  {
+    "id": "recipe_oak_wand",
+    "result_item_id": "oak_wand",
+    "category": "focus",
+    "minigame_type": "tailoring",
+    "pattern": "rune",
+    "ingredients": [
+      { "item_id": "whispering_wood", "qty": 2 },
+      { "item_id": "arcane_dust", "qty": 1 }
+    ],
+    "tier": "major",
+    "difficulty": 2,
+    "time_limit_sec": 12
+  },
+  {
+    "id": "recipe_dagger",
+    "result_item_id": "dagger",
+    "category": "weapon",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 1 },
+      { "item_id": "flint", "qty": 1 },
+      { "item_id": "wood", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 15
+  },
+  {
+    "id": "recipe_iron_shortsword",
+    "result_item_id": "iron_shortsword",
+    "category": "weapon",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 3 },
+      { "item_id": "wood", "qty": 1 },
+      { "item_id": "leather_strip", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 15
+  },
+  {
+    "id": "recipe_greatsword",
+    "result_item_id": "greatsword",
+    "category": "weapon",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 6 },
+      { "item_id": "wood", "qty": 1 },
+      { "item_id": "leather_strip", "qty": 2 }
+    ],
+    "tier": "major",
+    "difficulty": 2,
+    "time_limit_sec": 13
+  },
+  {
+    "id": "recipe_scale_mail",
+    "result_item_id": "scale_mail",
+    "category": "armor",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 5 },
+      { "item_id": "leather_strip", "qty": 3 }
+    ],
+    "tier": "major",
+    "difficulty": 2,
+    "time_limit_sec": 13
+  },
+  {
+    "id": "recipe_sun_talisman",
+    "result_item_id": "sun_talisman",
+    "category": "focus",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 2 },
+      { "item_id": "arcane_dust", "qty": 1 }
+    ],
+    "tier": "major",
+    "difficulty": 2,
+    "time_limit_sec": 13
+  },
+  {
+    "id": "recipe_protection_ring",
+    "result_item_id": "protection_ring",
+    "category": "focus",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 1 },
+      { "item_id": "flint", "qty": 1 },
+      { "item_id": "arcane_dust", "qty": 1 }
+    ],
+    "tier": "major",
+    "difficulty": 2,
+    "time_limit_sec": 13
   }
 ]

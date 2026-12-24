@@ -8,6 +8,7 @@ import { GridMap } from '../../src/rules/world';
 import { data } from './data';
 
 const recipes = Object.values(data.recipes);
+const potions = recipes.filter((r) => r.minigame_type === 'alchemy');
 const minor = data.recipes.recipe_minor_healing_potion;
 
 function hero(id = 'warrior'): Session {
@@ -48,7 +49,7 @@ describe('gathering', () => {
     }
   });
 
-  it('offers in the first two biomes everything the recipes need', () => {
+  it('offers in the open biomes everything the recipes need', () => {
     const s = hero();
     const found = new Set<string>();
     const visit = (map = currentMap(s, data)) => {
@@ -61,6 +62,9 @@ describe('gathering', () => {
     visit();
     travel(s, data, 'whispering_woods');
     visit();
+    travel(s, data, 'sunlit_meadows');
+    visit();
+    for (const m of Object.values(data.monsters)) for (const l of m.loot_table) found.add(l.item_id);
     for (const i of recipes.flatMap((r) => r.ingredients)) expect(found, i.item_id).toContain(i.item_id);
   });
 
@@ -100,7 +104,7 @@ describe('gathering', () => {
 
 describe('potion minigame', () => {
   it('rewards who follows the zone, at every difficulty and frame rate', () => {
-    for (const r of recipes) for (const phase of PHASES) for (const dt of [1 / 120, 1 / 60, 1 / 30]) {
+    for (const r of potions) for (const phase of PHASES) for (const dt of [1 / 120, 1 / 60, 1 / 30]) {
       const brew = play(r, skilled, dt, phase);
       expect(brew.held).toBe(HOLD_SECONDS);
       expect(brew.ruined).toBe(false);
@@ -109,7 +113,7 @@ describe('potion minigame', () => {
   });
 
   it('can give a good potion with the button alone', () => {
-    for (const r of recipes) for (const phase of PHASES) {
+    for (const r of potions) for (const phase of PHASES) {
       let wait = 0;
       // At most six presses per second.
       const brew = play(r, (b) => (wait-- <= 0 && b.temperature < (b.zone.from + b.zone.to) / 2 ? ((wait = 9), 0.2 * 60) : 0), 1 / 60, phase);
@@ -136,14 +140,14 @@ describe('potion minigame', () => {
   });
 
   it('never rewards a steady pace on a moving zone', () => {
-    for (const r of recipes.filter((x) => x.tier === 'major')) for (const phase of PHASES) for (const pace of [0.8, 0.9, 1, 1.1]) {
+    for (const r of potions.filter((x) => x.tier === 'major')) for (const phase of PHASES) for (const pace of [0.8, 0.9, 1, 1.1]) {
       const brew = play(r, () => pace, 1 / 60, phase);
       expect(brew.ruined || qualityOf(brew.score) === 'flawed', `${r.id} ${phase} ${pace}`).toBe(true);
     }
   });
 
   it('is ruined by idle and by frantic hands', () => {
-    for (const r of recipes) for (const phase of PHASES) {
+    for (const r of potions) for (const phase of PHASES) {
       const raw = play(r, () => 0, 1 / 60, phase);
       expect(raw).toMatchObject({ ruined: true, burn: 0, timeLeft: 0 });
       const burnt = play(r, () => 4, 1 / 60, phase);
