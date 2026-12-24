@@ -19,6 +19,10 @@ export function watchProblems(): void {
 }
 
 export const shot = (page: Page, info: TestInfo, name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
+/** Stops the game clock, which must be installed before the page loads. From then on time moves only with `page.clock.runFor`, so a slow machine plays like a fast one. */
+export async function stopTime(page: Page): Promise<void> {
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+}
 export const world = (page: Page) => page.locator('.screen-world');
 export const combat = (page: Page) => page.locator('.screen-combat');
 export const press = (page: Page, dir: Dir) => page.keyboard.press(KEYS[dir], { delay: 50 });

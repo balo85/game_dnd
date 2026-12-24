@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { stopTime } from './helpers';
 
 let problems: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -154,27 +155,29 @@ test.describe('desktop only', () => {
   });
 
   test('2x types the story twice as fast', async ({ page }) => {
-    // Characters per second, timed inside the page on animation frames.
-    const typingRate = () => page.evaluate(() => new Promise<number>((resolve) => {
-      const shown = document.querySelector('.story-box p span')!;
-      const count = () => shown.textContent!.length;
-      const from = { n: count(), t: performance.now() };
-      const step = () => {
-        const n = count() - from.n;
-        if (n >= 30) resolve((n / (performance.now() - from.t)) * 1000);
-        else requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }));
+    await page.clock.install();
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Gioca come Ospite' })).toBeVisible();
+    const typed = async () => (await page.locator('.story-box p span').first().textContent())!.length;
+    /** Characters typed in 600 ms of game clock. */
+    const typingRate = async () => {
+      await page.clock.runFor(100);
+      const from = await typed();
+      await page.clock.runFor(600);
+      return (await typed()) - from;
+    };
     await page.keyboard.press('Enter');
+    await stopTime(page);
     await page.keyboard.press('Enter');
-    await expect(page.locator('.screen-story')).toBeVisible();
+    for (let i = 0; i < 50 && !(await page.locator('.story-box').count()); i++) await page.clock.runFor(100);
     const slow = await typingRate();
+    await page.clock.runFor(10_000);
     await expect(page.locator('.story-box.complete')).toBeVisible();
     await page.keyboard.press('f');
     await expect(page.getByTestId('speed')).toHaveAttribute('data-speed', '2');
     await page.keyboard.press('Enter');
     const fast = await typingRate();
+    expect(slow).toBeGreaterThan(0);
     expect(fast / slow).toBeGreaterThan(1.7);
     expect(fast / slow).toBeLessThan(2.3);
   });

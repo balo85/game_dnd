@@ -8,6 +8,7 @@ This document defines the mandatory implementation sequence for building the gam
 * **One Step at a Time:** Development **must** proceed strictly one step at a time (Steps 1 through 12). Do **not** batch multiple steps or preemptively build later milestones.
 * **Mandatory Halt:** Immediately after completing a single step, the agent **must stop**, summarize what was implemented and changed, list how to test/verify the step (mobile portrait + desktop browser), and **wait for explicit user approval** before starting the next step.
 * **Regression Discipline:** Before marking a step complete, verify that all previously completed steps still compile, load, and remain playable without breaking JSON schemas, i18n keys, or dual-device input handling.
+* **Browser Tests:** Before writing or changing a browser test, read `browser_test_guidelines.md`. An unstable test blocks the release.
 
 ---
 

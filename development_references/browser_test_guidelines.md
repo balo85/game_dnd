@@ -1,0 +1,66 @@
+# Browser test guidelines
+
+The **Publish** workflow runs every browser test on GitHub before it publishes the game. One failed test stops the release, so a test must give the same result on a fast computer and on a slow one.
+
+GitHub runners have few CPUs and no graphics card. Frames are skipped there, and a step that takes 50 ms on a laptop can take much longer.
+
+## Rules
+
+- **Never wait for a random event.** `?seed=N` fixes dice, grass encounters and generated maps. Wandering monsters use `Math.random`, so the seed does not control them. To start a fight, walk in tall grass, as `meetRat` does in `tests/e2e/step2.spec.ts`.
+- **Never measure real time.** Do not use `Date.now()`, `performance.now()` or `waitForTimeout` to check a speed or to play a timed minigame. Use the simulated clock described below.
+- **Wait for a state, not for a delay.** Use `await expect(locator).toBeVisible()` or a similar check. A fixed delay is fine only before a screenshot.
+- **Give long walks and fights their own limit.** Call `test.setTimeout(...)` when a test crosses a map or plays several fights. The default limit is 30 seconds. The simulated clock also needs a longer limit, because a slow computer spends several real seconds on one simulated second.
+- **Do not hide an unstable test.** Find the cause before adding retries, longer limits or looser checks.
+
+## Simulated clock
+
+Use it for typing speed, brewing and every future timed minigame:
+
+1. Call `await page.clock.install()` before the page loads.
+2. Reach the timed part of the game as usual.
+3. Call `stopTime(page)` from `tests/e2e/helpers.ts`. Game time now stands still.
+4. Alternate one input and `await page.clock.runFor(50)`, which moves the game by 50 ms.
+5. Call `await page.clock.resume()` when the timed part is over.
+
+Examples: `2x types the story twice as fast` in `tests/e2e/step1.spec.ts` and the brewing tests in `tests/e2e/step8.spec.ts`.
+
+## Before a push
+
+Run the unit tests and the browser tests:
+
+```bash
+npm test
+npm run test:e2e
+```
+
+Repeat a new or changed browser test to find unstable results:
+
+```bash
+npx playwright test step8 --grep "brew a good" --repeat-each=8 --workers=4
+```
+
+The browser tests use port `4179`, so two runs cannot share the same computer at the same time.
+
+## Reproduce GitHub on your computer
+
+A Mac is too fast to show these failures, even with a slowed browser. A Linux container without a graphics card does show them. Use the Playwright image with the same version as `@playwright/test`, limited to 4 CPUs:
+
+```bash
+docker run --rm -it --cpus=4 --ipc=host -v "$PWD":/src:ro mcr.microsoft.com/playwright:v1.66.1-noble bash
+```
+
+Inside the container, copy the project without `node_modules` to another folder and run `npm ci` there. On Apple computers the image has no Chrome, so remove `channel: 'chrome'` from the copied `playwright.config.ts`. Then run one screen size at a time with `--workers=2`, as the workflow does.
+
+With 2 CPUs the mobile tests are much slower than on GitHub and many reach their time limit, so that result does not count.
+
+## When the workflow fails
+
+1. Read the failed test in the log: `gh run view <run-id> --log-failed`.
+2. Repeat that test on your computer with `--repeat-each`.
+3. If it always passes, repeat it in the Linux container. Look for real time or random events in the test before you change the game.
+4. After the fix is on `master`, start a new run with **Run workflow**. **Re-run jobs** uses the old code.
+
+## Known cases
+
+- **2026-12-24, fights in the village.** Two tests waited for a wandering rat to cross the road and timed out when it walked away. They now walk in tall grass.
+- **2026-12-24, typing speed and brewing.** Two tests measured real time and failed only on GitHub. They now use the simulated clock.

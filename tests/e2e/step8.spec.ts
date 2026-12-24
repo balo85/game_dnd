@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { position, press, shot, walkTo, watchProblems, world } from './helpers';
+import { position, press, shot, stopTime, walkTo, watchProblems, world } from './helpers';
 import { fast } from './journey';
 
 watchProblems();
@@ -12,6 +12,9 @@ const dialog = (page: Page, name: string) => page.getByRole('dialog', { name, ex
 const bench = (page: Page) => dialog(page, 'Banco da lavoro');
 const brew = (page: Page) => page.locator('.screen-brew');
 const result = (page: Page) => page.locator('.brew-result');
+
+/** Slow computers need several real seconds for one second of simulated clock. */
+const TIMED = 120_000;
 
 async function arrive(page: Page): Promise<void> {
   await page.goto('/?step=8&seed=3');
@@ -33,6 +36,8 @@ async function start(page: Page, potion: RegExp, title: string): Promise<void> {
 }
 
 test('brew a good potion by dragging and stirring in circles', async ({ page }, info) => {
+  test.setTimeout(TIMED);
+  await page.clock.install();
   await arrive(page);
   await shot(page, info, 'bench');
   await page.keyboard.press('Enter');
@@ -57,21 +62,22 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
   const at = (turns: number) => [centre.x + Math.cos(turns * Math.PI * 2) * pot.width * 0.2, centre.y + Math.sin(turns * Math.PI * 2) * pot.width * 0.2] as const;
   await page.mouse.move(...at(0));
   await page.mouse.down();
-  let last = Date.now();
+  await stopTime(page);
+  const tick = 50;
   let turns = 0;
   let pictured = false;
   while (!(await result(page).count())) {
     const { gap, held } = await gauge(page);
-    const now = Date.now();
-    turns += Math.max(0, 0.9 + gap * 6) * Math.min(0.1, (now - last) / 1000);
-    last = now;
+    turns += Math.max(0, 0.9 + gap * 6) * (tick / 1000);
     await page.mouse.move(...at(turns));
+    await page.clock.runFor(tick);
     if (!pictured && held > 40) {
       pictured = true;
       await shot(page, info, 'stirring');
     }
   }
   await page.mouse.up();
+  await page.clock.resume();
   await expect(result(page)).toContainText(/Standard|Capolavoro!/);
   await page.waitForTimeout(100);
   await shot(page, info, 'good');
@@ -85,6 +91,8 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
 });
 
 test('brew with the keyboard, then give up a potion', async ({ page }, info) => {
+  test.setTimeout(TIMED);
+  await page.clock.install();
   await arrive(page);
   const size = page.viewportSize()!;
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
@@ -95,14 +103,16 @@ test('brew with the keyboard, then give up a potion', async ({ page }, info) => 
   await shot(page, info, 'six-pieces');
   for (const b of await page.locator('.piece').all()) await expect(b).toBeInViewport({ ratio: 1 });
   for (let i = 0; i < 6; i++) await page.keyboard.press('Enter');
+  await stopTime(page);
   for (let presses = 0; !(await result(page).count());) {
-    if ((await gauge(page)).gap > 0) await page.keyboard.press(presses++ % 2 ? 'a' : 'd', { delay: 20 });
-    await page.waitForTimeout(60);
+    if ((await gauge(page)).gap > 0) await page.keyboard.press(presses++ % 2 ? 'a' : 'd');
+    await page.clock.runFor(80);
     if (presses === 12) {
       await shot(page, info, 'keyboard');
       await expect(brew(page).getByRole('button', { name: 'Mescola' })).toBeInViewport({ ratio: 1 });
     }
   }
+  await page.clock.resume();
   await expect(result(page)).toBeVisible();
   await page.waitForTimeout(100);
   await shot(page, info, 'result');
@@ -126,16 +136,20 @@ test('brew with the keyboard, then give up a potion', async ({ page }, info) => 
 });
 
 test('stirring too fast burns the potion', async ({ page }, info) => {
+  test.setTimeout(TIMED);
+  await page.clock.install();
   await arrive(page);
   await page.keyboard.press('Enter');
   await start(page, /Pozione curativa minore/, 'Pozione curativa minore');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
+  await stopTime(page);
   for (let i = 0; !(await result(page).count()); i++) {
     await page.keyboard.press(i % 2 ? 'a' : 'd');
-    await page.waitForTimeout(20);
+    await page.clock.runFor(40);
     if (i === 25) await shot(page, info, 'burning');
   }
+  await page.clock.resume();
   await expect(result(page)).toContainText('La pozione è bruciata. Ingredienti persi.');
   await page.waitForTimeout(100);
   await shot(page, info, 'ruined');
