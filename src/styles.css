@@ -127,6 +127,7 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .scores dt, .slots dt { font-size: calc(var(--u) * 15); color: #c4bbe0; }
 .scores dd { font-size: calc(var(--u) * 21); line-height: 0.9; }
 .scores b { margin-left: calc(var(--u) * 6); }
+.slots .wide { grid-column: 1 / -1; border-color: var(--gold); }
 .slots .empty dd { color: #8f88ac; }
 .tree { list-style: none; padding: 0; display: grid; gap: calc(var(--u) * 5); }
 .tree li { opacity: 0.72; }
@@ -249,3 +250,4 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .hints li img { justify-self: center; }
 
 @media (prefers-reduced-motion: reduce) { .next-arrow, .here, .rolling, .rolling img { animation: none; } }
+.ability-list { padding: calc(var(--u) * 3); margin: calc(var(--u) * -3); max-height: calc(var(--u) * 224); overflow-y: auto; align-content: start; }

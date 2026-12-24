@@ -40,7 +40,9 @@ export async function dismissMessages(page: Page): Promise<void> {
 }
 export const position = (page: Page) => world(page).evaluate((el: HTMLElement) => ({ x: Number(el.dataset.x), y: Number(el.dataset.y) }));
 
-export function route(from: { x: number; y: number }, to: { x: number; y: number }): Dir[] {
+type Grid = { rows: string[]; legend: Record<string, { blocked?: boolean }> };
+
+export function route(from: { x: number; y: number }, to: { x: number; y: number }, grid: Grid = map): Dir[] {
   const seen = new Map<string, Dir[]>([[`${from.x},${from.y}`, []]]);
   const queue = [from];
   for (const p of queue) {
@@ -49,7 +51,7 @@ export function route(from: { x: number; y: number }, to: { x: number; y: number
     for (const dir of Object.keys(STEP) as Dir[]) {
       const next = { x: p.x + STEP[dir][0], y: p.y + STEP[dir][1] };
       const key = `${next.x},${next.y}`;
-      if (seen.has(key) || map.legend[map.rows[next.y]?.[next.x]]?.blocked !== undefined) continue;
+      if (seen.has(key) || (grid.legend[grid.rows[next.y]?.[next.x]] ?? { blocked: true }).blocked) continue;
       seen.set(key, [...path, dir]);
       queue.push(next);
     }
@@ -57,13 +59,13 @@ export function route(from: { x: number; y: number }, to: { x: number; y: number
   throw new Error('No route');
 }
 /** Walks towards a tile. Returns false when a fight starts on the way. */
-export async function walkTo(page: Page, to: { x: number; y: number }): Promise<boolean> {
+export async function walkTo(page: Page, to: { x: number; y: number }, grid?: Grid): Promise<boolean> {
   let settled = false;
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 200; i++) {
     // One atomic read: a fight can replace the map at any moment.
     const at = await world(page).evaluateAll((els) => els.map((el) => ({ x: Number((el as HTMLElement).dataset.x), y: Number((el as HTMLElement).dataset.y) }))[0]);
     if (!at) return false;
-    const path = route(at, to);
+    const path = route(at, to, grid);
     if (!path.length) {
       // A buffered press may still move the hero, so arrival counts once two reads agree.
       if (settled) return true;
@@ -73,7 +75,11 @@ export async function walkTo(page: Page, to: { x: number; y: number }): Promise<
     }
     settled = false;
     await press(page, path[0]);
-    await page.waitForTimeout(75);
+    // The position changes when the step ends. A blocked step never ends, so the wait is short.
+    await page.waitForFunction(({ x, y }) => {
+      const el = document.querySelector<HTMLElement>('.screen-world');
+      return !el || Number(el.dataset.x) !== x || Number(el.dataset.y) !== y;
+    }, at, { timeout: 400 }).catch(() => {});
   }
   throw new Error('Walk took too long');
 }

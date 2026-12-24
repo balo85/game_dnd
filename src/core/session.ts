@@ -1,11 +1,9 @@
 import { classMaxHp } from '../rules/combat';
+import { generateMap, WILD_PREFIX } from '../rules/generate';
 import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, PlaceDef } from '../rules/data';
 import { seededRng, type Rng } from '../rules/dice';
 import type { Direction } from './input';
 import { readShortcuts } from './shortcuts';
-
-/** Highest level that exists so far. */
-export const MAX_LEVEL = 1;
 
 /** Content tables, indexed by id. */
 export interface GameData {
@@ -16,6 +14,8 @@ export interface GameData {
   maps: Record<string, MapDef>;
   dialogue: Record<string, Line[]>;
   places: PlaceDef[];
+  /** Total XP needed for each level, starting from level 0. */
+  levels: number[];
 }
 
 export interface Position { biome: string; x: number; y: number; facing: Direction }
@@ -32,6 +32,13 @@ export interface Session {
   equipment: Equipment;
   position: Position;
   lastSafeHub: Position;
+  /** Map of the current visit, for biomes that are generated. */
+  generated: MapDef | null;
+  /** Once-per-visit abilities already used. */
+  spentPowers: string[];
+  questItems: string[];
+  completedBiomes: string[];
+  visited: string[];
   /** Ids of map monsters already beaten. */
   defeated: string[];
   /** Monster ids met at least once. */
@@ -51,12 +58,19 @@ export interface Session {
 export function createSession(data: GameData, rng: Rng = Math.random): Session {
   const cls = data.classes.commoner;
   const biome = data.biomes.village_outskirts;
-  const start: Position = { biome: biome.id, ...data.maps[biome.map].start };
+  const start: Position = { biome: biome.id, ...data.maps[biome.map!].start };
   return {
     mode: 'guest', rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, equipment: { ...cls.equipment },
-    position: { ...start }, lastSafeHub: { ...start }, defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
+    position: { ...start }, lastSafeHub: { ...start }, generated: null, spentPowers: [], questItems: [], completedBiomes: [], visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
     knownPlaces: [biome.id], introSeen: false, summonsSeen: false, justRespawned: false,
   };
+}
+
+export const maxHp = (s: Session, data: GameData): number => classMaxHp(data.classes[s.classId], s.level);
+
+/** Total XP of the next level. Null at the last one, and at level 1 until a class is chosen. */
+export function nextLevelXp(s: Session, data: GameData): number | null {
+  return s.level >= 1 && !hasClass(s) ? null : (data.levels[s.level + 1] ?? null);
 }
 
 export const hasClass = (s: Session): boolean => s.classId !== 'commoner';
@@ -70,9 +84,50 @@ export function chooseClass(s: Session, data: GameData, classId: string): void {
   if (s.level < 1 || hasClass(s)) throw new Error('A class can be chosen once, from level 1');
   s.classId = classId;
   s.equipment = { ...cls.equipment };
-  s.hp = classMaxHp(cls);
-  const next = data.places[data.places.findIndex((p) => p.id === s.position.biome) + 1];
-  if (next && !s.knownPlaces.includes(next.id)) s.knownPlaces.push(next.id);
+  s.hp = maxHp(s, data);
+  discoverNext(s, data);
+}
+
+/** Id of the place before or after the current one, if any. */
+export function neighbour(s: Session, data: GameData, to: 'previous' | 'next'): string | undefined {
+  return data.places[data.places.findIndex((p) => p.id === s.position.biome) + (to === 'next' ? 1 : -1)]?.id;
+}
+
+function discoverNext(s: Session, data: GameData): void {
+  const next = neighbour(s, data, 'next');
+  if (next && !s.knownPlaces.includes(next)) s.knownPlaces.push(next);
+}
+
+/** The map the player is on. */
+export function currentMap(s: Session, data: GameData): MapDef {
+  const biome = data.biomes[s.position.biome];
+  if (!biome.map) return s.generated!;
+  const def = data.maps[biome.map];
+  const { gate } = def;
+  return gate && hasClass(s) ? { ...def, rows: def.rows.map((r) => r.replaceAll(gate.tile, gate.open)) } : def;
+}
+
+/** Enters a biome. A generated one gets a new map with fresh monsters, and its key item only if never found. */
+export function travel(s: Session, data: GameData, biomeId: string, arrival: 'start' | 'end' = 'start'): void {
+  const biome = data.biomes[biomeId];
+  const { quest_item: item, generator } = biome;
+  s.defeated = s.defeated.filter((id) => !id.startsWith(WILD_PREFIX));
+  const found = s.completedBiomes.includes(biomeId) || (item !== undefined && s.questItems.includes(item));
+  s.spentPowers = [];
+  s.generated = generator ? generateMap(generator, s.rng, found ? null : (item ?? null)) : null;
+  s.position = { biome: biomeId, ...(s.generated ?? data.maps[biome.map!])[arrival] };
+}
+
+/** True when the far exit of the current biome is still closed. */
+export function exitLocked(s: Session, data: GameData): boolean {
+  const { id, quest_item: item } = data.biomes[s.position.biome];
+  return item !== undefined && !s.questItems.includes(item) && !s.completedBiomes.includes(id);
+}
+
+export function completeBiome(s: Session, data: GameData): void {
+  const { biome } = s.position;
+  if (!s.completedBiomes.includes(biome)) s.completedBiomes.push(biome);
+  discoverNext(s, data);
 }
 
 /** Weaknesses the player knows, and whether some may be missing. */
@@ -81,20 +136,25 @@ export function knownWeaknesses(s: Session, monster: MonsterDef): { types: strin
   return { types: s.foundWeaknesses[monster.id] ?? [], complete: false };
 }
 
-/** Adds experience up to the level cap. Returns true on a level up, which also restores HP. */
-export function grantXp(s: Session, cls: ClassDef, amount: number): boolean {
-  if (s.level >= MAX_LEVEL || cls.xp_to_next === undefined) return false;
-  s.xp = Math.min(cls.xp_to_next, s.xp + amount);
-  if (s.xp < cls.xp_to_next) return false;
-  s.level += 1;
-  s.hp = classMaxHp(cls);
+/** Adds experience. Returns true on a level up, which also restores HP. */
+export function grantXp(s: Session, data: GameData, amount: number): boolean {
+  const before = s.level;
+  if (nextLevelXp(s, data) === null) return false;
+  s.xp += amount;
+  for (let next = nextLevelXp(s, data); next !== null && s.xp >= next; next = nextLevelXp(s, data)) s.level += 1;
+  // Experience past the last reachable level is not kept.
+  if (nextLevelXp(s, data) === null) s.xp = data.levels[s.level];
+  if (s.level === before) return false;
+  s.hp = maxHp(s, data);
   return true;
 }
 
 /** Defeat costs nothing but the walk back: full HP at the last safe place. */
-export function respawn(s: Session, cls: ClassDef): void {
-  s.hp = classMaxHp(cls);
+export function respawn(s: Session, data: GameData): void {
+  s.hp = maxHp(s, data);
   s.position = { ...s.lastSafeHub };
+  s.generated = null;
+  s.spentPowers = [];
   s.justRespawned = true;
 }
 
@@ -108,7 +168,7 @@ export function startGuestSession(data: GameData): Session {
   const seed = params.get('seed');
   session = createSession(data, seed === null ? Math.random : seededRng(Number(seed)));
   // ?xp=N starts with that much experience, to test later chapters.
-  grantXp(session, data.classes.commoner, Number(params.get('xp')) || 0);
+  grantXp(session, data, Number(params.get('xp')) || 0);
   window.addEventListener('beforeunload', warnBeforeUnload);
   return session;
 }

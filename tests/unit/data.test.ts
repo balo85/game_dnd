@@ -1,6 +1,6 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { AbilityDef, MapDef } from '../../src/rules/data';
+import type { AbilityDef, BiomeDef, ItemDef, MapDef } from '../../src/rules/data';
 import type { AssetManifest, PrologueData } from '../../src/core/context';
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(`public/${path}`, 'utf8')) as T;
@@ -43,6 +43,19 @@ describe('game data', () => {
       for (const row of m.rows) for (const c of row) expect(m.legend).toHaveProperty([c]);
       const keys = [...m.objects.map((o) => o.key), ...Object.values(m.legend).flatMap((l) => (l.over ? [l.over] : []))];
       expect(keys.filter((k) => !(k in assets.images) && !(k in assets.sheets))).toEqual([]);
+    }
+  });
+
+  it('gives every biome its art, music and key item', () => {
+    for (const b of tables[3] as unknown as BiomeDef[]) {
+      expect(Boolean(b.map) !== Boolean(b.generator), b.id).toBe(true);
+      const over = Object.values(b.generator?.legend ?? {}).flatMap((l) => l.over ?? []);
+      const ground = ['grass_1', 'grass_2', 'grass_3', 'path_1', 'path_2', 'edge_n', 'edge_e', 'edge_s', 'edge_w'].map((k) => b.tiles + k);
+      const item = (tables[1] as unknown as ItemDef[]).find((i) => i.id === b.quest_item);
+      if (b.quest_item) expect(item?.type).toBe('quest');
+      for (const k of [...over, ...ground, b.battle_background, ...(item ? [item.sprite!] : [])]) expect(assets.images).toHaveProperty(k);
+      for (const k of [b.bgm, b.battle_bgm]) expect(assets.music).toHaveProperty(k);
+      for (const m of [...b.grass_encounters.pool, ...(b.generator?.spawn_pool ?? [])]) expect(monsters.some((x) => x.id === m.monster), m.monster).toBe(true);
     }
   });
 

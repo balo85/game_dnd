@@ -182,13 +182,13 @@ export class CombatScreen extends MenuScreen {
 class AbilityScreen extends MenuScreen {
   constructor(ctx: GameContext, options: AbilityOption[], onUse: (a: PlayerAction) => void) {
     super(ctx, 'screen-modal');
-    const buttons = options.map(({ ability, damageType, ready, usesLeft }) => {
-      const spent = usesLeft === 0;
+    const buttons = options.map(({ ability, damageType, ready, usesLeft, suits }) => {
+      const reason = !suits ? 'combat.ability.unsuited' : usesLeft === 0 ? 'combat.ability.spent' : 'combat.ability.cooling';
       const el = ready ? this.button(ability.name_key, () => {
         ctx.ui.close(this);
         onUse({ type: 'ability', ability, damageType });
-      }) : this.lockedButton(ability.name_key, spent ? 'combat.ability.spent' : 'combat.ability.cooling');
-      const state = usesLeft === null ? t(ready ? 'combat.ability.ready' : 'combat.ability.cooling') : t('combat.ability.uses', { left: usesLeft, uses: ability.uses! });
+      }) : this.lockedButton(ability.name_key, reason);
+      const state = !suits ? t(reason) : usesLeft === null ? t(ready ? 'combat.ability.ready' : 'combat.ability.cooling') : t('combat.ability.uses', { left: usesLeft, uses: ability.uses! });
       el.classList.add('btn-ability');
       el.replaceChildren(
         ...(damageType ? [h('img', 'icon', { src: ctx.assets.images[`spell_${damageType}`], alt: '' })] : []),
@@ -201,7 +201,7 @@ class AbilityScreen extends MenuScreen {
     this.rows.push([back]);
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-label', t('combat.ability.title'));
-    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('combat.ability.title')), h('div', columns > 1 ? 'pair' : 'list', {}, ...buttons), back));
+    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('combat.ability.title')), h('div', columns > 1 ? 'pair scroll ability-list' : 'list', {}, ...buttons), back));
   }
 
   protected override cancel(): void {

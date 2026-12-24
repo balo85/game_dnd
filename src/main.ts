@@ -31,9 +31,9 @@ async function table<T extends { id: string }>(name: string): Promise<Record<str
 
 async function loadGameData(): Promise<GameData> {
   const [classes, items, monsters, biomes] = await Promise.all([table('classes'), table('items'), table('monsters'), table<BiomeDef>('biomes')]);
-  const maps = Object.fromEntries(await Promise.all(Object.values(biomes).map(async (b) => [b.map, await json<MapDef>(`data/maps/${b.map}.json`)])));
-  const [dialogue, places] = await Promise.all([json('data/dialogue.json'), json('data/world_map.json')]);
-  return { classes, items, monsters, biomes, maps, dialogue, places } as GameData;
+  const maps = Object.fromEntries(await Promise.all(Object.values(biomes).flatMap((b) => b.map ?? []).map(async (m) => [m, await json<MapDef>(`data/maps/${m}.json`)])));
+  const [dialogue, places, { xp: levels }] = await Promise.all([json('data/dialogue.json'), json('data/world_map.json'), json<{ xp: number[] }>('data/levels.json')]);
+  return { classes, items, monsters, biomes, maps, dialogue, places, levels } as GameData;
 }
 
 async function start(root: HTMLElement): Promise<void> {

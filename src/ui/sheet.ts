@@ -1,7 +1,7 @@
 import type { GameContext } from '../core/context';
 import { t } from '../core/i18n';
-import { gearOf, MAX_LEVEL, type Session } from '../core/session';
-import { armorClass, classMaxHp } from '../rules/combat';
+import { gearOf, maxHp, nextLevelXp, type Session } from '../core/session';
+import { armorClass } from '../rules/combat';
 import type { Ability, Slot } from '../rules/data';
 import { abilityModifier } from '../rules/dice';
 import { h } from './dom';
@@ -19,7 +19,7 @@ export class SheetScreen extends PageScreen {
     super(ctx, t('ui.sheet.title'));
     this.session = session;
     const cls = ctx.data.classes[session.classId];
-    const max = classMaxHp(cls);
+    const max = maxHp(session, ctx.data);
     const hp = meter('hp');
     hp.set(session.hp, max);
     const tab = (key: string): HTMLButtonElement => this.button(key, () => {}, 'choice');
@@ -28,7 +28,8 @@ export class SheetScreen extends PageScreen {
       this.body.replaceChildren(this[id]());
       this.body.scrollTop = 0;
     });
-    const xp = session.level >= MAX_LEVEL ? t('ui.hud.xp_max', { xp: session.xp }) : t('ui.hud.xp', { xp: session.xp, next: cls.xp_to_next! });
+    const next = nextLevelXp(session, ctx.data);
+    const xp = next === null ? t('ui.hud.xp_max', { xp: session.xp }) : t('ui.hud.xp', { xp: session.xp, next });
     this.panel.prepend(
       h('header', 'hero', {}, heroPortrait(ctx, cls), h('div', '', {},
         h('div', 'plate-line', {}, h('h2', '', {}, t(cls.name_key)), h('span', '', {}, t('ui.hud.level', { level: session.level }))),
@@ -45,9 +46,11 @@ export class SheetScreen extends PageScreen {
   }
 
   private equipment(): HTMLElement {
-    return h('dl', 'slots', {}, ...SLOTS.map((slot) => {
+    const { items } = this.ctx.data;
+    const found = this.session.questItems.map((id) => t(items[id].name_key));
+    return h('dl', 'slots', {}, ...(found.length ? [h('div', 'wide', {}, h('dt', '', {}, t('ui.sheet.quest_items')), h('dd', '', {}, found.join(', ')))] : []), ...SLOTS.map((slot) => {
       const id = this.session.equipment[slot];
-      return h('div', id ? '' : 'empty', {}, h('dt', '', {}, t(`slot.${slot}`)), h('dd', '', {}, t(id ? this.ctx.data.items[id].name_key : 'ui.sheet.empty')));
+      return h('div', id ? '' : 'empty', {}, h('dt', '', {}, t(`slot.${slot}`)), h('dd', '', {}, t(id ? items[id].name_key : 'ui.sheet.empty')));
     }));
   }
 

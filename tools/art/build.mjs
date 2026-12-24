@@ -6,6 +6,7 @@ import * as U from './ui.mjs';
 import * as W from './world.mjs';
 import * as H from './heroes.mjs';
 import * as M from './map.mjs';
+import * as R from './forest.mjs';
 
 const out = (img, file) => img.save(`public/assets/${file}.png`);
 
@@ -43,3 +44,10 @@ for (const k of ['warrior', 'wizard', 'cleric']) { out(H.walkSheet(H.LOOKS[k]), 
 out(H.standing(H.LOOKS.elder), 'sprites/npcs/elder_aldous');
 for (const k of H.spellNames) out(H.spell(k), `effects/spell_${k}`);
 out(H.questMarker(), 'ui/quest_marker'); out(M.worldMap(), 'ui/world_map'); out(M.mapFog(), 'ui/map_fog');
+
+for (const n of [1, 2, 3]) out(R.grass(n), `tiles/forest/grass_${n}`);
+for (const n of [1, 2]) out(R.path(n), `tiles/forest/path_${n}`);
+for (const side of ['n', 'e', 's', 'w']) out(R.edge(side), `tiles/forest/edge_${side}`);
+for (const k of ['fern', 'pine', 'oak', 'bush', 'stump', 'mushrooms', 'rock', 'battle']) out(R[k](), `tiles/forest/${k}`);
+out(R.boar(), 'sprites/monsters/wild_boar'); out(R.emblem(), 'sprites/items/sunwood_emblem');
+out(R.wounded(), 'ui/icon_wounded');

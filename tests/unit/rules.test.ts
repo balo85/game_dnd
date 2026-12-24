@@ -8,7 +8,7 @@ import { GridMap, rollGrassEncounter, STEP } from '../../src/rules/world';
 
 const read = <T>(f: string): T => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8')) as T;
 const byId = <T extends { id: string }>(f: string): Record<string, T> => Object.fromEntries(read<T[]>(f).map((r) => [r.id, r]));
-const data: GameData = { classes: byId<ClassDef>('classes'), items: byId<ItemDef>('items'), monsters: byId<MonsterDef>('monsters'), biomes: byId<BiomeDef>('biomes'), maps: { oakhaven: read<MapDef>('maps/oakhaven') }, dialogue: read<GameData['dialogue']>('dialogue'), places: read<PlaceDef[]>('world_map') };
+const data: GameData = { classes: byId<ClassDef>('classes'), items: byId<ItemDef>('items'), monsters: byId<MonsterDef>('monsters'), biomes: byId<BiomeDef>('biomes'), maps: { oakhaven: read<MapDef>('maps/oakhaven') }, dialogue: read<GameData['dialogue']>('dialogue'), places: read<PlaceDef[]>('world_map'), levels: read<{ xp: number[] }>('levels').xp };
 const { commoner } = data.classes;
 const outskirts = data.biomes.village_outskirts;
 
@@ -105,17 +105,17 @@ describe('session', () => {
   it('reaches level 1 at the threshold, once, with full HP', () => {
     const s = createSession(data);
     s.hp = 2;
-    expect(grantXp(s, commoner, 149)).toBe(false);
-    expect(grantXp(s, commoner, 50)).toBe(true);
+    expect(grantXp(s, data, 149)).toBe(false);
+    expect(grantXp(s, data, 50)).toBe(true);
     expect([s.level, s.xp, s.hp]).toEqual([1, 150, 8]);
-    expect(grantXp(s, commoner, 500)).toBe(false);
+    expect(grantXp(s, data, 500)).toBe(false);
   });
 
   it('wakes a defeated player at the safe place and keeps progress', () => {
     const s = createSession(data);
     Object.assign(s, { hp: 0, xp: 75, defeated: ['rat_east'] });
     s.position.x = 3;
-    respawn(s, commoner);
+    respawn(s, data);
     expect(s).toMatchObject({ hp: 8, xp: 75, defeated: ['rat_east'], position: data.maps.oakhaven.start });
   });
 
@@ -139,10 +139,10 @@ describe('session', () => {
           } else c.act({ type: 'attack' });
         }
         s.hp = c.player.hp;
-        if (c.outcome === 'victory') grantXp(s, commoner, monster.xp_reward);
+        if (c.outcome === 'victory') grantXp(s, data, monster.xp_reward);
         else {
           defeats++;
-          respawn(s, commoner);
+          respawn(s, data);
         }
       }
     }
@@ -188,20 +188,20 @@ describe('Oakhaven map', () => {
   });
 
   it('holds enough visible monsters to reach level 1', () => {
-    expect(spawns.reduce((xp, s) => xp + data.monsters[s.monster].xp_reward, 0)).toBeGreaterThanOrEqual(commoner.xp_to_next!);
+    expect(spawns.reduce((xp, s) => xp + data.monsters[s.monster].xp_reward, 0)).toBeGreaterThanOrEqual(data.levels[1]);
   });
 
   it('draws grass encounters by weight', () => {
     expect(rollGrassEncounter(outskirts, script(0.9))).toBeNull();
-    expect(rollGrassEncounter(outskirts, script(0, 0))).toBe('giant_rat');
-    expect(rollGrassEncounter(outskirts, script(0, 0.99))).toBe('goblin_scavenger');
+    expect(rollGrassEncounter(outskirts, script(0, 0))?.monster).toBe('giant_rat');
+    expect(rollGrassEncounter(outskirts, script(0, 0.99))?.monster).toBe('goblin_scavenger');
   });
 });
 
 describe('classes', () => {
   const leveled = (): Session => {
     const s = createSession(data);
-    grantXp(s, commoner, 150);
+    grantXp(s, data, 150);
     return s;
   };
   const fighter = (id: string, enemy: Fighter, rng: Rng, hp?: number): Combat => {
@@ -218,7 +218,7 @@ describe('classes', () => {
     expect(armorClass(cls, Object.values(cls.equipment).map((i) => data.items[i]))).toBe(ac);
     expect(Math.max(...Object.values(cls.stats).map(abilityModifier))).toBe(mod);
     expect(cls.abilities.map((a) => a.level)).toEqual([1, 1, 2, 3, 4, 5]);
-    expect(cls.abilities.filter((a) => a.effect).map((a) => a.level)).toEqual([1, 1]);
+    expect(classKit(cls, 1).abilities).toHaveLength(2);
   });
 
   it('is chosen once, at level 1, and marks the next place', () => {

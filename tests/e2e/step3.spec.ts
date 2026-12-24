@@ -127,7 +127,7 @@ test('map and bestiary fill in as the hero progresses', async ({ page }, info) =
   await page.keyboard.press('m');
   await page.getByRole('button', { name: 'Bestiario' }).click();
   const book = dialog(page, 'Bestiario');
-  await expect(book).toContainText(/Mostri incontrati: [12] su 3/);
+  await expect(book).toContainText(/Mostri incontrati: [12] su 4/);
   await shot(page, info, 'bestiary');
   await book.locator('.btn:not(.btn-locked, .btn-primary)').first().click();
   await expect(page.getByText('Nota del Saggio Monaco')).toBeAttached();
@@ -147,7 +147,7 @@ test('step shortcuts open the game at each chapter', async ({ page }) => {
 
   await page.goto('/?step=3&class=wizard');
   await expect(world(page)).toContainText('PF 7/7');
-  await expect(world(page)).toContainText('Prova le tue capacità');
+  await expect(world(page)).toContainText('Vai nel bosco, a sud');
 
   await page.goto('/?step=99');
   await expect(page.getByRole('button', { name: 'Gioca come Ospite' })).toBeVisible();

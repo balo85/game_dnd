@@ -9,7 +9,6 @@
     "proficiency": 2,
     "stats": { "str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10 },
     "inventory": { "minor_healing_potion": 3 },
-    "xp_to_next": 150,
     "equipment": { "weapon": "pitchfork" },
     "abilities": [],
     "tame_types": []
@@ -46,10 +45,10 @@
         "bonus_action": true,
         "effect": { "kind": "heal", "dice": "1d10", "add": "level" }
       },
-      { "id": "action_surge", "name_key": "ability.action_surge.name", "description_key": "ability.action_surge.description", "level": 2 },
-      { "id": "shield_wall", "name_key": "ability.shield_wall.name", "description_key": "ability.shield_wall.description", "level": 3 },
-      { "id": "cleave", "name_key": "ability.cleave.name", "description_key": "ability.cleave.description", "level": 4 },
-      { "id": "extra_attack", "name_key": "ability.extra_attack.name", "description_key": "ability.extra_attack.description", "level": 5 }
+      { "id": "action_surge", "name_key": "ability.action_surge.name", "description_key": "ability.action_surge.description", "level": 2, "uses": 1, "effect": { "kind": "weapon_attack", "to_hit": 0, "strikes": 2 } },
+      { "id": "shield_wall", "name_key": "ability.shield_wall.name", "description_key": "ability.shield_wall.description", "level": 3, "uses": 1, "bonus_action": true, "effect": { "kind": "buff", "ac": 2, "turns": 3 } },
+      { "id": "cleave", "name_key": "ability.cleave.name", "description_key": "ability.cleave.description", "level": 4, "effect": { "kind": "passive", "crit_from": 19 } },
+      { "id": "extra_attack", "name_key": "ability.extra_attack.name", "description_key": "ability.extra_attack.description", "level": 5, "effect": { "kind": "passive", "strikes": 2 } }
     ]
   },
   {
@@ -83,10 +82,10 @@
         "uses": 1,
         "effect": { "kind": "armor", "base": 13 }
       },
-      { "id": "arcane_recovery", "name_key": "ability.arcane_recovery.name", "description_key": "ability.arcane_recovery.description", "level": 2 },
-      { "id": "fireball", "name_key": "ability.fireball.name", "description_key": "ability.fireball.description", "level": 3 },
-      { "id": "counterspell", "name_key": "ability.counterspell.name", "description_key": "ability.counterspell.description", "level": 4 },
-      { "id": "elemental_mastery", "name_key": "ability.elemental_mastery.name", "description_key": "ability.elemental_mastery.description", "level": 5 }
+      { "id": "arcane_recovery", "name_key": "ability.arcane_recovery.name", "description_key": "ability.arcane_recovery.description", "level": 2, "uses": 1, "bonus_action": true, "effect": { "kind": "recover" } },
+      { "id": "fireball", "name_key": "ability.fireball.name", "description_key": "ability.fireball.description", "level": 3, "uses": 1, "effect": { "kind": "spell_attack", "ability": "int", "dice": "3d6", "damage_types": ["fire"], "ignores_armor": true, "flat": true } },
+      { "id": "counterspell", "name_key": "ability.counterspell.name", "description_key": "ability.counterspell.description", "level": 4, "uses": 1, "bonus_action": true, "effect": { "kind": "ward" } },
+      { "id": "elemental_mastery", "name_key": "ability.elemental_mastery.name", "description_key": "ability.elemental_mastery.description", "level": 5, "effect": { "kind": "passive", "weakness_multiplier": 2 } }
     ]
   },
   {
@@ -120,10 +119,10 @@
         "uses": 2,
         "effect": { "kind": "heal", "dice": "1d8", "add": "wis" }
       },
-      { "id": "turn_undead", "name_key": "ability.turn_undead.name", "description_key": "ability.turn_undead.description", "level": 2 },
-      { "id": "spirit_guardians", "name_key": "ability.spirit_guardians.name", "description_key": "ability.spirit_guardians.description", "level": 3 },
-      { "id": "blessing", "name_key": "ability.blessing.name", "description_key": "ability.blessing.description", "level": 4 },
-      { "id": "divine_intervention", "name_key": "ability.divine_intervention.name", "description_key": "ability.divine_intervention.description", "level": 5 }
+      { "id": "turn_undead", "name_key": "ability.turn_undead.name", "description_key": "ability.turn_undead.description", "level": 2, "uses": 1, "bonus_action": true, "effect": { "kind": "stun", "types": ["undead"], "turns": 2 } },
+      { "id": "spirit_guardians", "name_key": "ability.spirit_guardians.name", "description_key": "ability.spirit_guardians.description", "level": 3, "uses": 1, "bonus_action": true, "effect": { "kind": "aura", "dice": "1d8", "damage_type": "radiant", "turns": 3 } },
+      { "id": "blessing", "name_key": "ability.blessing.name", "description_key": "ability.blessing.description", "level": 4, "uses": 1, "bonus_action": true, "effect": { "kind": "buff", "to_hit": 2, "turns": 3 } },
+      { "id": "divine_intervention", "name_key": "ability.divine_intervention.name", "description_key": "ability.divine_intervention.description", "level": 5, "uses": 1, "per_visit": true, "effect": { "kind": "intervention", "dice": "6d8", "damage_type": "radiant" } }
     ]
   }
 ]

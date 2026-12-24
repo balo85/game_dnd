@@ -6,22 +6,67 @@
     "bgm": "prologue",
     "battle_bgm": "battle",
     "battle_background": "battle_oakhaven",
-    "condition": {
-      "hp_factor": 0.5,
-      "exhaustion": 3,
-      "ac_modifier": -3
-    },
+    "condition": { "hp_factor": 0.5, "exhaustion": 3, "ac_modifier": -3 },
     "grass_encounters": {
       "chance": 0.15,
       "pool": [
-        {
-          "monster": "giant_rat",
-          "weight": 3
-        },
-        {
-          "monster": "goblin_scavenger",
-          "weight": 1
-        }
+        { "monster": "giant_rat", "weight": 3, "weakened": true },
+        { "monster": "goblin_scavenger", "weight": 1, "weakened": true }
+      ]
+    },
+    "tiles": "",
+    "particles": "embers"
+  },
+  {
+    "id": "whispering_woods",
+    "name_key": "biome.whispering_woods.name",
+    "tiles": "forest_",
+    "particles": "fireflies",
+    "generator": {
+      "tile_size": 32,
+      "width": 28,
+      "height": 28,
+      "monsters": 6,
+      "grass_patches": 7,
+      "tiles": { "floor": ".", "trail": ",", "grass": "\"", "walls": [ "P", "O" ] },
+      "legend": {
+        ".": { "tile": "grass" },
+        ",": { "tile": "path" },
+        "\"": { "tile": "grass", "over": "forest_fern", "encounters": true },
+        "P": { "tile": "grass", "over": "forest_pine", "blocked": true },
+        "O": { "tile": "grass", "over": "forest_oak", "blocked": true },
+        "b": { "tile": "grass", "over": "forest_bush", "blocked": true },
+        "s": { "tile": "grass", "over": "forest_stump", "blocked": true },
+        "m": { "tile": "grass", "over": "forest_mushrooms", "blocked": true },
+        "r": { "tile": "grass", "over": "forest_rock", "blocked": true }
+      },
+      "decorations": [
+        { "tile": "b", "count": 6 },
+        { "tile": "s", "count": 4 },
+        { "tile": "m", "count": 5 },
+        { "tile": "r", "count": 4 }
+      ],
+      "spawn_pool": [
+        { "monster": "goblin_scavenger", "weight": 2, "weakened": true },
+        { "monster": "wolf", "weight": 1, "weakened": true },
+        { "monster": "goblin_scavenger", "weight": 1 },
+        { "monster": "wild_boar", "weight": 1 },
+        { "monster": "wolf", "weight": 1 }
+      ]
+    },
+    "quest_item": "sunwood_emblem",
+    "bgm": "forest",
+    "battle_bgm": "battle",
+    "battle_background": "battle_forest",
+    "condition": { "hp_factor": 0.5, "exhaustion": 3, "ac_modifier": -1 },
+    "grass_encounters": {
+      "chance": 0.1,
+      "pool": [
+        { "monster": "goblin_scavenger", "weight": 2, "weakened": true },
+        { "monster": "wolf", "weight": 1, "weakened": true },
+        { "monster": "goblin_scavenger", "weight": 1 },
+        { "monster": "wild_boar", "weight": 1 },
+        { "monster": "wolf", "weight": 1 }
       ]
     }
   }

@@ -54,5 +54,9 @@
       "speaker_key": "npc.elder_aldous.name",
       "text_key": "dialogue.aldous_after.1"
     }
+  ],
+  "enter_whispering_woods": [
+    { "text_key": "dialogue.enter_whispering_woods.1" },
+    { "text_key": "dialogue.enter_whispering_woods.2" }
   ]
 }

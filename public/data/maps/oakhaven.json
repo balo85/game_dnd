@@ -77,14 +77,17 @@
     { "x": 20, "y": 17, "w": 3, "h": 3, "text_key": "examine.house" }
   ],
   "spawns": [
-    { "id": "rat_east", "monster": "giant_rat", "x": 18, "y": 14 },
-    { "id": "rat_west", "monster": "giant_rat", "x": 5, "y": 14 },
-    { "id": "rat_yard", "monster": "giant_rat", "x": 4, "y": 9 },
-    { "id": "goblin_square", "monster": "goblin_scavenger", "x": 14, "y": 6 },
-    { "id": "goblin_lane", "monster": "goblin_scavenger", "x": 21, "y": 10 },
-    { "id": "wolf_south", "monster": "wolf", "x": 12, "y": 21 }
+    { "id": "rat_east", "monster": "giant_rat", "x": 18, "y": 14, "weakened": true },
+    { "id": "rat_west", "monster": "giant_rat", "x": 5, "y": 14, "weakened": true },
+    { "id": "rat_yard", "monster": "giant_rat", "x": 4, "y": 9, "weakened": true },
+    { "id": "goblin_square", "monster": "goblin_scavenger", "x": 14, "y": 6, "weakened": true },
+    { "id": "goblin_lane", "monster": "goblin_scavenger", "x": 21, "y": 10, "weakened": true },
+    { "id": "wolf_south", "monster": "wolf", "x": 12, "y": 21, "weakened": true }
   ],
   "npcs": [
     { "id": "elder_aldous", "name_key": "npc.elder_aldous.name", "sprite": "elder_aldous", "x": 13, "y": 6, "min_level": 1 }
-  ]
+  ],
+  "end": { "x": 13, "y": 24, "facing": "up" },
+  "gate": { "tile": "c", "open": "," },
+  "exits": [{ "x": 11, "y": 26, "w": 4, "h": 1, "to": "next" }]
 }

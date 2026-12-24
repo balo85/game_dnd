@@ -43,7 +43,26 @@
     "spell_fire": "assets/effects/spell_fire.png",
     "spell_ice": "assets/effects/spell_ice.png",
     "spell_lightning": "assets/effects/spell_lightning.png",
-    "spell_radiant": "assets/effects/spell_radiant.png"
+    "spell_radiant": "assets/effects/spell_radiant.png",
+    "forest_grass_1": "assets/tiles/forest/grass_1.png",
+    "forest_grass_2": "assets/tiles/forest/grass_2.png",
+    "forest_grass_3": "assets/tiles/forest/grass_3.png",
+    "forest_path_1": "assets/tiles/forest/path_1.png",
+    "forest_path_2": "assets/tiles/forest/path_2.png",
+    "forest_edge_n": "assets/tiles/forest/edge_n.png",
+    "forest_edge_e": "assets/tiles/forest/edge_e.png",
+    "forest_edge_s": "assets/tiles/forest/edge_s.png",
+    "forest_edge_w": "assets/tiles/forest/edge_w.png",
+    "forest_fern": "assets/tiles/forest/fern.png",
+    "forest_pine": "assets/tiles/forest/pine.png",
+    "forest_oak": "assets/tiles/forest/oak.png",
+    "forest_bush": "assets/tiles/forest/bush.png",
+    "forest_stump": "assets/tiles/forest/stump.png",
+    "forest_mushrooms": "assets/tiles/forest/mushrooms.png",
+    "forest_rock": "assets/tiles/forest/rock.png",
+    "battle_forest": "assets/tiles/forest/battle.png",
+    "sunwood_emblem": "assets/sprites/items/sunwood_emblem.png",
+    "icon_wounded": "assets/ui/icon_wounded.png"
   },
   "sheets": {
     "portal": {
@@ -97,7 +116,8 @@
     "title": "assets/audio/music/theme_title",
     "prologue": "assets/audio/music/theme_prologue",
     "battle": "assets/audio/music/theme_battle",
-    "victory": "assets/audio/music/theme_victory"
+    "victory": "assets/audio/music/theme_victory",
+    "forest": "assets/audio/music/theme_forest"
   },
   "sfx": {
     "ui_move": "assets/audio/sfx/ui_move.wav",
@@ -119,6 +139,7 @@
     "encounter": "assets/audio/sfx/encounter.wav",
     "flee": "assets/audio/sfx/flee.wav",
     "defeat": "assets/audio/sfx/defeat.wav",
-    "spell_cast": "assets/audio/sfx/spell_cast.wav"
+    "spell_cast": "assets/audio/sfx/spell_cast.wav",
+    "key_item": "assets/audio/sfx/key_item.wav"
   }
 }

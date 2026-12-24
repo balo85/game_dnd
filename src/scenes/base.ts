@@ -45,8 +45,8 @@ export abstract class GameScene extends Phaser.Scene {
 
   protected onStageResize(): void {}
 
-  protected emitter(kind: ParticleKind): Phaser.GameObjects.Particles.ParticleEmitter {
-    return this.add.particles(0, 0, 'spark', { ...PARTICLES[kind], advance: 2500 });
+  protected emitter(kind: ParticleKind, over: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig = {}): Phaser.GameObjects.Particles.ParticleEmitter {
+    return this.add.particles(0, 0, 'spark', { ...PARTICLES[kind], advance: 2500, ...over });
   }
 }
 

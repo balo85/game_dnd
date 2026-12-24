@@ -1,8 +1,7 @@
 import type { GameContext } from '../core/context';
 import type { ActionEvent, Direction } from '../core/input';
 import { t } from '../core/i18n';
-import { currentSession, hasClass, MAX_LEVEL, type Session } from '../core/session';
-import { classMaxHp } from '../rules/combat';
+import { currentSession, exitLocked, hasClass, maxHp, nextLevelXp, type Session } from '../core/session';
 import type { Line } from '../rules/data';
 import { BestiaryScreen } from './bestiary';
 import { h } from './dom';
@@ -55,16 +54,26 @@ export class WorldScreen implements Screen {
   }
 
   refresh(s: Session): void {
-    const cls = this.ctx.data.classes[s.classId];
-    const max = classMaxHp(cls);
+    const { data } = this.ctx;
+    const max = maxHp(s, data);
     this.level.textContent = t('ui.hud.level', { level: s.level });
     this.hpText.textContent = t('ui.hud.hp', { hp: s.hp, max });
-    const capped = s.level >= MAX_LEVEL;
-    this.xpText.textContent = capped ? t('ui.hud.xp_max', { xp: s.xp }) : t('ui.hud.xp', { xp: s.xp, next: cls.xp_to_next! });
+    const next = nextLevelXp(s, data);
+    this.xpText.textContent = next === null ? t('ui.hud.xp_max', { xp: s.xp }) : t('ui.hud.xp', { xp: s.xp, next });
     this.hp.set(s.hp, max);
-    this.xp.set(capped ? 1 : s.xp, capped ? 1 : cls.xp_to_next!);
-    this.objective.textContent = t(hasClass(s) ? 'ui.hud.objective_class' : s.level >= 1 ? 'ui.hud.objective_temple' : 'ui.hud.objective');
-    Object.assign(this.el.dataset, { x: s.position.x, y: s.position.y, facing: s.position.facing });
+    const base = data.levels[s.level];
+    this.xp.set(next === null ? 1 : s.xp - base, next === null ? 1 : next - base);
+    this.objective.textContent = this.objectiveText(s);
+    Object.assign(this.el.dataset, { biome: s.position.biome, x: s.position.x, y: s.position.y, facing: s.position.facing });
+  }
+
+  private objectiveText(s: Session): string {
+    const { biomes, items } = this.ctx.data;
+    const biome = biomes[s.position.biome];
+    if (!hasClass(s)) return t(s.level >= 1 ? 'ui.hud.objective_temple' : 'ui.hud.objective');
+    if (!biome.quest_item) return t('ui.hud.objective_woods');
+    if (s.completedBiomes.includes(biome.id)) return t('ui.hud.objective_completed');
+    return exitLocked(s, this.ctx.data) ? t('ui.hud.objective_quest', { item: t(items[biome.quest_item].name_key) }) : t('ui.hud.objective_exit');
   }
 
   /** Turns the plate see-through while the hero, at a stage position in logical units, walks behind it. */
@@ -148,7 +157,7 @@ export class MessageScreen implements Screen {
   private show(line: Line): void {
     this.speaker.hidden = !line.speaker_key;
     this.speaker.textContent = line.speaker_key ? t(line.speaker_key) : '';
-    this.box.show(t(line.text_key));
+    this.box.show(t(line.text_key, line.params));
   }
 
   private advance(): void {

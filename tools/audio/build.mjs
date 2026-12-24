@@ -144,6 +144,23 @@ function victory() {
   return s;
 }
 
+/** Hushed woodland theme in E minor pentatonic, with bird-like echoes. */
+function forest() {
+  const s = new Song(76, 64);
+  const ch = [['E3', 'B3', 'E4', 'G4'], ['C3', 'G3', 'C4', 'E4'], ['D3', 'A3', 'D4', 'F#4'], ['B2', 'F#3', 'B3', 'D4'], ['E3', 'B3', 'E4', 'G4'], ['A2', 'E3', 'A3', 'C4'], ['C3', 'G3', 'C4', 'E4'], ['B2', 'F#3', 'B3', 'D#4']];
+  for (let bar = 0; bar < 16; bar++) {
+    const c = ch[bar % 8];
+    s.pad(bar * 4, c.slice(0, 3), 4, 0.03, 3);
+    [0, 2, 1, 3, 2, 3].forEach((k, i) => s.harp(bar * 4 + [0, 0.75, 1.5, 2, 2.75, 3.5][i], c[k], 0.13, i / 4 - 0.6));
+    if (bar % 2) s.drum(bar * 4 + 2, 0.16, 74);
+    s.tick(bar * 4 + 3, 0.12); s.tick(bar * 4 + 3.5, 0.07, -0.5);
+  }
+  const mel = [[0, 'B4', 2], [2, 'G4', 1], [3, 'A4', 1], [4, 'G4', 3], [8, 'F#4', 1.5], [9.5, 'A4', 0.5], [10, 'D5', 2], [12, 'B4', 3], [16, 'E5', 2], [18, 'D5', 1], [19, 'B4', 1], [20, 'C5', 2], [22, 'A4', 2], [24, 'G4', 1.5], [25.5, 'A4', 0.5], [26, 'B4', 2], [28, 'F#4', 3]];
+  mel.forEach(([a, n, d]) => { s.flute(a, n, d, 0.12); s.flute(a + 32, n, d, 0.1, -0.2); });
+  for (const [a, n] of [[7, 'E6'], [7.25, 'G6'], [15, 'B5'], [15.25, 'E6'], [23.5, 'G6'], [31, 'F#6'], [31.25, 'D6'], [39, 'E6'], [47, 'B5'], [55.5, 'G6'], [63, 'F#6']]) s.flute(a, n, 0.2, 0.04, a % 2 ? 0.8 : -0.8);
+  return s;
+}
+
 function sfx(name, dur, fn, peak = 0.7) {
   // Own noise seed per effect, so adding one never alters the others.
   seed = [...name].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -157,7 +174,7 @@ const sq = (p) => (Math.sin(p) > 0 ? 1 : -1);
 const lowNoise = () => { let z = 0; return (k) => { z += (rnd() * 2 - 1 - z) * k; return z; }; };
 
 const tmp = mkdtempSync(join(tmpdir(), 'game-audio-'));
-try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); } finally { rmSync(tmp, { recursive: true }); }
+try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); battle().save('theme_battle', tmp, 0.6); victory().save('theme_victory', tmp, 0.5); forest().save('theme_forest', tmp, 0.55); } finally { rmSync(tmp, { recursive: true }); }
 
 sfx('ui_move', 0.05, (t) => sq(TAU * 520 * t) * Math.exp(-t * 60), 0.22);
 sfx('ui_click', 0.13, (t) => sq(TAU * (t < 0.045 ? 620 : 930) * t) * Math.exp(-t * 22), 0.32);
@@ -174,6 +191,7 @@ sfx('awaken', 1.1, (t) => [392, 523.3, 659.3, 784].reduce((a, f, i) => { const s
 { const n = lowNoise(); sfx('critical_hit', 0.6, (t) => n(0.6) * 1.5 * Math.exp(-t * 14) + Math.sin(TAU * (120 * t - 60 * t * t)) * 1.3 * Math.exp(-t * 8) + Math.sin(TAU * 1760 * t) * 0.35 * Math.exp(-t * 9), 0.8); }
 { const n = lowNoise(); sfx('attack_miss', 0.25, (t, u) => n(0.15 + u * 0.5) * Math.sin(Math.PI * u), 0.4); }
 { const n = lowNoise(); sfx('spell_cast', 0.6, (t, u) => (Math.sin(TAU * (420 * t + 900 * t * t) + 2 * Math.sin(TAU * 26 * t)) + n(0.5) * 0.5) * Math.sin(Math.PI * u ** 0.5), 0.45); }
+sfx('key_item', 1.6, (t) => [523.3, 659.3, 784, 1046.5, 1318.5, 1568].reduce((a, f, i) => { const s = t - i * 0.11; return s < 0 ? a : a + (Math.sin(TAU * f * s) + 0.35 * Math.sin(TAU * f * 2 * s)) * Math.exp(-s * 2.8); }, 0), 0.5);
 sfx('heal', 0.8, (t) => [523.3, 659.3, 784, 1046.5].reduce((a, f, i) => { const s = t - i * 0.08; return s < 0 ? a : a + Math.sin(TAU * f * s) * Math.exp(-s * 6); }, 0), 0.45);
 sfx('level_up', 1.4, (t) => [392, 523.3, 659.3, 784, 1046.5, 1318.5].reduce((a, f, i) => { const s = t - i * 0.09; return s < 0 ? a : a + (Math.sin(TAU * f * s) + 0.3 * sq(TAU * f * s)) * Math.exp(-s * 3.4); }, 0), 0.5);
 sfx('encounter', 0.6, (t) => sq(TAU * (220 + 440 * ((t * 6) % 1)) * t) * (1 - t / 0.6), 0.32);

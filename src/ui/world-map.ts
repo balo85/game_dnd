@@ -31,7 +31,7 @@ export class WorldMapScreen extends PageScreen {
     }));
     const select = selector(buttons, (id) => {
       name.textContent = t(places.find((p) => p.id === id)!.name_key);
-      note.textContent = t(id === here ? 'ui.map.here' : 'ui.map.known');
+      note.textContent = t(id === here ? 'ui.map.here' : session.completedBiomes.includes(id) || id === places[0].id ? 'ui.map.completed' : 'ui.map.known');
     });
     this.panel.prepend(h('header', '', {}, h('h2', '', {}, t('ui.map.title'))));
     this.body.append(

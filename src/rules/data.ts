@@ -6,10 +6,24 @@ export type Slot = 'weapon' | 'head' | 'chest' | 'boots' | 'ring' | 'backpack';
 export type Equipment = Partial<Record<Slot, string>>;
 
 export type AbilityEffect =
-  | { kind: 'weapon_attack'; to_hit: number; extra_dice: string }
-  | { kind: 'spell_attack'; ability: Ability; dice: string; damage_types: string[]; ignores_armor?: boolean; double_vs?: string[] }
+  | { kind: 'weapon_attack'; to_hit: number; extra_dice?: string; strikes?: number }
+  | { kind: 'spell_attack'; ability: Ability; dice: string; damage_types: string[]; ignores_armor?: boolean; double_vs?: string[]; /** Leaves the ability modifier out of the damage. */ flat?: boolean }
   | { kind: 'heal'; dice: string; add: 'level' | Ability }
-  | { kind: 'armor'; base: number };
+  | { kind: 'armor'; base: number }
+  /** Bonus to armor class or to attack rolls for some turns. */
+  | { kind: 'buff'; ac?: number; to_hit?: number; turns: number }
+  /** Readies every other ability again. */
+  | { kind: 'recover' }
+  /** Cancels the next monster attack. */
+  | { kind: 'ward' }
+  /** Makes monsters of these types lose their turns. */
+  | { kind: 'stun'; types: string[]; turns: number }
+  /** Damage at the end of every player turn. */
+  | { kind: 'aura'; dice: string; damage_type: string; turns: number }
+  /** Full healing and a blow that cannot miss. */
+  | { kind: 'intervention'; dice: string; damage_type: string }
+  /** Always on, never listed among the actions. */
+  | { kind: 'passive'; crit_from?: number; strikes?: number; weakness_multiplier?: number };
 
 export interface AbilityDef {
   id: string;
@@ -19,12 +33,13 @@ export interface AbilityDef {
   level: number;
   /** Uses per battle. Unlimited when absent. */
   uses?: number;
+  /** Uses come back with a rest or a new visit, instead of after every battle. */
+  per_visit?: boolean;
   /** Player turns to wait after a use. */
   cooldown?: number;
   /** A bonus action leaves the turn to the player. */
   bonus_action?: boolean;
-  /** Abilities without an effect can be read about, not used. */
-  effect?: AbilityEffect;
+  effect: AbilityEffect;
 }
 
 export interface ClassDef {
@@ -44,8 +59,6 @@ export interface ClassDef {
   tame_types: string[];
   abilities: AbilityDef[];
   inventory: Record<string, number>;
-  /** Total XP needed to reach the next level. */
-  xp_to_next?: number;
 }
 
 export interface MonsterAttack { id: string; name_key: string; type: string; damage_dice: string; damage_bonus: number; to_hit_bonus: number }
@@ -70,7 +83,9 @@ export interface MonsterDef {
 export interface ItemDef {
   id: string;
   name_key: string;
-  type: 'weapon' | 'armor' | 'backpack' | 'consumable';
+  type: 'weapon' | 'armor' | 'backpack' | 'consumable' | 'quest';
+  /** Image key, for items that lie on the map. */
+  sprite?: string;
   slot?: Slot;
   /** Armor class of worn armor, with the most Dexterity it lets through. */
   armor?: { base: number; dex_cap: number };
@@ -80,7 +95,10 @@ export interface ItemDef {
   heal_dice?: string;
 }
 
-/** How worn out the monsters of a biome are when a fight starts. */
+/** One monster that may appear. Weakened ones fled from the village attack. */
+export interface PoolEntry { monster: string; weight: number; weakened?: boolean }
+
+/** State of a weakened monster when a fight starts. */
 export interface EncounterCondition {
   hp_factor: number;
   /** SRD exhaustion: each level subtracts 2 from every d20 roll. */
@@ -92,29 +110,62 @@ export interface EncounterCondition {
 export interface BiomeDef {
   id: string;
   name_key: string;
-  map: string;
+  /** A map drawn by hand, or a generator that makes a new one at every visit. */
+  map?: string;
+  generator?: GeneratorDef;
+  /** Prefix of the ground tile images. */
+  tiles: string;
+  particles: 'embers' | 'fireflies';
+  /** Needed to leave through the far exit. */
+  quest_item?: string;
   bgm: string;
   battle_bgm: string;
   battle_background: string;
   condition: EncounterCondition;
-  grass_encounters: { chance: number; pool: { monster: string; weight: number }[] };
+  grass_encounters: { chance: number; pool: PoolEntry[] };
 }
+
+export type Legend = Record<string, { tile: string; over?: string; blocked?: boolean; encounters?: boolean }>;
+
+export interface GeneratorDef {
+  tile_size: number;
+  width: number;
+  height: number;
+  /** Visible monsters. */
+  monsters: number;
+  /** Half of the visible monsters come from the weakened entries, half from the others. */
+  spawn_pool: PoolEntry[];
+  grass_patches: number;
+  tiles: { floor: string; trail: string; grass: string; walls: string[] };
+  decorations: { tile: string; count: number }[];
+  legend: Legend;
+}
+
+export interface Spot { x: number; y: number; facing: 'up' | 'down' | 'left' | 'right' }
+/** Tiles that lead to the neighbouring place of the journey. */
+export interface ExitDef { x: number; y: number; w: number; h: number; to: 'previous' | 'next' }
 
 export interface MapDef {
   tile_size: number;
   rows: string[];
-  legend: Record<string, { tile: string; over?: string; blocked?: boolean; encounters?: boolean }>;
-  start: { x: number; y: number; facing: 'up' | 'down' | 'left' | 'right' };
+  legend: Legend;
+  /** Arrival from the previous place, and from the next one. */
+  start: Spot;
+  end: Spot;
+  exits: ExitDef[];
+  /** Tiles that become walkable once the player has a class. */
+  gate?: { tile: string; open: string };
+  quest_item?: { item: string; x: number; y: number };
   objects: { key: string; x: number; y: number }[];
   examine: { x: number; y: number; w: number; h: number; text_key: string }[];
-  spawns: { id: string; monster: string; x: number; y: number }[];
+  spawns: { id: string; monster: string; x: number; y: number; weakened?: boolean }[];
   npcs: NpcDef[];
 }
 
 export interface NpcDef { id: string; name_key: string; sprite: string; x: number; y: number; /** Player level that makes them appear. */ min_level: number }
 
 /** One box of dialogue. */
-export interface Line { speaker_key?: string; text_key: string }
+export interface Line { speaker_key?: string; text_key: string; params?: Record<string, string | number> }
 
 /** A place on the world map, in the order the journey reaches them. */
 export interface PlaceDef { id: string; name_key: string; x: number; y: number }
