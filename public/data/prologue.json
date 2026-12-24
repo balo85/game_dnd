@@ -1,0 +1,99 @@
+{
+  "slides": [
+    {
+      "id": "village", "music": "title", "particles": "fireflies",
+      "pages": ["prologue.village.1", "prologue.village.2"],
+      "layers": [
+        { "key": "sky_night", "backdrop": true, "drift": 6 },
+        { "key": "hills_night", "backdrop": true },
+        { "key": "village_night", "backdrop": true },
+        { "key": "glow_warm", "x": 255, "y": 440, "alpha": 0.5, "add": true, "idle": "pulse", "page": 1, "enter": "fade" },
+        { "key": "heart_of_aethel", "x": 255, "y": 385, "idle": "float", "page": 1, "enter": "fade" }
+      ]
+    },
+    {
+      "id": "portal", "music": "prologue", "particles": "ash",
+      "pages": ["prologue.portal.1"],
+      "effects": [{ "page": 0, "type": "shake", "delay": 500 }, { "page": 0, "type": "flash", "delay": 500 }],
+      "sounds": [{ "page": 0, "key": "portal_open" }],
+      "layers": [
+        { "key": "sky_night", "backdrop": true },
+        { "key": "hills_night", "backdrop": true },
+        { "key": "village_night", "backdrop": true },
+        { "key": "glow_portal", "x": 140, "y": 520, "add": true, "idle": "pulse", "enter": "grow", "delay": 400 },
+        { "key": "portal", "x": 140, "y": 494, "enter": "grow", "delay": 500 }
+      ]
+    },
+    {
+      "id": "horde", "particles": "ash",
+      "pages": ["prologue.horde.1", "prologue.horde.2"],
+      "effects": [{ "page": 1, "type": "shake" }],
+      "sounds": [{ "page": 1, "key": "horde_roar" }],
+      "layers": [
+        { "key": "sky_night", "backdrop": true },
+        { "key": "hills_night", "backdrop": true },
+        { "key": "village_night", "backdrop": true },
+        { "key": "glow_portal", "x": 180, "y": 515, "scale": 1.4, "add": true, "idle": "pulse" },
+        { "key": "portal", "x": 180, "y": 494, "scale": 1.2 },
+        { "key": "malakor", "x": 180, "y": 500, "idle": "breathe", "enter": "fade", "delay": 300 },
+        { "key": "goblin_scavenger", "x": 92, "y": 497, "page": 1, "enter": "fromLeft", "idle": "hop" },
+        { "key": "giant_rat", "x": 40, "y": 501, "flip": true, "page": 1, "enter": "fromLeft", "delay": 150, "idle": "hop" },
+        { "key": "wolf", "x": 270, "y": 498, "page": 1, "enter": "fromRight", "idle": "hop" },
+        { "key": "goblin_scavenger", "x": 326, "y": 501, "flip": true, "page": 1, "enter": "fromRight", "delay": 150, "idle": "hop" }
+      ]
+    },
+    {
+      "id": "temple", "particles": "motes",
+      "pages": ["prologue.temple.1", "prologue.temple.2"],
+      "effects": [{ "page": 1, "type": "flash", "delay": 700 }, { "page": 1, "type": "darken", "delay": 700 }],
+      "sounds": [{ "page": 1, "key": "relic_steal" }],
+      "layers": [
+        { "key": "temple_interior", "backdrop": true },
+        { "key": "malakor_reach", "x": 106, "y": 500, "enter": "fromLeft", "idle": "breathe" },
+        { "key": "glow_warm", "x": 235, "y": 476, "add": true, "idle": "pulse", "to": { "page": 1, "x": 180, "y": 474, "ms": 900, "alpha": 0.35 } },
+        { "key": "heart_of_aethel", "x": 235, "y": 424, "to": { "page": 1, "x": 180, "y": 416, "ms": 900 } }
+      ]
+    },
+    {
+      "id": "aftermath", "particles": "embers",
+      "pages": ["prologue.aftermath.1", "prologue.aftermath.2"],
+      "sounds": [{ "page": 0, "key": "fire_burst" }, { "page": 1, "key": "horde_roar" }],
+      "layers": [
+        { "key": "sky_fire", "backdrop": true, "drift": 6 },
+        { "key": "hills_fire", "backdrop": true },
+        { "key": "village_fire", "backdrop": true },
+        { "key": "flame_large", "x": 22, "y": 428 },
+        { "key": "flame_large", "x": 112, "y": 412 },
+        { "key": "flame_small", "x": 92, "y": 430 },
+        { "key": "flame_large", "x": 262, "y": 330 },
+        { "key": "flame_large", "x": 338, "y": 438, "flip": true },
+        { "key": "flame_small", "x": 318, "y": 436 },
+        { "key": "glow_portal", "x": 180, "y": 515, "add": true, "idle": "pulse", "to": { "page": 1, "alpha": 0, "ms": 1200 } },
+        { "key": "portal", "x": 180, "y": 494, "to": { "page": 1, "scale": 0, "ms": 1200 } },
+        { "key": "malakor", "x": 180, "y": 500, "to": { "page": 1, "alpha": 0, "ms": 900 } },
+        { "key": "heart_of_aethel", "x": 214, "y": 430, "scale": 0.6, "idle": "float", "to": { "page": 1, "alpha": 0, "ms": 700 } },
+        { "key": "goblin_scavenger", "x": 80, "y": 497, "page": 1, "enter": "fromLeft", "delay": 500, "idle": "hop" },
+        { "key": "giant_rat", "x": 180, "y": 501, "page": 1, "enter": "fade", "delay": 900, "idle": "hop" },
+        { "key": "wolf", "x": 278, "y": 498, "page": 1, "enter": "fromRight", "delay": 700, "idle": "hop" }
+      ]
+    },
+    {
+      "id": "awakening", "particles": "embers",
+      "pages": ["prologue.awakening.1", "prologue.awakening.2"],
+      "sounds": [{ "page": 1, "key": "awaken" }],
+      "layers": [
+        { "key": "sky_fire", "backdrop": true, "drift": 6 },
+        { "key": "hills_fire", "backdrop": true },
+        { "key": "village_fire", "backdrop": true },
+        { "key": "flame_large", "x": 22, "y": 428 },
+        { "key": "flame_large", "x": 112, "y": 412 },
+        { "key": "flame_large", "x": 262, "y": 330 },
+        { "key": "flame_large", "x": 338, "y": 438, "flip": true },
+        { "key": "wolf", "x": 300, "y": 474, "scale": 0.75 },
+        { "key": "goblin_scavenger", "x": 92, "y": 474, "scale": 0.75, "idle": "hop" },
+        { "key": "glow_warm", "x": 184, "y": 520, "alpha": 0.6, "add": true, "idle": "pulse", "page": 1, "enter": "fade" },
+        { "key": "villager_back", "x": 184, "y": 503, "enter": "rise", "delay": 300, "idle": "breathe" }
+      ]
+    }
+  ]
+}

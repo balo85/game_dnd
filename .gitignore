@@ -33,3 +33,5 @@ coverage/
 # Logs and temporary files
 *.log
 tmp/
+test-results/
+playwright-report/

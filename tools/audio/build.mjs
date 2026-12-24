@@ -1,0 +1,146 @@
+// Synthesises the original soundtrack and sound effects into public/assets/audio.
+// Music ships as Ogg (Opus) with an MP3 fallback; effects ship as WAV. Requires ffmpeg.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const SR = 48000, TAU = Math.PI * 2;
+const OUT = 'public/assets/audio';
+mkdirSync(`${OUT}/music`, { recursive: true });
+mkdirSync(`${OUT}/sfx`, { recursive: true });
+
+let seed = 1;
+const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+const freq = (n) => 440 * 2 ** ((NOTE[n.slice(0, -1)] + (Number(n.slice(-1)) + 1) * 12 - 69) / 12);
+
+function wav(file, L, R = L, sr = SR) {
+  const b = Buffer.alloc(44 + L.length * 4);
+  b.write('RIFF', 0); b.writeUInt32LE(b.length - 8, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34);
+  b.write('data', 36); b.writeUInt32LE(L.length * 4, 40);
+  for (let i = 0; i < L.length; i++) {
+    b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, L[i])) * 32767), 44 + i * 4);
+    b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, R[i])) * 32767), 46 + i * 4);
+  }
+  writeFileSync(file, b);
+}
+
+/** Loop buffer: anything ringing past the end wraps to the start, so the loop has no seam. */
+class Song {
+  constructor(bpm, beats) { this.beat = 60 / bpm; this.n = Math.round(beats * this.beat * SR); this.L = new Float32Array(this.n); this.R = new Float32Array(this.n); }
+  add(at, dur, pan, fn) {
+    const s = Math.round(at * this.beat * SR), len = Math.round(dur * SR);
+    const l = Math.cos((pan + 1) * Math.PI / 4), r = Math.sin((pan + 1) * Math.PI / 4);
+    for (let i = 0; i < len; i++) { const v = fn(i / SR, i / len), k = (s + i) % this.n; this.L[k] += v * l; this.R[k] += v * r; }
+  }
+  harp(at, n, g = 0.2, pan = 0) { const f = freq(n); this.add(at, 2.2, pan, (t) => g * Math.exp(-t * 2.6) * Math.min(1, t * 400) * (Math.sin(TAU * f * t) + 0.45 * Math.sin(TAU * f * 2 * t) * Math.exp(-t * 3) + 0.2 * Math.sin(TAU * f * 3 * t) * Math.exp(-t * 6))); }
+  flute(at, n, beats, g = 0.16, pan = 0.15) {
+    const f = freq(n), d = beats * this.beat;
+    this.add(at, d + 0.25, pan, (t) => {
+      const e = Math.min(1, t / 0.07) * Math.min(1, Math.max(0, (d + 0.25 - t) / 0.25));
+      const ph = TAU * f * t + Math.min(1, t * 1.5) * 0.09 * Math.sin(TAU * 5.2 * t) * f / 100;
+      return g * e * (Math.sin(ph) + 0.28 * Math.sin(2 * ph) + 0.1 * Math.sin(3 * ph) + (rnd() - 0.5) * 0.05);
+    });
+  }
+  pad(at, notes, beats, g = 0.05, bright = 4) {
+    const d = beats * this.beat;
+    notes.forEach((n, i) => [-0.5, 0.5].forEach((p) => {
+      const f = freq(n) * (1 + p * 0.005);
+      this.add(at, d + 0.9, p, (t) => {
+        const e = Math.min(1, t / 0.6) * Math.min(1, Math.max(0, (d + 0.9 - t) / 0.9));
+        let v = 0; for (let h = 1; h <= bright; h++) v += Math.sin(TAU * f * h * t + i) / (h * h * 0.8);
+        return v * e * g;
+      });
+    }));
+  }
+  string(at, n, beats, g = 0.09, pan = -0.25) {
+    const f = freq(n), d = beats * this.beat;
+    this.add(at, d, pan, (t, u) => { let v = 0; for (let h = 1; h <= 9; h++) v += Math.sin(TAU * f * h * t) / h * Math.exp(-h * t * 1.4); return v * g * Math.min(1, t * 90) * (1 - u) ** 0.7; });
+  }
+  brass(at, n, beats, g = 0.09, pan = 0.2) {
+    const f = freq(n), d = beats * this.beat;
+    this.add(at, d + 0.15, pan, (t) => { const e = Math.min(1, t / 0.06) * Math.min(1, Math.max(0, (d + 0.15 - t) / 0.15)); let v = 0; for (let h = 1; h <= 8; h++) v += Math.sin(TAU * f * h * t) / h ** (1.9 - e * 0.8); return v * e * g; });
+  }
+  drum(at, g = 0.5, base = 62) { this.add(at, 0.7, 0, (t) => g * Math.exp(-t * 7) * Math.sin(TAU * (base * t + 9 * (1 - Math.exp(-t * 28)))) + g * 0.25 * (rnd() - 0.5) * Math.exp(-t * 60)); }
+  tick(at, g = 0.05, pan = 0.4) { let p = 0; this.add(at, 0.09, pan, (t) => { const n = rnd() - 0.5, v = n - p; p = n; return v * g * Math.exp(-t * 55); }); }
+  /** Stereo comb/all-pass reverb, run twice so the tail also wraps around the loop. */
+  reverb(wet) {
+    [this.L, this.R].forEach((buf, ch) => {
+      const combs = [1557, 1617, 1491, 1422, 1277].map((d) => ({ b: new Float32Array(Math.round(d * 1.3) + ch * 23), i: 0, z: 0 }));
+      const aps = [225, 556].map((d) => ({ b: new Float32Array(d + ch * 7), i: 0 }));
+      const dry = buf.slice();
+      for (let pass = 0; pass < 2; pass++) for (let i = 0; i < this.n; i++) {
+        let s = 0;
+        for (const c of combs) { const o = c.b[c.i]; c.z = o * 0.7 + c.z * 0.3; c.b[c.i] = dry[i] * 0.2 + c.z * 0.84; c.i = (c.i + 1) % c.b.length; s += o; }
+        for (const a of aps) { const o = a.b[a.i]; const v = s + o * 0.5; a.b[a.i] = v; a.i = (a.i + 1) % a.b.length; s = o - v * 0.5; }
+        if (pass) buf[i] = dry[i] + s * wet;
+      }
+    });
+  }
+  save(name, tmp, peak = 0.7) {
+    this.reverb(0.42);
+    let m = 0; for (let i = 0; i < this.n; i++) m = Math.max(m, Math.abs(this.L[i]), Math.abs(this.R[i]));
+    for (const b of [this.L, this.R]) for (let i = 0; i < this.n; i++) b[i] *= peak / m;
+    const w = join(tmp, `${name}.wav`); wav(w, this.L, this.R);
+    const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', w, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', ...a]);
+    ff('-c:a', 'libopus', '-b:a', '80k', `${OUT}/music/${name}.ogg`);
+    ff('-c:a', 'libmp3lame', '-b:a', '112k', `${OUT}/music/${name}.mp3`);
+  }
+}
+
+function title() {
+  const s = new Song(84, 64);
+  const ch = [['D3', 'A3', 'D4', 'F4'], ['A#2', 'F3', 'A#3', 'D4'], ['F3', 'C4', 'F4', 'A4'], ['C3', 'G3', 'C4', 'E4'], ['D3', 'A3', 'D4', 'F4'], ['G2', 'D3', 'A#3', 'D4'], ['A#2', 'F3', 'A#3', 'D4'], ['A2', 'E3', 'A3', 'C#4']];
+  for (let bar = 0; bar < 16; bar++) {
+    const c = ch[bar % 8], up = (n) => n.slice(0, -1) + (Number(n.slice(-1)) + 1);
+    s.pad(bar * 4, c, 4, 0.034);
+    [c[0], c[1], c[2], c[3], up(c[1]), c[3], c[2], c[1]].forEach((n, i) => s.harp(bar * 4 + i / 2, n, i ? 0.13 : 0.2, i / 7 - 0.5));
+    if (bar >= 8) { s.string(bar * 4, c[0], 2, 0.07); s.string(bar * 4 + 2, c[1], 2, 0.05); }
+  }
+  const mel = [[0, 'A4', 1.5], [1.5, 'D5', 0.5], [2, 'F5', 2], [4, 'E5', 1], [5, 'D5', 1], [6, 'A#4', 2], [8, 'C5', 1.5], [9.5, 'D5', 0.5], [10, 'A4', 2], [12, 'G4', 1], [13, 'A4', 1], [14, 'E5', 2],
+    [16, 'F5', 1.5], [17.5, 'E5', 0.5], [18, 'D5', 2], [20, 'A#4', 1], [21, 'D5', 1], [22, 'G5', 2], [24, 'F5', 1.5], [25.5, 'E5', 0.5], [26, 'D5', 2], [28, 'C#5', 3.5]];
+  mel.forEach(([a, n, d]) => { s.flute(a, n, d, 0.13); s.flute(a + 32, n, d, 0.13); });
+  return s;
+}
+function prologue() {
+  const s = new Song(116, 64);
+  const roots = ['D', 'D', 'A#', 'A#', 'G', 'G', 'A', 'A'];
+  const triad = { D: ['D3', 'F3', 'A3'], 'A#': ['A#2', 'D3', 'F3'], G: ['G2', 'A#2', 'D3'], A: ['A2', 'C#3', 'E3'] };
+  for (let bar = 0; bar < 16; bar++) {
+    const r = roots[bar % 8], t = triad[r];
+    s.pad(bar * 4, t, 4, 0.05, 6);
+    for (let i = 0; i < 8; i++) s.string(bar * 4 + i / 2, i % 4 === 3 ? t[1] : i % 2 ? t[2] : t[0], 0.5, i % 4 ? 0.1 : 0.16, -0.3);
+    s.drum(bar * 4, 0.6); s.drum(bar * 4 + 1.5, 0.35); s.drum(bar * 4 + 2, 0.5); s.drum(bar * 4 + 3.5, 0.3, 80);
+    if (bar % 4 === 3) for (let i = 0; i < 4; i++) s.drum(bar * 4 + 3 + i / 4, 0.3 + i * 0.07, 90);
+    for (let i = 0; i < 8; i++) s.tick(bar * 4 + i / 2, i % 2 ? 0.16 : 0.09);
+  }
+  const mel = [[0, 'D4', 3], [3, 'E4', 1], [4, 'F4', 3], [7, 'E4', 1], [8, 'D4', 2], [10, 'A#3', 2], [12, 'F4', 4], [16, 'G4', 3], [19, 'F4', 1], [20, 'D4', 4], [24, 'E4', 2], [26, 'C#4', 2], [28, 'A3', 4]];
+  mel.forEach(([a, n, d]) => { s.brass(a, n, d, 0.075); s.brass(a + 32, n, d, 0.075); s.brass(a + 32, n.slice(0, -1) + (Number(n.slice(-1)) + 1), d, 0.04, -0.2); });
+  return s;
+}
+
+function sfx(name, dur, fn, peak = 0.7) {
+  const n = Math.round(dur * SR), b = new Float32Array(n);
+  let m = 1e-6;
+  for (let i = 0; i < n; i++) { b[i] = fn(i / SR, i / n); m = Math.max(m, Math.abs(b[i])); }
+  for (let i = 0; i < n; i++) b[i] *= (peak / m) * Math.min(1, (n - i) / (SR * 0.01));
+  wav(`${OUT}/sfx/${name}.wav`, b);
+}
+const sq = (p) => (Math.sin(p) > 0 ? 1 : -1);
+const lowNoise = () => { let z = 0; return (k) => { z += (rnd() * 2 - 1 - z) * k; return z; }; };
+
+const tmp = mkdtempSync(join(tmpdir(), 'game-audio-'));
+try { title().save('theme_title', tmp, 0.46); prologue().save('theme_prologue', tmp); } finally { rmSync(tmp, { recursive: true }); }
+
+sfx('ui_move', 0.05, (t) => sq(TAU * 520 * t) * Math.exp(-t * 60), 0.22);
+sfx('ui_click', 0.13, (t) => sq(TAU * (t < 0.045 ? 620 : 930) * t) * Math.exp(-t * 22), 0.32);
+sfx('ui_back', 0.13, (t) => sq(TAU * (t < 0.045 ? 520 : 350) * t) * Math.exp(-t * 22), 0.3);
+sfx('ui_locked', 0.16, (t) => sq(TAU * 130 * t) * (t % 0.08 < 0.05 ? 1 : 0) * Math.exp(-t * 8), 0.28);
+sfx('text_blip', 0.03, (t) => Math.sin(TAU * 740 * t) * Math.exp(-t * 90), 0.18);
+{ const n = lowNoise(); sfx('portal_open', 1.9, (t, u) => (Math.sin(TAU * (45 * t + 60 * t * t)) * 0.7 + Math.sin(TAU * (90 * t + 118 * t * t) + 3 * Math.sin(TAU * 7 * t)) * 0.4 + n(0.05 + u * 0.4) * 1.2) * Math.sin(Math.PI * u ** 0.6)); }
+{ const n = lowNoise(); sfx('horde_roar', 1.6, (t, u) => (sq(TAU * (78 * t + 5 * Math.sin(TAU * 3 * t))) * 0.35 + Math.sin(TAU * 112 * t + 5 * Math.sin(TAU * 31 * t)) * 0.6 + n(0.2) * 1.4) * Math.sin(Math.PI * u ** 0.5) * (0.75 + 0.25 * Math.sin(TAU * 24 * t))); }
+sfx('relic_steal', 1.8, (t) => [1568, 1244.5, 932.3, 622.3, 466.2].reduce((a, f, i) => { const s = t - i * 0.13; return s < 0 ? a : a + (Math.sin(TAU * f * s) + 0.4 * Math.sin(TAU * f * 2.76 * s)) * Math.exp(-s * 4); }, 0), 0.6);
+{ const n = lowNoise(); sfx('fire_burst', 1.3, (t, u) => n(0.25) * Math.sin(Math.PI * u ** 0.35) + (rnd() > 0.9985 ? 1.2 : 0) * (1 - u), 0.55); }
+sfx('awaken', 1.1, (t) => [392, 523.3, 659.3, 784].reduce((a, f, i) => { const s = t - i * 0.1; return s < 0 ? a : a + Math.sin(TAU * f * s) * Math.exp(-s * 5); }, 0), 0.5);

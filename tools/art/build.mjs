@@ -1,0 +1,27 @@
+// Regenerates every PNG shipped in public/assets. Output is deterministic.
+import { Img, pal } from './lib.mjs';
+import * as S from './scenery.mjs';
+import * as F from './figures.mjs';
+import * as U from './ui.mjs';
+
+const out = (img, file) => img.save(`public/assets/${file}.png`);
+
+for (const k of ['night', 'fire']) {
+  out(S.sky(k), `cutscene/sky_${k}`); out(S.hills(k), `cutscene/hills_${k}`); out(S.village(k), `cutscene/village_${k}`);
+}
+out(S.templeInterior(), 'cutscene/temple_interior');
+out(S.flames(32, 48, 8, 5), 'cutscene/flame_large'); out(S.flames(16, 24, 8, 9), 'cutscene/flame_small');
+out(S.portal(), 'cutscene/portal');
+out(S.heart(), 'cutscene/heart_of_aethel');
+out(S.glowDisc(160, pal('ff7a2a ffc050 fff0b0')), 'cutscene/glow_warm'); out(S.glowDisc(200, pal('5a1aa0 a040e0 f0a0ff')), 'cutscene/glow_portal');
+out(new Img(2, 2).rect(0, 0, 2, 2, [255, 255, 255]), 'cutscene/spark');
+out(F.malakor(false), 'cutscene/malakor'); out(F.malakor(true), 'cutscene/malakor_reach'); out(F.villagerBack(), 'cutscene/villager_back');
+
+out(F.goblin(), 'sprites/monsters/goblin_scavenger'); out(F.wolf(), 'sprites/monsters/wolf'); out(F.rat(), 'sprites/monsters/giant_rat');
+
+out(U.frame(), 'ui/frames/dialog_box'); out(U.menuPanel(), 'ui/frames/menu_panel'); out(U.desktopFrame(), 'ui/frames/desktop_backdrop_frame');
+out(U.dpad(false), 'ui/controls/dpad_idle'); out(U.dpad(true), 'ui/controls/dpad_pressed');
+out(U.roundButton('A', U.RED), 'ui/controls/btn_a'); out(U.roundButton('B', U.BLUE), 'ui/controls/btn_b');
+for (const n of Object.keys(U.icons)) out(U.icon(n), `ui/controls/${n}`);
+out(U.backpack(), 'ui/backpack_icon');
+out(U.keyWasd(), 'ui/keys/key_wasd'); out(U.key('SPACE', 44), 'ui/keys/key_space'); out(U.key('ESC', 28), 'ui/keys/key_esc'); out(U.key('F'), 'ui/keys/key_f'); out(U.key('M'), 'ui/keys/key_m');

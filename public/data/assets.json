@@ -1,0 +1,42 @@
+{
+  "images": {
+    "sky_night": "assets/cutscene/sky_night.png",
+    "sky_fire": "assets/cutscene/sky_fire.png",
+    "hills_night": "assets/cutscene/hills_night.png",
+    "hills_fire": "assets/cutscene/hills_fire.png",
+    "village_night": "assets/cutscene/village_night.png",
+    "village_fire": "assets/cutscene/village_fire.png",
+    "temple_interior": "assets/cutscene/temple_interior.png",
+    "heart_of_aethel": "assets/cutscene/heart_of_aethel.png",
+    "glow_warm": "assets/cutscene/glow_warm.png",
+    "glow_portal": "assets/cutscene/glow_portal.png",
+    "spark": "assets/cutscene/spark.png",
+    "malakor": "assets/cutscene/malakor.png",
+    "malakor_reach": "assets/cutscene/malakor_reach.png",
+    "villager_back": "assets/cutscene/villager_back.png",
+    "goblin_scavenger": "assets/sprites/monsters/goblin_scavenger.png",
+    "wolf": "assets/sprites/monsters/wolf.png",
+    "giant_rat": "assets/sprites/monsters/giant_rat.png"
+  },
+  "sheets": {
+    "portal": { "path": "assets/cutscene/portal.png", "frameWidth": 112, "frameHeight": 150, "fps": 10 },
+    "flame_large": { "path": "assets/cutscene/flame_large.png", "frameWidth": 32, "frameHeight": 48, "fps": 11 },
+    "flame_small": { "path": "assets/cutscene/flame_small.png", "frameWidth": 16, "frameHeight": 24, "fps": 12 }
+  },
+  "music": {
+    "title": "assets/audio/music/theme_title",
+    "prologue": "assets/audio/music/theme_prologue"
+  },
+  "sfx": {
+    "ui_move": "assets/audio/sfx/ui_move.wav",
+    "ui_click": "assets/audio/sfx/ui_click.wav",
+    "ui_back": "assets/audio/sfx/ui_back.wav",
+    "ui_locked": "assets/audio/sfx/ui_locked.wav",
+    "text_blip": "assets/audio/sfx/text_blip.wav",
+    "portal_open": "assets/audio/sfx/portal_open.wav",
+    "horde_roar": "assets/audio/sfx/horde_roar.wav",
+    "relic_steal": "assets/audio/sfx/relic_steal.wav",
+    "fire_burst": "assets/audio/sfx/fire_burst.wav",
+    "awaken": "assets/audio/sfx/awaken.wav"
+  }
+}
