@@ -107,3 +107,12 @@ export async function fight(page: Page): Promise<void> {
   }
   await expect(world(page)).toBeVisible();
 }
+
+export const bench = (page: Page) => page.getByRole('dialog', { name: 'Banco da lavoro', exact: true });
+/** Opens the workbench in front of the hero. A slow computer may drop the first press, while the village is still loading. */
+export async function openBench(page: Page): Promise<void> {
+  await expect(async () => {
+    if (!(await bench(page).count())) await page.keyboard.press('Enter');
+    await expect(bench(page)).toBeVisible({ timeout: 2000 });
+  }).toPass();
+}

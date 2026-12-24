@@ -1,11 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shot, stopTime, watchProblems, world } from './helpers';
+import { bench, openBench, shot, stopTime, watchProblems, world } from './helpers';
 import { data, fast } from './journey';
 
 watchProblems();
 
 const dialog = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true });
-const bench = (page: Page) => dialog(page, 'Banco da lavoro');
 const result = (page: Page) => page.locator('.work-result');
 
 /** Slow computers need several real seconds for one second of simulated clock. */
@@ -18,8 +17,7 @@ async function arrive(page: Page, query = ''): Promise<void> {
   await expect(world(page)).toBeVisible();
   await page.waitForTimeout(500);
   await fast(page);
-  await page.keyboard.press('Enter');
-  await expect(bench(page)).toBeVisible();
+  await openBench(page);
 }
 
 async function start(page: Page, trade: string, item: string): Promise<void> {

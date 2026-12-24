@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { position, press, shot, stopTime, walkTo, watchProblems, world } from './helpers';
+import { bench, openBench, position, press, shot, stopTime, walkTo, watchProblems, world } from './helpers';
 import { fast } from './journey';
 
 watchProblems();
@@ -9,7 +9,6 @@ const village = JSON.parse(readFileSync('public/data/maps/oakhaven.json', 'utf8'
 /** The village with its people as obstacles. */
 const grid = { legend: village.legend, rows: village.rows.map((r, y) => [...r].map((c, x) => (village.npcs.some((n) => n.x === x && n.y === y) ? 'T' : c)).join('')) };
 const dialog = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true });
-const bench = (page: Page) => dialog(page, 'Banco da lavoro');
 const brew = (page: Page) => page.locator('.screen-brew');
 const result = (page: Page) => page.locator('.work-result');
 
@@ -40,7 +39,7 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
   await page.clock.install();
   await arrive(page);
   await shot(page, info, 'bench');
-  await page.keyboard.press('Enter');
+  await openBench(page);
   await expect(bench(page)).toContainText('Erba rossa 6/1 · Acqua pura 5/1');
   await page.waitForTimeout(100);
   await shot(page, info, 'recipes');
@@ -96,7 +95,7 @@ test('brew with the keyboard, then give up a potion', async ({ page }, info) => 
   await arrive(page);
   const size = page.viewportSize()!;
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
-  await page.keyboard.press('Enter');
+  await openBench(page);
   await start(page, /Pozione curativa maggiore/, 'Pozione curativa maggiore');
   await expect(page.locator('.piece')).toHaveCount(6);
   await page.waitForTimeout(150);
@@ -139,7 +138,7 @@ test('stirring too fast burns the potion', async ({ page }, info) => {
   test.setTimeout(TIMED);
   await page.clock.install();
   await arrive(page);
-  await page.keyboard.press('Enter');
+  await openBench(page);
   await start(page, /Pozione curativa minore/, 'Pozione curativa minore');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
