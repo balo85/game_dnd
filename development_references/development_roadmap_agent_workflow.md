@@ -59,6 +59,8 @@ This document defines the mandatory implementation sequence for building the gam
 ### Step 11: Release Environment & Auth (Sign-In / Sign-Up)
 * Define and configure the browser/mobile release environment (build pipeline, PWA manifest, hosting, error handling).
 * Enable **Sign-In / Sign-Up** and persistent cloud/backend save & load flows while preserving Guest mode.
+* **Approved backend (2026-12-24):** Firebase on the free Spark plan. Firebase Authentication handles Google and email/password sign-in, and Cloud Firestore stores the saves. See `release_hosting_and_auth_analysis.md`.
+* **Approved hosting (2026-12-24):** Cloudflare Pages on the free plan.
 
 ### Step 12: Finalization & Polish
 * Complete any remaining edge cases, balance passes, translation/i18n checks, audio polish, UI responsiveness audits on mobile and desktop, and final QA sign-off.
