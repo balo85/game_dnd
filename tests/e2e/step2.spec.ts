@@ -1,13 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
-import { combat, dismissMessages, enterVillage, fight, position, press, shot, walkTo, watchProblems, world, stopTime } from './helpers';
+import { expect, test } from '@playwright/test';
+import { combat, dismissMessages, enterVillage, fight, meetRat, position, press, shot, walkTo, watchProblems, world, stopTime } from './helpers';
 
 watchProblems();
-
-/** Walks into the south-east tall grass until a fight starts. Only rats live on this way, and the seed decides when one appears. */
-async function meetRat(page: Page): Promise<void> {
-  if (!(await walkTo(page, { x: 17, y: 17 }))) return;
-  while (await walkTo(page, { x: 20, y: 22 }) && await walkTo(page, { x: 22, y: 23 }));
-}
 
 test('walking, bumping and examining', async ({ page }, info) => {
   await enterVillage(page, 1);

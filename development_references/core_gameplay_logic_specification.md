@@ -6,9 +6,15 @@ This document outlines the technical systems required to implement the browser-b
 
 ## 1. Authentication, Persistence & Guest Mode
 * **Startup Menu:** Presents two clear entry options:
-  1. **Login / Register (Persistent Save):** Uses a backend/cloud save API (or Firebase/Supabase) storing serialized player state JSON (`level`, `xp`, `class`, `inventory`, `equipped`, `pet`, `unlocked_bestiary`, `completed_biomes`, `last_safe_hub`, `position`, `settings`).
-  2. **Play as Guest (*Gioca come Ospite*):** Launches immediately with **no save persistence** (in-memory state only; displays a subtle warning before closing/reloading).
-* **Auto-Save (Logged-in only):** Triggered upon entering a village/shrine, winning a combat, finishing a crafting minigame, or leveling up.
+  1. **Login / Register (Persistent Save):** Google or email and password, through Firebase (see `release_hosting_and_auth_analysis.md`). Once signed in, the menu offers *Carica partita*, *Nuova partita* and *Account*.
+  2. **Play as Guest (*Gioca come Ospite*):** Launches immediately with **no save persistence** (in-memory state only; displays a subtle warning before closing/reloading). A guest can sign in from the pause menu and save the game in progress.
+* **Save slots:** Each account has **3 slots**. A save has a custom name (1 to 24 characters) and shows the date, class, level and place. Slots can be overwritten and deleted.
+* **Saving:** From the pause menu at any time, except during a fight. The game continues on the same tile, with the same generated map.
+* **Loading:** From the title screen and from the pause menu. Unsaved progress asks for confirmation.
+* **Auto-Save (Logged-in only):** Writes to the slot in use, after the first manual save or a load. Triggered upon entering a village/shrine, winning a combat (level-ups included) or finishing a crafting minigame. It can be turned off in the settings and is on by default.
+* **Age:** The game is for players aged 10 and over. Under 14, an account needs the consent of a parent.
+* **Two devices:** A save never replaces one made elsewhere after the slot was last read. The auto-save stops with a notice, and the player chooses again from the slot list.
+* **Saved state:** The whole session with a version number, plus sound and speed settings. Touch controls depend on the device and are not saved.
 
 ---
 

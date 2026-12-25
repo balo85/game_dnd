@@ -1,4 +1,4 @@
-import { startGuestSession, endSession } from '../core/session';
+import { endSession, startSession } from '../core/session';
 import { TitleScreen } from '../ui/title';
 import { BackdropScene } from './base';
 
@@ -21,10 +21,14 @@ export class TitleScene extends BackdropScene {
     }
     this.cameras.main.fadeIn(500);
     endSession();
+    this.ctx.saves.release();
     this.ctx.audio.playMusic('title');
-    this.ctx.ui.reset(new TitleScreen(this.ctx, () => {
-      startGuestSession(this.ctx.data);
-      this.scene.start('prologue');
+    this.ctx.ui.reset(new TitleScreen(this.ctx, {
+      onNew: () => {
+        startSession(this.ctx.data);
+        this.scene.start('prologue');
+      },
+      onLoaded: () => this.scene.start('overworld'),
     }));
   }
 

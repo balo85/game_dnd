@@ -10,10 +10,12 @@ export interface Settings {
   sfxVolume: number;
   speed: GameSpeed;
   touch: TouchMode;
+  /** Saves by itself in the slot in use. */
+  autoSave: boolean;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
-  musicOn: true, musicVolume: 0.7, sfxOn: true, sfxVolume: 0.8, speed: 1, touch: 'auto',
+  musicOn: true, musicVolume: 0.7, sfxOn: true, sfxVolume: 0.8, speed: 1, touch: 'auto', autoSave: true,
 };
 
 /** In-memory settings. Guests have no persistence, so nothing is written to storage. */

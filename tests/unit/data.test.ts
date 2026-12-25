@@ -2,6 +2,8 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, BiomeDef, ItemDef, MapDef } from '../../src/rules/data';
 import type { AssetManifest, StoryData } from '../../src/core/context';
+import { PROBLEMS } from '../../src/core/cloud';
+import { PRIVACY_PARTS } from '../../src/ui/account';
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(`public/${path}`, 'utf8')) as T;
 const assets = read<AssetManifest>('data/assets.json');
@@ -74,6 +76,10 @@ describe('game data', () => {
     for (const r of ['critical', 'fumble', 'hit', 'miss']) used.add(`combat.result.${r}`);
     for (const q of ['ruined', 'flawed', 'standard', 'masterwork']) used.add(`ui.work.result.${q}`);
     for (const side of ['player', 'enemy']) used.add(`combat.initiative.${side}`);
+    for (const mode of ['in', 'up']) for (const part of ['title', 'send', 'other']) used.add(`ui.sign_${mode}.${part}`);
+    for (const part of PRIVACY_PARTS) for (const p of ['title', 'text']) used.add(`ui.privacy.${part}.${p}`);
+    for (const mode of ['save', 'load']) used.add(`ui.saves.${mode}_title`);
+    for (const code of PROBLEMS) used.add(`error.cloud.${code}`);
     for (const k of textKeys([tables, maps, extra])) used.add(k);
     // Labels built from ids and tags in the data.
     const [classes, items] = tables;

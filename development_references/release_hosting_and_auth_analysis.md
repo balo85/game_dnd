@@ -2,7 +2,7 @@
 
 La soluzione approvata è **Firebase** (Auth e Firestore) per account e salvataggi, con **Cloudflare Pages** per pubblicare il gioco. Costa 0 €, non richiede un server da gestire e include il login con Google e con email e password.
 
-- **Stato:** approvata il 2026-12-24, sia Firebase sia Cloudflare Pages. Database e regole Firestore sono attivi, mentre il gioco non usa ancora Firebase e non è pubblicato.
+- **Stato:** approvata il 2026-12-24, sia Firebase sia Cloudflare Pages. Il gioco è pubblicato su `https://game-dnd.pages.dev`. Account e salvataggi sono sviluppati e usano Firebase.
 - **Data dell'analisi:** 2026-12-24. I limiti dei piani free possono cambiare.
 - **Verifica:** i limiti vengono dalle pagine ufficiali, salvo dove indicato. La configurazione già attiva è descritta in [Strumenti e configurazione](#strumenti-e-configurazione).
 
@@ -70,13 +70,17 @@ Il gioco può partire dall'indirizzo gratuito `*.pages.dev`. Un dominio proprio 
 - **Privacy:** servono un'informativa, la cancellazione dell'account e una regola per i minori. In Italia il consenso digitale parte da 14 anni.
 - **Licenza:** la versione pubblica deve mostrare l'attribuzione Creative Commons dell'SRD.
 
-## Impatto sul gioco
+## Account e salvataggi nel gioco
 
-- **Formato di salvataggio:** `Session` in `src/core/session.ts` prevede solo `mode: 'guest'` e contiene `rng`, una funzione che non si può salvare. Serve un formato separato con un numero di versione, così le partite restano leggibili quando il gioco cambia.
-- **Mappa generata:** va salvata, oppure la partita riprende dall'ultimo rifugio.
-- **Auto-save:** le specifiche lo prevedono all'ingresso in un rifugio, dopo una vittoria, dopo il crafting e al passaggio di livello.
-- **Due dispositivi:** la proposta è avvisare il giocatore prima di sovrascrivere un salvataggio più recente.
-- **Isolamento del servizio:** una piccola interfaccia (`login`, `load`, `save`) permette di sostituire Firebase senza toccare il resto del gioco.
+- **Isolamento del servizio:** il gioco conosce solo l'interfaccia `Cloud` in `src/core/cloud.ts`. `src/core/firebase.ts` la realizza con Firebase e si scarica in un file separato, senza rallentare l'avvio.
+- **Formato di salvataggio:** `src/core/save-file.ts` scrive e legge la partita con un numero di versione. Un campo aggiunto in seguito prende il valore iniziale nei salvataggi vecchi.
+- **Mappa generata:** è salvata con la partita.
+- **Auto-save e due dispositivi:** le regole sono in `core_gameplay_logic_specification.md`, sezione 1.
+- **Verifica dell'email:** chi si registra con email e password deve aprire il link ricevuto prima di poter salvare.
+- **Eliminazione dell'account:** cancella anche i salvataggi. Firebase la accetta solo entro 5 minuti dall'accesso, quindi il gioco può chiedere di accedere di nuovo.
+- **Età:** il gioco è pensato dai 10 anni in su. Sotto i 14 anni serve il consenso di un genitore per creare l'account.
+- **Informativa privacy:** è nel gioco, nelle pagine di accesso e in Account. Il testo va fatto controllare prima di aprire il gioco al pubblico.
+- **Google One Tap:** non è attivo. C'è il pulsante "Accedi con Google".
 
 ## Strumenti e configurazione
 
@@ -104,7 +108,9 @@ Gli account Cloudflare e Firebase sono quelli personali del proprietario del pro
 ### Configurazione di Firebase
 
 - **Progetto:** `game-dnd-590e2`.
+- **App web:** `game-dnd`. I suoi identificativi sono pubblici e si trovano in `src/core/firebase.ts`.
 - **Login:** Google ed email/password, attivati dal proprietario nella console, sezione Authentication. Qui compaiono anche gli account dei giocatori.
+- **Domini autorizzati per il login:** `localhost` e `game-dnd.pages.dev`.
 - **Database:** Firestore `(default)`, regione `europe-west8` (Milano). La regione non si può cambiare.
 
 I file nel repository sono:
@@ -114,19 +120,82 @@ I file nel repository sono:
 - `firestore.rules`: regole di accesso ai dati.
 - `tests/rules/firestore.test.mjs`: test delle regole sull'emulatore.
 
-Le regole accettano un salvataggio per giocatore in `saves/{uid}`, con i campi `version`, `state` (testo, massimo 100.000 caratteri) e `updatedAt`. Il formato si può rivedere durante lo sviluppo dello step 11.
+Le regole accettano tre salvataggi per giocatore, in `saves/{uid}/slots/1`, `2` e `3`. Ogni salvataggio ha questi campi:
+
+- `name`: nome scelto dal giocatore, da 1 a 24 caratteri.
+- `version`: numero di versione del formato.
+- `state`: la partita in formato testo, massimo 100.000 caratteri. Una partita occupa meno di 20.000 caratteri.
+- `updatedAt`: data del salvataggio, impostata dal server.
 
 ### Lista dei tester
 
-Solo chi è in lista, con email verificata, può salvare e caricare. Gli altri possono creare un account, ma non salvare.
+Solo chi è in lista, con email verificata, può salvare e caricare. Gli altri possono creare un account e giocare. Se provano a salvare, il gioco spiega che l'account non è abilitato.
 
 Per aggiungere un tester:
 
 1. Aprire [Firestore nella console](https://console.firebase.google.com/project/game-dnd-590e2/firestore).
-2. Aprire la raccolta `testers` e aggiungere un documento.
+2. Aprire la raccolta `testers` e premere **Aggiungi documento**.
 3. Usare come ID del documento l'email in minuscolo. I campi sono liberi.
+4. Salvare. La modifica vale subito, senza pubblicare il gioco.
 
 Per togliere un tester basta eliminare il suo documento. Le email non vanno scritte nel repository.
+
+### Aprire il gioco a tutti
+
+L'accesso ai salvataggi dipende dalla funzione `isTester()` in `firestore.rules`. Il gioco non va ripubblicato.
+
+Prima di aprire:
+
+- Far controllare l'informativa privacy.
+- Tenere conto dei limiti gratuiti giornalieri di Firestore, cioè 50.000 letture e 20.000 scritture. Oltre il limite i salvataggi si fermano fino al giorno dopo, senza addebiti.
+
+Per aprire:
+
+1. In `firestore.rules`, lasciare nella funzione solo il controllo dell'email verificata:
+
+   ```text
+   function isTester() {
+     return request.auth.token.email_verified == true;
+   }
+   ```
+
+2. Unire la modifica in `master` con una pull request, così il repository corrisponde alle regole attive.
+3. Pubblicare le regole con il comando di [Provare e pubblicare le regole](#provare-e-pubblicare-le-regole).
+
+Il test `unverified, unlisted and signed-out players cannot save or load` fallisce con le regole aperte, perché controlla che chi non è in lista resti escluso. Va adattato nella stessa pull request.
+
+La raccolta `testers` va conservata, perché serve per richiudere il gioco.
+
+### Chiudere di nuovo ai soli tester
+
+1. In `firestore.rules`, rimettere il controllo della lista:
+
+   ```text
+   function isTester() {
+     return request.auth.token.email_verified == true
+       && exists(/databases/$(database)/documents/testers/$(request.auth.token.email));
+   }
+   ```
+
+2. Controllare che la raccolta `testers` contenga le email giuste.
+3. Ripristinare il test, unire la modifica in `master` e pubblicare le regole.
+
+Gli account e i salvataggi di chi non è in lista restano nel database. Quei giocatori non possono più caricarli o aggiornarli, ma possono eliminare l'account. Se il gioco riapre, ritrovano le loro partite.
+
+### Chiave API
+
+La chiave API è visibile nel codice e nel browser, e non si può nascondere. Identifica il progetto Firebase, ma non dà accesso ai dati, che sono protetti dal login e dalle regole Firestore.
+
+La chiave accetta richieste solo dai siti autorizzati. La restrizione è attiva dal 2026-12-25. Per modificarla:
+
+1. Aprire [le credenziali nella console Google Cloud](https://console.cloud.google.com/apis/credentials?project=game-dnd-590e2) e scegliere la chiave del browser.
+2. In **Restrizioni delle applicazioni** scegliere **Siti web**.
+3. Inserire questi indirizzi:
+   - `https://game-dnd.pages.dev/*`: il gioco pubblicato.
+   - `https://game-dnd-590e2.firebaseapp.com/*`: la finestra di accesso con Google e i link inviati per email.
+   - `http://localhost:5173/*`: lo sviluppo in locale.
+
+Un nuovo dominio del gioco va aggiunto qui e nei [domini autorizzati per il login](https://console.firebase.google.com/project/game-dnd-590e2/authentication/settings). Da un indirizzo non autorizzato, come l'IP del computer nella rete locale, accesso e salvataggi non funzionano.
 
 ### Provare e pubblicare le regole
 
@@ -138,6 +207,12 @@ npx --yes firebase-tools deploy --only firestore:rules --project game-dnd-590e2
 ```
 
 Il primo comando prova le regole in locale, il secondo le pubblica.
+
+### Provare gli account in locale
+
+`npm run dev` usa il progetto Firebase vero. Il login con Google funziona da `localhost`, ma non da un indirizzo IP della rete locale.
+
+Per non toccare i dati veri, avviare gli emulatori Auth (porta `9099`) e Firestore (porta `8080`) con il progetto `demo-game-dnd`, poi aprire il gioco con `?cloud=emulator`. I test nel browser usano invece un servizio finto, che vive nel browser.
 
 ### Pubblicare il gioco
 
@@ -155,15 +230,13 @@ L'ambiente `production` di GitHub è utilizzabile solo da `master` e contiene:
 
 ### Protezioni del repository
 
-- Solo gli amministratori possono aggiornare `master`.
+- `master` si aggiorna solo con una pull request.
 - Nessuno può cancellare `master` o fare force push.
 - I workflow delle pull request di esterni richiedono l'approvazione del proprietario.
 
 ### Da fare
 
-- Creare il progetto Cloudflare Pages.
-- Registrare l'app web in Firebase e aggiungere il dominio del sito ai domini autorizzati per il login.
-- Sviluppare login e salvataggi nel gioco.
+- Far controllare l'informativa privacy prima di aprire il gioco al pubblico.
 
 ## Fonti
 

@@ -1,4 +1,4 @@
-import { adopt, chooseClass, completeBiome, currentMap, grantXp, startGuestSession, travel, type GameData, type Session } from './session';
+import { adopt, chooseClass, completeBiome, currentMap, grantXp, startSession, travel, type GameData, type Session } from './session';
 
 /** Development shortcuts in the page address. Production builds ignore them. */
 export function readShortcuts(): URLSearchParams {
@@ -24,7 +24,7 @@ export function openingScene(data: GameData): 'title' | 'overworld' {
   const params = readShortcuts();
   const step = Number(params.get('step'));
   if (![2, 3, 4, 5, 6, 7, 8, 9, 10].includes(step)) return 'title';
-  const session = startGuestSession(data);
+  const session = startSession(data);
   if (step >= 3) {
     if (session.level < 1) grantXp(session, data, data.levels[1]);
     const map = data.maps[data.biomes[session.position.biome].map!];

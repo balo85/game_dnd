@@ -194,6 +194,7 @@ export abstract class WorkScreen<W extends Work> extends MenuScreen {
     }
     const quality = qualityOf(score);
     const item = craft(this.session, this.ctx.data, this.recipe, score);
+    this.ctx.saves.auto(this.session);
     this.ctx.audio.playSfx(quality === 'masterwork' ? 'level_up' : quality === 'standard' ? 'key_item' : 'ui_locked');
     this.showResult(quality, itemIcon(this.ctx, item), h('p', '', {}, itemName(item), h('small', '', {}, itemFacts(item)), h('small', '', {}, t('ui.work.score', { score }))));
   }

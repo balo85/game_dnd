@@ -1,0 +1,55 @@
+import type { Rng } from '../rules/dice';
+import { GridMap } from '../rules/world';
+import { createSession, currentMap, maxHp, type GameData, type Position, type Session } from './session';
+import type { Settings } from './settings';
+
+/** Raise it when an older game can no longer read what this one writes. */
+export const SAVE_VERSION = 1;
+
+/** Settings that follow the player. Touch controls stay out, because they depend on the device. */
+type SavedSettings = Omit<Settings, 'touch'>;
+export interface LoadedGame { session: Session; settings: Partial<SavedSettings> }
+
+/** The session as text. The dice are left out, because a function cannot be stored. */
+export function sessionText(s: Session): string {
+  const { rng: _, ...state } = s;
+  return JSON.stringify(state);
+}
+
+export function writeSave(session: string, { touch: _, ...settings }: Readonly<Settings>): string {
+  return `{"session":${session},"settings":${JSON.stringify(settings)}}`;
+}
+
+/**
+ * Reads a saved game, or returns null when this game cannot use it. Fields added after the save take
+ * their starting value, and content that no longer exists is dropped.
+ */
+export function readSave(text: string, version: number, data: GameData, rng: Rng = Math.random): LoadedGame | null {
+  if (version > SAVE_VERSION) return null;
+  try {
+    const { session: state, settings = {} } = JSON.parse(text) as { session: Partial<Session>; settings?: Partial<SavedSettings> };
+    if (!state?.classId || !state.position) return null;
+    const s: Session = { ...createSession(data, rng), ...state, rng };
+    if (!data.classes[s.classId] || !data.biomes[s.position.biome] || !data.biomes[s.lastSafeHub.biome]?.map || data.levels[s.level] === undefined) return null;
+    s.inventory = Object.fromEntries(Object.entries(s.inventory).filter(([id]) => data.items[id]));
+    s.equipment = Object.fromEntries(Object.entries(s.equipment).filter(([, id]) => data.items[id])) as Session['equipment'];
+    s.equipment.weapon ??= data.classes[s.classId].equipment.weapon;
+    if (s.pet && !data.monsters[s.pet.monster]) s.pet = null;
+    s.hp = Math.min(Math.max(1, s.hp), maxHp(s, data));
+    if (!stands(s, data)) {
+      s.position = { ...s.lastSafeHub } satisfies Position;
+      s.generated = null;
+      s.gathered = [];
+    }
+    return { session: s, settings };
+  } catch (e) {
+    console.warn('Unreadable saved game', e);
+    return null;
+  }
+}
+
+/** Whether the hero is on a free tile. A map can change after the game was saved. */
+function stands(s: Session, data: GameData): boolean {
+  if (!data.biomes[s.position.biome].map && !s.generated) return false;
+  return !new GridMap(currentMap(s, data)).blocked(s.position.x, s.position.y);
+}
