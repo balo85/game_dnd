@@ -6,10 +6,10 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // An address counts only once verified, so nobody can sign up with a tester's email.
+    // Saving is open to every account with a verified address. The hosting document
+    // explains how to limit it to the emails listed in `testers`.
     function isTester() {
-      return request.auth.token.email_verified == true
-        && exists(/databases/$(database)/documents/testers/$(request.auth.token.email));
+      return request.auth.token.email_verified == true;
     }
 
     // `state` is the serialized game, kept as text so that its size can be limited.

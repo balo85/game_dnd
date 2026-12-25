@@ -79,7 +79,7 @@ Il gioco può partire dall'indirizzo gratuito `*.pages.dev`. Un dominio proprio 
 - **Verifica dell'email:** chi si registra con email e password deve aprire il link ricevuto prima di poter salvare.
 - **Eliminazione dell'account:** cancella anche i salvataggi. Firebase la accetta solo entro 5 minuti dall'accesso, quindi il gioco può chiedere di accedere di nuovo.
 - **Età:** il gioco è pensato dai 10 anni in su. Sotto i 14 anni serve il consenso di un genitore per creare l'account.
-- **Informativa privacy:** è nel gioco, nelle pagine di accesso e in Account. Il testo va fatto controllare prima di aprire il gioco al pubblico.
+- **Informativa privacy:** è nel gioco, nelle pagine di accesso e in Account. Il testo va fatto controllare.
 - **Google One Tap:** non è attivo. C'è il pulsante "Accedi con Google".
 
 ## Strumenti e configurazione
@@ -129,7 +129,9 @@ Le regole accettano tre salvataggi per giocatore, in `saves/{uid}/slots/1`, `2` 
 
 ### Lista dei tester
 
-Solo chi è in lista, con email verificata, può salvare e caricare. Gli altri possono creare un account e giocare. Se provano a salvare, il gioco spiega che l'account non è abilitato.
+I salvataggi sono aperti a tutti dal 2026-12-25: basta un account con email verificata. La lista resta nel database, ma conta solo quando il gioco è [chiuso ai tester](#chiudere-di-nuovo-ai-soli-tester).
+
+Con il gioco chiuso, chi non è in lista può creare un account e giocare. Se prova a salvare, il gioco spiega che l'account non è abilitato.
 
 Per aggiungere un tester:
 
@@ -162,7 +164,7 @@ Per aprire:
 2. Unire la modifica in `master` con una pull request, così il repository corrisponde alle regole attive.
 3. Pubblicare le regole con il comando di [Provare e pubblicare le regole](#provare-e-pubblicare-le-regole).
 
-Il test `unverified, unlisted and signed-out players cannot save or load` fallisce con le regole aperte, perché controlla che chi non è in lista resti escluso. Va adattato nella stessa pull request.
+Nella stessa pull request va adattato `tests/rules/firestore.test.mjs`: con le regole aperte chi non è in lista salva e carica, con le regole chiuse riceve un errore `403`.
 
 La raccolta `testers` va conservata, perché serve per richiudere il gioco.
 
@@ -178,7 +180,7 @@ La raccolta `testers` va conservata, perché serve per richiudere il gioco.
    ```
 
 2. Controllare che la raccolta `testers` contenga le email giuste.
-3. Ripristinare il test, unire la modifica in `master` e pubblicare le regole.
+3. Adattare `tests/rules/firestore.test.mjs`: il test `a verified player who is not in the tester list saves and loads` deve aspettarsi `403`. Poi unire la modifica in `master` e pubblicare le regole.
 
 Gli account e i salvataggi di chi non è in lista restano nel database. Quei giocatori non possono più caricarli o aggiornarli, ma possono eliminare l'account. Se il gioco riapre, ritrovano le loro partite.
 
@@ -236,7 +238,7 @@ L'ambiente `production` di GitHub è utilizzabile solo da `master` e contiene:
 
 ### Da fare
 
-- Far controllare l'informativa privacy prima di aprire il gioco al pubblico.
+- Far controllare l'informativa privacy: il gioco è già aperto a tutti.
 
 ## Fonti
 

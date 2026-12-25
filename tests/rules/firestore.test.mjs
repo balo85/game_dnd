@@ -68,15 +68,22 @@ test('another tester cannot touch those saves', async () => {
   assert.equal(await remove(OTHER_TESTER, 'ann'), 403);
 });
 
-test('unverified, unlisted and signed-out players cannot save or load', async () => {
-  for (const [token, uid] of [[UNVERIFIED, 'eve'], [STRANGER, 'sam'], [null, 'nobody']]) {
+test('a verified player who is not in the tester list saves and loads', async () => {
+  assert.equal(await save(STRANGER, 'sam'), 200);
+  assert.equal(await load(STRANGER, 'sam'), 200);
+  assert.equal(await list(STRANGER, 'sam'), 200);
+  assert.equal(await load(STRANGER, 'ann'), 403);
+});
+
+test('unverified and signed-out players cannot save or load', async () => {
+  for (const [token, uid] of [[UNVERIFIED, 'eve'], [null, 'nobody']]) {
     assert.equal(await save(token, uid), 403);
     assert.equal(await load(token, uid), 403);
     assert.equal(await list(token, uid), 403);
   }
 });
 
-test('a player who is no longer a tester can still delete their saves', async () => {
+test('a player who is not in the tester list can delete their saves', async () => {
   assert.equal(await remove(STRANGER, 'sam'), 200);
 });
 
