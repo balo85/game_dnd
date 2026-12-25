@@ -24,6 +24,12 @@ Use it for typing speed, brewing and every future timed minigame:
 
 Examples: `2x types the story twice as fast` in `tests/e2e/step1.spec.ts` and the brewing tests in `tests/e2e/step8.spec.ts`.
 
+## Accounts and saves
+
+The browser tests never call Firebase. The test build uses the stand-in in `src/core/cloud-fake.ts`, which keeps accounts and saves in local storage. `signedIn` in `tests/e2e/step11.spec.ts` starts with a verified account, and `service` changes the data as another device would.
+
+The stand-in does not check the Firestore rules. After a change to `firestore.rules`, run the rules tests described in `release_hosting_and_auth_analysis.md`.
+
 ## Before a push
 
 Run the unit tests and the browser tests:

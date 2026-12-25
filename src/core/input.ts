@@ -18,6 +18,9 @@ export const KEY_BINDINGS: Readonly<Record<string, Action>> = {
   KeyM: 'menu', Tab: 'menu', KeyI: 'bag', KeyF: 'speed',
 };
 
+/** Keys that still drive the menu while the player writes in a text field. */
+const FIELD_KEYS = ['Enter', 'NumpadEnter', 'Escape', 'ArrowUp', 'ArrowDown'];
+
 const DIRECTIONS: readonly Action[] = ['up', 'down', 'left', 'right'];
 const REPEAT_DELAY = 380;
 const REPEAT_RATE = 110;
@@ -80,17 +83,19 @@ export class InputManager {
   }
 
   attachKeyboard(target: Window): void {
+    const writing = (e: KeyboardEvent): boolean => e.isComposing || (isTextField(e.target) && !FIELD_KEYS.includes(e.code));
     target.addEventListener('keydown', (e) => {
       const action = KEY_BINDINGS[e.code];
-      if (!action || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!action || e.ctrlKey || e.metaKey || e.altKey || writing(e)) return;
       e.preventDefault();
       if (!e.repeat) this.press(`key:${e.code}`, action, 'keyboard');
     });
     target.addEventListener('keyup', (e) => {
       if (!KEY_BINDINGS[e.code]) return;
+      this.release(`key:${e.code}`);
+      if (writing(e)) return;
       // Buttons activate on Space keyup, which would confirm a second time.
       e.preventDefault();
-      this.release(`key:${e.code}`);
     });
     target.addEventListener('blur', () => this.releaseAll());
     target.document.addEventListener('visibilitychange', () => this.releaseAll());
@@ -120,6 +125,10 @@ export class InputManager {
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
   }
+}
+
+export function isTextField(target: EventTarget | null): target is HTMLInputElement {
+  return target instanceof HTMLInputElement && target.type !== 'range';
 }
 
 export function swipeDirection(dx: number, dy: number): Direction | null {

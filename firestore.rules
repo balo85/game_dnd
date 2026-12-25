@@ -15,17 +15,18 @@ service cloud.firestore {
     // `state` is the serialized game, kept as text so that its size can be limited.
     function isValidSave() {
       let save = request.resource.data;
-      return save.keys().hasOnly(['version', 'state', 'updatedAt'])
-        && save.keys().hasAll(['version', 'state', 'updatedAt'])
+      return save.keys().hasOnly(['name', 'version', 'state', 'updatedAt'])
+        && save.keys().hasAll(['name', 'version', 'state', 'updatedAt'])
+        && save.name is string && save.name.size() >= 1 && save.name.size() <= 24
         && save.version is int && save.version >= 1
         && save.state is string && save.state.size() <= 100000
         && save.updatedAt == request.time;
     }
 
-    // One save per player, under the player's own id.
-    match /saves/{uid} {
-      allow get: if isOwner(uid) && isTester();
-      allow create, update: if isOwner(uid) && isTester() && isValidSave();
+    // Three saves per player, under the player's own id.
+    match /saves/{uid}/slots/{slot} {
+      allow read: if isOwner(uid) && isTester();
+      allow create, update: if isOwner(uid) && isTester() && slot in ['1', '2', '3'] && isValidSave();
       allow delete: if isOwner(uid);
     }
 

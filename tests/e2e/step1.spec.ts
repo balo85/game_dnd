@@ -44,16 +44,6 @@ test('guest plays the prologue to the end', async ({ page }, info) => {
   await expect(page.locator('.screen-world')).toBeVisible();
 });
 
-test('sign-in and sign-up stay locked', async ({ page }) => {
-  for (const name of ['Accedi', 'Registrati']) {
-    const button = page.getByRole('button', { name });
-    await expect(button).toHaveAttribute('aria-disabled', 'true');
-    await button.click({ force: true });
-    await expect(page.getByRole('status')).toHaveText('Non ancora disponibile');
-    await expect(page.locator('.screen')).toHaveCount(1);
-  }
-});
-
 test('settings change volume, speed and touch controls', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Impostazioni' }).click();
   const panel = page.getByRole('dialog', { name: 'Impostazioni' });
@@ -65,10 +55,15 @@ test('settings change volume, speed and touch controls', async ({ page }, info) 
   await panel.getByRole('button', { name: '2x' }).click();
   await expect(panel.getByRole('button', { name: '2x' })).toHaveAttribute('aria-pressed', 'true');
   const deck = page.locator('.deck');
-  await panel.getByRole('button', { name: 'No', exact: true }).click();
+  const touch = panel.getByRole('group', { name: 'Comandi touch' });
+  await touch.getByRole('button', { name: 'No' }).click();
   await expect(deck).toBeHidden();
-  await panel.getByRole('button', { name: 'Sì', exact: true }).click();
+  await touch.getByRole('button', { name: 'Sì' }).click();
   await expect(deck).toBeVisible();
+  const autoSave = panel.getByRole('group', { name: 'Salvataggio automatico' });
+  await expect(autoSave.getByRole('button', { name: 'Sì' })).toHaveAttribute('aria-pressed', 'true');
+  await autoSave.getByRole('button', { name: 'No' }).click();
+  await expect(autoSave.getByRole('button', { name: 'No' })).toHaveAttribute('aria-pressed', 'true');
   const overflow = await panel.locator('.panel').evaluate((el) => el.scrollHeight - el.clientHeight);
   expect(overflow).toBeLessThanOrEqual(1);
   await panel.getByRole('button', { name: 'Indietro' }).click();
@@ -205,6 +200,7 @@ test.describe('mobile only', () => {
       await page.getByRole('button', { name: 'Impostazioni' }).click();
       await shot(page, info, `settings-${w}x${h}`);
       expect(await page.locator('.panel').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+      await expect(page.getByRole('button', { name: 'Indietro', exact: true })).toBeInViewport({ ratio: 1 });
       await page.locator('.round.b').tap();
       await expect(page.getByRole('dialog')).toHaveCount(0);
     }

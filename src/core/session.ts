@@ -26,9 +26,8 @@ export interface Position { biome: string; x: number; y: number; facing: Directi
 /** The one tamed monster that fights beside the hero. */
 export interface Pet { monster: string; hp: number }
 
-/** Player session. Guest is the only mode, and it lives in memory. */
+/** The game being played. It lives in memory, and `save-file.ts` turns it into text. */
 export interface Session {
-  mode: 'guest';
   rng: Rng;
   classId: string;
   level: number;
@@ -71,7 +70,7 @@ export function createSession(data: GameData, rng: Rng = Math.random): Session {
   const biome = data.biomes.village_outskirts;
   const start: Position = { biome: biome.id, ...data.maps[biome.map!].wake! };
   return {
-    mode: 'guest', rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, coins: 0, pet: null, equipment: { ...cls.equipment },
+    rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, coins: 0, pet: null, equipment: { ...cls.equipment },
     position: { ...start }, lastSafeHub: { ...start }, generated: null, gathered: [], spentPowers: [], questItems: [], completedBiomes: [], visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
     knownPlaces: [biome.id], introSeen: false, summonsSeen: false, endingSeen: false, justRespawned: false,
   };
@@ -235,23 +234,26 @@ export function respawn(s: Session, data: GameData): void {
 
 let session: Session | null = null;
 
-const warnBeforeUnload = (e: BeforeUnloadEvent): void => e.preventDefault();
-
-export function startGuestSession(data: GameData): Session {
+export function startSession(data: GameData): Session {
   // ?seed=N makes the dice repeatable, to reproduce a fight.
   const params = readShortcuts();
   const seed = params.get('seed');
   session = createSession(data, seed === null ? Math.random : seededRng(Number(seed)));
   // ?xp=N starts with that much experience, to test later chapters.
   grantXp(session, data, Number(params.get('xp')) || 0);
-  window.addEventListener('beforeunload', warnBeforeUnload);
   return session;
 }
 
 export function endSession(): void {
   session = null;
-  window.removeEventListener('beforeunload', warnBeforeUnload);
 }
+
+/** Continues a game read from a save. */
+export function setSession(next: Session): void {
+  session = next;
+}
+
+export const activeSession = (): Session | null => session;
 
 export function currentSession(): Session {
   if (!session) throw new Error('No active session');
