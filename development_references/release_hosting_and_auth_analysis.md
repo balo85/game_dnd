@@ -230,6 +230,20 @@ L'ambiente `production` di GitHub è utilizzabile solo da `master` e contiene:
 - `CLOUDFLARE_API_TOKEN`: secret con un token dell'account Cloudflare limitato a Pages. Se scade va creato di nuovo.
 - `CLOUDFLARE_ACCOUNT_ID`: variabile con l'ID dell'account Cloudflare.
 
+### Statistiche delle visite
+
+Le visite si contano con Cloudflare Web Analytics, gratuito e senza cookie. Google Analytics non è usato: il gioco non lo carica.
+
+Per attivare le statistiche:
+
+1. Nella [dashboard Cloudflare](https://dash.cloudflare.com), aprire **Workers & Pages** e il progetto `game-dnd`.
+2. In **Metrics**, premere **Enable** sotto Web Analytics.
+3. Pubblicare il gioco: Cloudflare aggiunge lo script alla pagina dalla pubblicazione successiva. Nel codice non serve nulla.
+
+Una visita è un'apertura del gioco da un link diretto o da un altro sito. Chi torna più volte conta più volte, quindi il numero di visite supera quello delle persone. Gli account registrati si contano nella console Firebase, sezione Authentication.
+
+L'informativa privacy nel gioco descrive queste statistiche. Va aggiornata se cambia lo strumento.
+
 ### Protezioni del repository
 
 - `master` si aggiorna solo con una pull request.
