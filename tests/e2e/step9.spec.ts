@@ -8,7 +8,7 @@ const dialog = (page: Page, name: string) => page.getByRole('dialog', { name, ex
 const result = (page: Page) => page.locator('.work-result');
 
 /** Slow computers need several real seconds for one second of simulated clock. */
-const TIMED = 120_000;
+const TIMED = 240_000;
 
 const ARTISANS = { tailoring: 'Duccio il conciatore', forging: 'Brando il fabbro', enchanting: "Selvaggia dell'emporio" };
 type Trade = keyof typeof ARTISANS;

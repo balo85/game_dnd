@@ -59,7 +59,7 @@ for (const place of PLACES) test(`visit ${place}`, async ({ page }, info) => {
 });
 
 test('subjugate an undead and let the old friend go', async ({ page }, info) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   const question = page.getByRole('dialog', { name: 'Lasciare andare Lupo?' });
   const attack = page.getByRole('button', { name: 'Attacca' });
   const enemy = page.locator('.plate-enemy');

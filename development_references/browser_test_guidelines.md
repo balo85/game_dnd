@@ -6,11 +6,12 @@ GitHub runners have few CPUs and no graphics card. Frames are skipped there, and
 
 ## Rules
 
+- **Leave room for a slow runner.** The same tests took from 5 to 10 minutes on different runs. A test should use less than half of its limit in the Linux container described below.
 - **Never wait for a random event.** `?seed=N` fixes dice, grass encounters and generated maps. Wandering monsters use `Math.random`, so the seed does not control them. To start a fight, walk in tall grass, as `meetRat` does in `tests/e2e/step2.spec.ts`.
 - **Never measure real time.** Do not use `Date.now()`, `performance.now()` or `waitForTimeout` to check a speed or to play a timed minigame. Use the simulated clock described below.
 - **Expect a defeat to stop at Death.** After a lost fight the screen _La Morte_ waits for _Torna nel mondo_. `fight` in `tests/e2e/helpers.ts` closes it with Enter.
 - **Wait for a state, not for a delay.** Use `await expect(locator).toBeVisible()` or a similar check. A fixed delay is fine only before a screenshot.
-- **Give long walks and fights their own limit.** Call `test.setTimeout(...)` when a test crosses a map or plays several fights. The default limit is 30 seconds. The simulated clock also needs a longer limit, because a slow computer spends several real seconds on one simulated second.
+- **Give long walks and fights their own limit.** Call `test.setTimeout(...)` when a test crosses a map or plays several fights. The default limit is 60 seconds. The simulated clock also needs a longer limit, because a slow computer spends several real seconds on one simulated second.
 - **Do not hide an unstable test.** Find the cause before adding retries, longer limits or looser checks.
 
 ## Simulated clock
@@ -74,3 +75,4 @@ With 2 CPUs the mobile tests are much slower than on GitHub and many reach their
 - **2026-12-24, dice in a fight.** One test read the attack roll after a screenshot, when the damage dice could already be on screen. It now stops the clock while it reads.
 - **2026-12-24, opening the workbench.** Three tests pressed Enter after a fixed delay, before the village was ready, and the press was lost. They now press again until the workbench is open, as `openBench` does in `tests/e2e/helpers.ts`.
 - **2026-12-24, taming a monster.** The test tamed a winter wolf with a warrior, and the low chance made it last minutes. It now uses a cleric against an undead, because _Turn Undead_ stuns the monster and raises the chance.
+- **2026-12-25, the prologue.** The test paused 850 ms and took a screenshot on each of its 11 slides, and a slow runner passed the 30-second limit. It now moves on as soon as the text is complete.
