@@ -19,8 +19,14 @@ This document outlines the technical systems required to implement the browser-b
   * Populate gathering nodes (grass, flowers, breakable rocks/trees) and monster encounters based on `biomes.json`.
 * **Re-entering a Completed Biome:**
   * A brand new random map is generated.
-  * All monsters and gathering nodes **respawn**.
+  * Monsters and gathering nodes come back in smaller numbers, see *Fading Resources* below.
   * **Crucial Rule:** If `biome.id` is already in `player.completed_biomes`, the **Key Quest Item** does **not** spawn again.
+* **Fading Resources (no endless farming):**
+  * A biome is always full until the player carries its Key Quest Item out of it. Defeats and exits without the item change nothing.
+  * After that, each new entry removes another **20%** of the original monsters and gathering nodes: 80%, 60%, 40%, 20%, then nothing from the fifth entry on. With 10 monsters and 20 nodes: 8 and 16, 6 and 12, 4 and 8, 2 and 4, 0 and 0.
+  * On those entries the tall grass hides no monsters and no herbs, so the visible ones are all there is.
+  * In the starting village, which has no Key Quest Item, the count starts the first time the player leaves it with a class.
+  * The session keeps one counter per biome (`returns`). A defeat does not reset it, and waking up in the village counts as an entry there.
 
 ---
 
@@ -41,7 +47,7 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
 ### 3.2 Player Actions
 1. **Attack (*Attacca*):** Uses equipped weapon.
 2. **Class Ability (*Capacità di Classe*):** Consumes cooldown or mana/uses per battle.
-3. **Item (*Oggetto*):** Uses a consumable from inventory (e.g., healing potion) or attempts **Capture/Tame**.
+3. **Item (*Oggetto*):** Uses a consumable from inventory (a healing potion, a flask to throw, a draught that helps for some turns) or attempts **Capture/Tame**.
 4. **Flee (*Scappa*):** Dexterity check (`d20 + DEX mod >= DC`). Failure lets the monster take a free turn.
 
 ---
@@ -76,9 +82,12 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
 ## 5. Death & Respawn Logic
 * **Player Defeat (`HP <= 0`):**
   * The screen fades out with a brief defeat message.
+  * A small static screen shows a drawing of **Death** (*la Morte*), who says that the player's hour has not come yet, but that the way back to the world has a price.
+  * **Tribute:** Death takes **60%** of the pieces in the bag, chosen at random and rounded down. Every piece counts, so 10 herbs are 10 pieces. The screen lists what was taken.
+  * Worn gear always stays, at 100%. Coins and Key Quest Items are not in the bag, so they stay too.
   * Player is transported back to the **Inn/Shrine** of the last visited safe hub (`player.last_safe_hub`).
   * Player HP and spell slots are restored to 100%.
-  * No permanent loss of character progression (equipped gear and XP remain intact).
+  * No permanent loss of character progression (worn gear, level and XP remain intact).
 
 ---
 
@@ -86,9 +95,11 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
 Accessible anytime from the mobile HUD menu:
 * **Character Sheet (*Scheda*):** Displays Level, XP bar, 6 D&D Ability Scores + Modifiers, AC, HP, and equipped gear.
 * **Inventory (*Inventario*):**
-  * **Slot Limit:** Starts with a fixed base capacity (e.g., 12 slots).
+  * **Slot Limit:** Starts with a fixed base capacity of **16 slots**. Worn gear does not count.
+  * **Stacks:** Materials (herbs, hides, water, ore) and consumables share a slot in groups of **10**. 14 red herbs take 2 slots. Weapons, armor and backpacks take one slot each.
   * **Backpacks (*Zaini*):** Player can equip **max 1 backpack** at a time. Different backpack tiers expand total inventory slots (e.g., *Small Pouch*: +6, *Adventurer's Pack*: +12, *Bag of Holding*: +24).
   * **Equipment Slots:** Weapon, Head, Chest, Boots, Ring, Backpack.
+  * **Class Limits:** A class can wear only the weapons and armor it is trained for, see `classes_and_monsters_specification.md`. The bag, the merchant and the crafting shops say who can use each item.
 * **Ability Tree (*Albero delle Capacità*):** Visualizes unlocked and upcoming class powers with descriptions and level requirements.
 
 ---

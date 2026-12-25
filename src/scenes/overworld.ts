@@ -1,6 +1,6 @@
 import type { Direction } from '../core/input';
 import { collect } from '../core/inventory';
-import { biomeNow, chooseClass, completeBiome, currentMap, currentSession, exitLocked, gameCompleted, hasClass, neighbour, rest, travel, type Session } from '../core/session';
+import { biomeNow, chooseClass, completeBiome, currentMap, currentSession, exitLocked, gameCompleted, hasClass, neighbour, resourceShare, rest, travel, type Session } from '../core/session';
 import type { BiomeDef, ExitDef, Line, MapDef, NpcDef } from '../rules/data';
 import { hitsToBreak, rollLoot, type Drop } from '../rules/crafting';
 import { abilityModifier } from '../rules/dice';
@@ -40,6 +40,8 @@ export class OverworldScene extends GameScene {
   private moving = false;
   /** Set while the scene opens or closes: the hero takes no orders and monsters stand still. */
   private leaving = false;
+  /** Set by a journey, and not when the map opens again after a fight. */
+  private arriving = false;
   private grace = GRACE_STEPS;
   private clock = 0;
   private treasure: Phaser.GameObjects.Container | null = null;
@@ -108,6 +110,9 @@ export class OverworldScene extends GameScene {
   private greet(): void {
     this.leaving = false;
     const s = this.session;
+    const left = Math.round(resourceShare(s) * 100);
+    if (this.arriving && left < 100) this.hud.notify(t(left ? 'world.fading' : 'world.empty', { percent: left }));
+    this.arriving = false;
     if (!s.introSeen) {
       s.introSeen = true;
       this.ctx.ui.push(new MessageScreen(this.ctx, ['world.intro.1', 'world.intro.2', 'world.intro.3'].map((text_key) => ({ text_key })), () => this.greet()));
@@ -180,7 +185,8 @@ export class OverworldScene extends GameScene {
       this.gather(x, y);
       return;
     }
-    if (!this.map.hidesMonsters(x, y)) return;
+    // In a fading place the monsters in sight are all there is.
+    if (!this.map.hidesMonsters(x, y) || resourceShare(this.session) < 1) return;
     const monster = this.grace-- > 0 ? null : rollGrassEncounter(this.biome, this.session.rng);
     if (monster) this.startCombat(monster, null);
     else this.pickUp(rollLoot(this.biome.grass_forage ?? [], this.session.rng));
@@ -311,6 +317,7 @@ export class OverworldScene extends GameScene {
   }
 
   private goTo(biome: string, arrival: 'start' | 'end'): void {
+    this.arriving = true;
     this.redraw(biome, () => travel(this.session, this.ctx.data, biome, arrival));
   }
 
@@ -340,7 +347,7 @@ export class OverworldScene extends GameScene {
     const npc = this.npcAt(x + dx, y + dy)?.def;
     if (npc) {
       if (npc.service === 'shop') this.ctx.ui.push(new ShopScreen(this.ctx, this.session, npc));
-      else if (npc.service === 'craft') this.ctx.ui.push(new CraftScreen(this.ctx, this.session, this.biome.bgm));
+      else if (npc.service === 'craft') this.ctx.ui.push(new CraftScreen(this.ctx, this.session, npc, this.biome.bgm));
       else if (npc.service === 'inn') this.askToRest('ui.inn.title', npc.greeting_key, 'world.rested_inn');
       else this.talkToElder();
       return;

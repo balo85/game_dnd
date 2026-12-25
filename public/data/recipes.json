@@ -13,6 +13,47 @@
     "time_limit_sec": 14
   },
   {
+    "id": "recipe_antidote",
+    "result_item_id": "antidote",
+    "category": "potion",
+    "minigame_type": "alchemy",
+    "ingredients": [
+      { "item_id": "marsh_moss", "qty": 1 },
+      { "item_id": "pure_water", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 14
+  },
+  {
+    "id": "recipe_fire_flask",
+    "result_item_id": "fire_flask",
+    "category": "consumable",
+    "minigame_type": "alchemy",
+    "ingredients": [
+      { "item_id": "flint", "qty": 1 },
+      { "item_id": "goblin_rag", "qty": 1 },
+      { "item_id": "wood", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 14
+  },
+  {
+    "id": "recipe_bark_draught",
+    "result_item_id": "bark_draught",
+    "category": "consumable",
+    "minigame_type": "alchemy",
+    "ingredients": [
+      { "item_id": "wood", "qty": 2 },
+      { "item_id": "red_herb", "qty": 1 },
+      { "item_id": "pure_water", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 14
+  },
+  {
     "id": "recipe_greater_healing_potion",
     "result_item_id": "greater_healing_potion",
     "category": "potion",
@@ -27,14 +68,49 @@
     "time_limit_sec": 13
   },
   {
-    "id": "recipe_antidote",
-    "result_item_id": "antidote",
+    "id": "recipe_giants_elixir",
+    "result_item_id": "giants_elixir",
+    "category": "consumable",
+    "minigame_type": "alchemy",
+    "ingredients": [
+      { "item_id": "moon_mushroom", "qty": 1 },
+      { "item_id": "boar_hide", "qty": 1 },
+      { "item_id": "pure_water", "qty": 2 },
+      { "item_id": "iron_ore", "qty": 1 }
+    ],
+    "tier": "major",
+    "difficulty": 2,
+    "time_limit_sec": 13
+  },
+  {
+    "id": "recipe_superior_healing_potion",
+    "result_item_id": "superior_healing_potion",
     "category": "potion",
     "minigame_type": "alchemy",
-    "ingredients": [{ "item_id": "marsh_moss", "qty": 1 }, { "item_id": "pure_water", "qty": 1 }],
-    "tier": "minor",
-    "difficulty": 1,
-    "time_limit_sec": 14
+    "ingredients": [
+      { "item_id": "red_herb", "qty": 5 },
+      { "item_id": "pure_water", "qty": 3 },
+      { "item_id": "moon_mushroom", "qty": 2 },
+      { "item_id": "arcane_dust", "qty": 1 }
+    ],
+    "tier": "epic",
+    "difficulty": 3,
+    "time_limit_sec": 13
+  },
+  {
+    "id": "recipe_heros_elixir",
+    "result_item_id": "heros_elixir",
+    "category": "consumable",
+    "minigame_type": "alchemy",
+    "ingredients": [
+      { "item_id": "moon_mushroom", "qty": 2 },
+      { "item_id": "pure_water", "qty": 3 },
+      { "item_id": "arcane_dust", "qty": 2 },
+      { "item_id": "frost_pelt", "qty": 1 }
+    ],
+    "tier": "epic",
+    "difficulty": 3,
+    "time_limit_sec": 13
   },
   {
     "id": "recipe_leather_armor",
@@ -51,6 +127,20 @@
     "time_limit_sec": 12
   },
   {
+    "id": "recipe_apprentice_robe",
+    "result_item_id": "apprentice_robe",
+    "category": "armor",
+    "minigame_type": "tailoring",
+    "pattern": "robe",
+    "ingredients": [
+      { "item_id": "goblin_rag", "qty": 4 },
+      { "item_id": "leather_strip", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 12
+  },
+  {
     "id": "recipe_leather_cap",
     "result_item_id": "leather_cap",
     "category": "armor",
@@ -59,21 +149,6 @@
     "ingredients": [
       { "item_id": "wolf_pelt", "qty": 1 },
       { "item_id": "leather_strip", "qty": 2 }
-    ],
-    "tier": "minor",
-    "difficulty": 1,
-    "time_limit_sec": 12
-  },
-  {
-    "id": "recipe_leather_boots",
-    "result_item_id": "leather_boots",
-    "category": "armor",
-    "minigame_type": "tailoring",
-    "pattern": "boot",
-    "ingredients": [
-      { "item_id": "boar_hide", "qty": 1 },
-      { "item_id": "leather_strip", "qty": 2 },
-      { "item_id": "goblin_rag", "qty": 1 }
     ],
     "tier": "minor",
     "difficulty": 1,
@@ -95,32 +170,63 @@
     "time_limit_sec": 12
   },
   {
-    "id": "recipe_adventurers_pack",
-    "result_item_id": "adventurers_pack",
-    "category": "backpack",
+    "id": "recipe_brigandine",
+    "result_item_id": "brigandine",
+    "category": "armor",
     "minigame_type": "tailoring",
-    "pattern": "pack",
+    "pattern": "jerkin",
     "ingredients": [
-      { "item_id": "boar_hide", "qty": 5 },
-      { "item_id": "leather_strip", "qty": 4 },
-      { "item_id": "goblin_rag", "qty": 2 }
+      { "item_id": "boar_hide", "qty": 3 },
+      { "item_id": "iron_ore", "qty": 5 },
+      { "item_id": "leather_strip", "qty": 3 }
     ],
     "tier": "major",
     "difficulty": 2,
     "time_limit_sec": 12
   },
   {
-    "id": "recipe_oak_wand",
-    "result_item_id": "oak_wand",
-    "category": "focus",
+    "id": "recipe_star_robe",
+    "result_item_id": "star_robe",
+    "category": "armor",
     "minigame_type": "tailoring",
-    "pattern": "rune",
+    "pattern": "robe",
     "ingredients": [
-      { "item_id": "whispering_wood", "qty": 2 },
-      { "item_id": "arcane_dust", "qty": 1 }
+      { "item_id": "goblin_rag", "qty": 4 },
+      { "item_id": "wolf_pelt", "qty": 2 },
+      { "item_id": "arcane_dust", "qty": 3 }
     ],
     "tier": "major",
     "difficulty": 2,
+    "time_limit_sec": 12
+  },
+  {
+    "id": "recipe_trollhide_armor",
+    "result_item_id": "trollhide_armor",
+    "category": "armor",
+    "minigame_type": "tailoring",
+    "pattern": "jerkin",
+    "ingredients": [
+      { "item_id": "troll_hide", "qty": 3 },
+      { "item_id": "iron_ore", "qty": 3 },
+      { "item_id": "leather_strip", "qty": 4 }
+    ],
+    "tier": "epic",
+    "difficulty": 3,
+    "time_limit_sec": 12
+  },
+  {
+    "id": "recipe_archmage_robe",
+    "result_item_id": "archmage_robe",
+    "category": "armor",
+    "minigame_type": "tailoring",
+    "pattern": "robe",
+    "ingredients": [
+      { "item_id": "frost_pelt", "qty": 3 },
+      { "item_id": "arcane_dust", "qty": 4 },
+      { "item_id": "ember_core", "qty": 1 }
+    ],
+    "tier": "epic",
+    "difficulty": 3,
     "time_limit_sec": 12
   },
   {
@@ -152,12 +258,40 @@
     "time_limit_sec": 15
   },
   {
-    "id": "recipe_greatsword",
-    "result_item_id": "greatsword",
+    "id": "recipe_spear",
+    "result_item_id": "spear",
     "category": "weapon",
     "minigame_type": "forging",
     "ingredients": [
-      { "item_id": "iron_ore", "qty": 6 },
+      { "item_id": "iron_ore", "qty": 1 },
+      { "item_id": "flint", "qty": 1 },
+      { "item_id": "wood", "qty": 2 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 15
+  },
+  {
+    "id": "recipe_light_crossbow",
+    "result_item_id": "light_crossbow",
+    "category": "weapon",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 2 },
+      { "item_id": "wood", "qty": 3 },
+      { "item_id": "leather_strip", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 15
+  },
+  {
+    "id": "recipe_flamberge",
+    "result_item_id": "flamberge",
+    "category": "weapon",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 7 },
       { "item_id": "wood", "qty": 1 },
       { "item_id": "leather_strip", "qty": 2 }
     ],
@@ -166,43 +300,155 @@
     "time_limit_sec": 13
   },
   {
-    "id": "recipe_scale_mail",
-    "result_item_id": "scale_mail",
-    "category": "armor",
+    "id": "recipe_silver_mace",
+    "result_item_id": "silver_mace",
+    "category": "weapon",
     "minigame_type": "forging",
     "ingredients": [
       { "item_id": "iron_ore", "qty": 5 },
-      { "item_id": "leather_strip", "qty": 3 }
+      { "item_id": "wood", "qty": 1 },
+      { "item_id": "arcane_dust", "qty": 2 }
     ],
     "tier": "major",
     "difficulty": 2,
     "time_limit_sec": 13
+  },
+  {
+    "id": "recipe_dawnblade",
+    "result_item_id": "dawnblade",
+    "category": "weapon",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 8 },
+      { "item_id": "arcane_dust", "qty": 3 },
+      { "item_id": "ember_core", "qty": 1 }
+    ],
+    "tier": "epic",
+    "difficulty": 3,
+    "time_limit_sec": 14
+  },
+  {
+    "id": "recipe_hearth_hammer",
+    "result_item_id": "hearth_hammer",
+    "category": "weapon",
+    "minigame_type": "forging",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 8 },
+      { "item_id": "leather_strip", "qty": 2 },
+      { "item_id": "ember_core", "qty": 2 }
+    ],
+    "tier": "epic",
+    "difficulty": 3,
+    "time_limit_sec": 14
+  },
+  {
+    "id": "recipe_oak_wand",
+    "result_item_id": "oak_wand",
+    "category": "focus",
+    "minigame_type": "enchanting",
+    "ingredients": [
+      { "item_id": "whispering_wood", "qty": 2 },
+      { "item_id": "arcane_dust", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 20
   },
   {
     "id": "recipe_sun_talisman",
     "result_item_id": "sun_talisman",
     "category": "focus",
-    "minigame_type": "forging",
+    "minigame_type": "enchanting",
     "ingredients": [
       { "item_id": "iron_ore", "qty": 2 },
       { "item_id": "arcane_dust", "qty": 1 }
     ],
-    "tier": "major",
-    "difficulty": 2,
-    "time_limit_sec": 13
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 20
   },
   {
     "id": "recipe_protection_ring",
     "result_item_id": "protection_ring",
-    "category": "focus",
-    "minigame_type": "forging",
+    "category": "accessory",
+    "minigame_type": "enchanting",
     "ingredients": [
       { "item_id": "iron_ore", "qty": 1 },
       { "item_id": "flint", "qty": 1 },
       { "item_id": "arcane_dust", "qty": 1 }
     ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 20
+  },
+  {
+    "id": "recipe_war_rune",
+    "result_item_id": "war_rune",
+    "category": "accessory",
+    "minigame_type": "enchanting",
+    "ingredients": [
+      { "item_id": "flint", "qty": 2 },
+      { "item_id": "iron_ore", "qty": 1 },
+      { "item_id": "arcane_dust", "qty": 1 }
+    ],
+    "tier": "minor",
+    "difficulty": 1,
+    "time_limit_sec": 20
+  },
+  {
+    "id": "recipe_crystal_staff",
+    "result_item_id": "crystal_staff",
+    "category": "focus",
+    "minigame_type": "enchanting",
+    "ingredients": [
+      { "item_id": "whispering_wood", "qty": 3 },
+      { "item_id": "flint", "qty": 2 },
+      { "item_id": "arcane_dust", "qty": 3 }
+    ],
     "tier": "major",
     "difficulty": 2,
-    "time_limit_sec": 13
+    "time_limit_sec": 20
+  },
+  {
+    "id": "recipe_warding_ring",
+    "result_item_id": "warding_ring",
+    "category": "accessory",
+    "minigame_type": "enchanting",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 2 },
+      { "item_id": "flint", "qty": 1 },
+      { "item_id": "arcane_dust", "qty": 3 }
+    ],
+    "tier": "major",
+    "difficulty": 2,
+    "time_limit_sec": 20
+  },
+  {
+    "id": "recipe_star_staff",
+    "result_item_id": "star_staff",
+    "category": "focus",
+    "minigame_type": "enchanting",
+    "ingredients": [
+      { "item_id": "whispering_wood", "qty": 4 },
+      { "item_id": "frost_pelt", "qty": 1 },
+      { "item_id": "arcane_dust", "qty": 5 }
+    ],
+    "tier": "epic",
+    "difficulty": 3,
+    "time_limit_sec": 22
+  },
+  {
+    "id": "recipe_hearth_ring",
+    "result_item_id": "hearth_ring",
+    "category": "accessory",
+    "minigame_type": "enchanting",
+    "ingredients": [
+      { "item_id": "iron_ore", "qty": 2 },
+      { "item_id": "arcane_dust", "qty": 4 },
+      { "item_id": "ember_core", "qty": 1 }
+    ],
+    "tier": "epic",
+    "difficulty": 3,
+    "time_limit_sec": 22
   }
 ]

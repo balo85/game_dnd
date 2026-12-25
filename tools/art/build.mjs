@@ -64,13 +64,15 @@ for (const side of ['n', 'e', 's', 'w']) out(E.edge(side), `tiles/meadows/edge_$
 for (const k of ['wheat', 'tree', 'column', 'wall', 'rock', 'sunflowers', 'battle']) out(E[k](), `tiles/meadows/${k}`);
 out(E.bandit(), 'sprites/monsters/bandit'); out(E.centipede(), 'sprites/monsters/giant_centipede'); out(E.wasp(), 'sprites/monsters/giant_wasp'); out(E.astrolabe(), 'sprites/items/brass_astrolabe');
 for (const k of Object.keys(I.items)) out(I.icon(k), `sprites/items/${k}`);
-for (const k of ['inn', 'shop']) out(I.sign(k), `tiles/village/sign_${k}`);
-for (const k of ['merchant', 'innkeeper']) out(H.standing(H.LOOKS[k]), `sprites/npcs/${k}`);
+for (const k of Object.keys(I.signs)) out(I.sign(k), `tiles/village/sign_${k}`);
+for (const k of ['merchant', 'innkeeper', 'alchemist', 'tanner', 'smith', 'enchanter']) out(H.standing(H.LOOKS[k]), `sprites/npcs/${k}`);
 out(U.key('I'), 'ui/keys/key_i');
 for (const k of Object.keys(I.nodes)) out(I.nodes[k](), `tiles/village/node_${k}`);
-out(I.workbench(), 'tiles/village/workbench'); out(I.star(), 'ui/star');
+out(I.star(), 'ui/star');
 for (const k of ['cauldron', 'spoon', 'room']) out(I[k](), `ui/brew/${k}`);
-for (const k of ['pelt', 'needle', 'anvil', 'ingot', 'hammer']) out(I[k](), `ui/craft/${k}`);
+for (const k of ['pelt', 'needle', 'anvil', 'ingot', 'hammer', 'circle']) out(I[k](), `ui/craft/${k}`);
+for (let n = 1; n <= 6; n++) out(I.rune(n), `ui/craft/rune_${n}`);
+out(B.death(), 'ui/death');
 for (const [i, k] of Object.keys(N.LANDS).entries()) {
   const dir = `tiles/${N.LANDS[k].folder}`, growth = Object.keys(N.growth)[i];
   for (const n of [1, 2, 3]) out(N.ground(k, n), `${dir}/grass_${n}`);

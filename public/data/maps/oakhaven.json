@@ -52,6 +52,10 @@
     { "key": "house_red", "x": 18.5, "y": 14 },
     { "key": "sign_shop", "x": 6.3, "y": 14, "when": "after_class" },
     { "key": "sign_inn", "x": 19.7, "y": 14, "when": "after_class" },
+    { "key": "sign_alchemist", "x": 3.3, "y": 8, "when": "after_class" },
+    { "key": "sign_tanner", "x": 23.7, "y": 8, "when": "after_class" },
+    { "key": "sign_smith", "x": 3.3, "y": 20, "when": "after_class" },
+    { "key": "sign_enchanter", "x": 22.7, "y": 20, "when": "after_class" },
     { "key": "house_blue", "x": 4.5, "y": 20 },
     { "key": "house_brown", "x": 21.5, "y": 20 },
     { "key": "flame_large", "x": 3.9, "y": 5.6, "when": "before_class" },
@@ -73,6 +77,10 @@
     { "x": 11, "y": 5, "w": 5, "h": 1, "text_key": "examine.temple" },
     { "x": 12, "y": 8, "w": 2, "h": 2, "text_key": "examine.well" },
     { "x": 11, "y": 26, "w": 4, "h": 1, "text_key": "examine.barricade" },
+    { "x": 3, "y": 5, "w": 3, "h": 3, "text_key": "examine.alchemist", "when": "after_class" },
+    { "x": 21, "y": 5, "w": 3, "h": 3, "text_key": "examine.tanner", "when": "after_class" },
+    { "x": 3, "y": 17, "w": 3, "h": 3, "text_key": "examine.smith", "when": "after_class" },
+    { "x": 20, "y": 17, "w": 3, "h": 3, "text_key": "examine.enchanter", "when": "after_class" },
     { "x": 3, "y": 5, "w": 3, "h": 3, "text_key": "examine.house" },
     { "x": 21, "y": 5, "w": 3, "h": 3, "text_key": "examine.house" },
     { "x": 6, "y": 11, "w": 3, "h": 3, "text_key": "examine.shop", "when": "after_class" },
@@ -92,13 +100,12 @@
   ],
   "npcs": [
     { "id": "elder_aldous", "name_key": "npc.elder_aldous.name", "sprite": "elder_aldous", "x": 13, "y": 6, "min_level": 1 },
-    {
-      "id": "merchant", "name_key": "npc.merchant.name", "sprite": "merchant", "x": 8, "y": 14, "min_level": 1, "when": "after_class",
-      "service": "shop", "greeting_key": "npc.merchant.greeting",
-      "stock": ["minor_healing_potion", "greater_healing_potion", "antidote", "dagger", "light_crossbow", "greataxe", "greatsword", "scale_mail", "half_plate", "splint", "plate", "adventurers_pack", "bag_of_holding"]
-    },
+    { "id": "merchant", "name_key": "npc.merchant.name", "sprite": "merchant", "x": 8, "y": 14, "min_level": 1, "when": "after_class", "service": "shop", "greeting_key": "npc.merchant.greeting", "stock": ["minor_healing_potion", "greater_healing_potion", "antidote", "dagger", "spear", "mace", "quarterstaff", "light_crossbow", "longsword", "greataxe", "greatsword", "apprentice_robe", "leather_armor", "scale_mail", "half_plate", "splint", "plate", "leather_boots", "adventurers_pack", "bag_of_holding"] },
     { "id": "innkeeper", "name_key": "npc.innkeeper.name", "sprite": "innkeeper", "x": 17, "y": 14, "min_level": 1, "when": "after_class", "service": "inn", "greeting_key": "npc.innkeeper.greeting" },
-    { "id": "workbench", "name_key": "npc.workbench.name", "sprite": "workbench", "x": 15, "y": 16, "min_level": 1, "when": "after_class", "service": "craft" }
+    { "id": "alchemist", "name_key": "npc.alchemist.name", "sprite": "alchemist", "x": 5, "y": 8, "min_level": 1, "when": "after_class", "service": "craft", "trade": "alchemy", "greeting_key": "npc.alchemist.greeting" },
+    { "id": "tanner", "name_key": "npc.tanner.name", "sprite": "tanner", "x": 21, "y": 8, "min_level": 1, "when": "after_class", "service": "craft", "trade": "tailoring", "greeting_key": "npc.tanner.greeting" },
+    { "id": "smith", "name_key": "npc.smith.name", "sprite": "smith", "x": 5, "y": 20, "min_level": 1, "when": "after_class", "service": "craft", "trade": "forging", "greeting_key": "npc.smith.greeting" },
+    { "id": "enchanter", "name_key": "npc.enchanter.name", "sprite": "enchanter", "x": 20, "y": 20, "min_level": 1, "when": "after_class", "service": "craft", "trade": "enchanting", "greeting_key": "npc.enchanter.greeting" }
   ],
   "wake": { "x": 13, "y": 14, "facing": "down" },
   "inn": { "x": 17, "y": 15, "facing": "up" },

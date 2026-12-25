@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capacity, collect, craft, craftBlock, discard, drink, slotsUsed } from '../../src/core/inventory';
+import { capacity, collect, craft, craftBlock, discard, drink, lockedBy, slotsUsed } from '../../src/core/inventory';
 import { chooseClass, createSession, currentMap, grantXp, maxHp, travel, type Session } from '../../src/core/session';
 import { armorClass, Combat, monsterFighter, playerFighter } from '../../src/rules/combat';
 import { Brew, HOLD_SECONDS, hitsToBreak, qualityOf, rollLoot, variant } from '../../src/rules/crafting';
@@ -140,7 +140,7 @@ describe('potion minigame', () => {
   });
 
   it('never rewards a steady pace on a moving zone', () => {
-    for (const r of potions.filter((x) => x.tier === 'major')) for (const phase of PHASES) for (const pace of [0.8, 0.9, 1, 1.1]) {
+    for (const r of potions.filter((x) => x.tier !== 'minor')) for (const phase of PHASES) for (const pace of [0.8, 0.9, 1, 1.1]) {
       const brew = play(r, () => pace, 1 / 60, phase);
       expect(brew.ruined || qualityOf(brew.score) === 'flawed', `${r.id} ${phase} ${pace}`).toBe(true);
     }
@@ -164,6 +164,29 @@ describe('potion minigame', () => {
     expect(scores[0]).toBeGreaterThan(scores[1]);
     expect(scores[1]).toBeGreaterThan(scores[2]);
     expect(qualityOf(scores[2])).toBe('flawed');
+  });
+});
+
+describe('tiers', () => {
+  it('open with the graveyard and the frozen pass', () => {
+    const open = (...done: string[]) => {
+      const s = hero();
+      s.completedBiomes = done;
+      return new Set(recipes.filter((r) => !lockedBy(s, data, r)).map((r) => r.tier));
+    };
+    expect(open('whispering_woods', 'mire_of_sighs')).toEqual(new Set(['minor']));
+    expect(open('cursed_graveyard')).toEqual(new Set(['minor', 'major']));
+    expect(open('cursed_graveyard', 'frostpeak_pass')).toEqual(new Set(['minor', 'major', 'epic']));
+  });
+
+  it('refuse a locked recipe even with the materials', () => {
+    const s = hero();
+    const { recipe_warding_ring: r } = data.recipes;
+    s.inventory = Object.fromEntries(r.ingredients.map((i) => [i.item_id, i.qty]));
+    expect(craftBlock(s, data, r)).toBe('locked');
+    expect(() => craft(s, data, r, 90)).toThrow();
+    s.completedBiomes = ['cursed_graveyard'];
+    expect(craftBlock(s, data, r)).toBeNull();
   });
 });
 

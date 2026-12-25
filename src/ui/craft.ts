@@ -1,39 +1,29 @@
 import type { GameContext } from '../core/context';
 import { t } from '../core/i18n';
-import { craftBlock } from '../core/inventory';
+import { craftBlock, lockedBy } from '../core/inventory';
 import type { Session } from '../core/session';
-import type { ItemDef, RecipeDef } from '../rules/data';
+import type { ItemDef, NpcDef, RecipeDef, Tier } from '../rules/data';
 import { ItemListScreen } from './bag';
 import { BrewScreen } from './brew';
 import { h } from './dom';
+import { EnchantScreen } from './enchant';
 import { ForgeScreen } from './forge';
 import { itemName } from './item';
-import { selector } from './page';
 import { StitchScreen } from './stitch';
 
-type Trade = RecipeDef['minigame_type'];
-const SCREENS = { alchemy: BrewScreen, tailoring: StitchScreen, forging: ForgeScreen };
+const SCREENS = { alchemy: BrewScreen, tailoring: StitchScreen, forging: ForgeScreen, enchanting: EnchantScreen };
+const TIERS: Record<Tier, string> = { minor: 'ui.craft.tier.minor', major: 'ui.craft.tier.major', epic: 'ui.craft.tier.epic' };
 
-/** Recipes of the workbench by trade, with the materials at hand. */
+/** Recipes of one artisan by tier, with the materials at hand. */
 export class CraftScreen extends ItemListScreen {
   private bgm: string;
-  private trade: Trade = 'alchemy';
-  private tabs: Record<Trade, HTMLButtonElement>;
+  private recipes: RecipeDef[];
 
-  constructor(ctx: GameContext, session: Session, bgm: string) {
-    super(ctx, session, t('ui.craft.title'), t('ui.craft.intro'));
+  constructor(ctx: GameContext, session: Session, npc: NpcDef, bgm: string) {
+    super(ctx, session, t(npc.name_key), t(npc.greeting_key!));
     this.bgm = bgm;
-    const tab = (key: string): HTMLButtonElement => this.button(key, () => {}, 'choice');
-    this.tabs = { alchemy: tab('ui.craft.alchemy'), tailoring: tab('ui.craft.tailoring'), forging: tab('ui.craft.forging') };
-    const select = selector(this.tabs, (trade) => {
-      this.trade = trade;
-      // The tab gets the focus, so the new list must not restore it to an old entry.
-      this.focused = this.tabs[trade];
-      this.refresh();
-      this.body.scrollTop = 0;
-    });
-    this.panel.insertBefore(h('div', 'tabs', {}, ...Object.values(this.tabs)), this.body);
-    select('alchemy');
+    this.recipes = Object.values(ctx.data.recipes).filter((r) => r.minigame_type === npc.trade);
+    this.refresh();
   }
 
   override onFocus(): void {
@@ -43,18 +33,27 @@ export class CraftScreen extends ItemListScreen {
 
   protected render(): void {
     const { session, ctx: { data } } = this;
-    const entries = Object.values(data.recipes).filter((r) => r.minigame_type === this.trade).map((recipe) => {
-      const item = data.items[recipe.result_item_id];
-      const needs = recipe.ingredients.map((i) => t('ui.craft.need', { item: itemName(data.items[i.item_id]), have: session.inventory[i.item_id] ?? 0, qty: i.qty })).join(' · ');
-      return this.entry(item, '', () => this.make(recipe, item), craftBlock(session, data, recipe) !== null, needs);
+    const entries: HTMLElement[] = [];
+    const sections = (Object.keys(TIERS) as Tier[]).flatMap((tier) => {
+      const recipes = this.recipes.filter((r) => r.tier === tier);
+      const gate = lockedBy(session, data, recipes[0]);
+      const list = recipes.map((recipe) => {
+        const item = data.items[recipe.result_item_id];
+        const needs = recipe.ingredients.map((i) => t('ui.craft.need', { item: itemName(data.items[i.item_id]), have: session.inventory[i.item_id] ?? 0, qty: i.qty })).join(' · ');
+        return this.entry(item, '', () => this.make(recipe, item), craftBlock(session, data, recipe) !== null, needs);
+      });
+      entries.push(...list);
+      return [h('h3', '', {}, t(TIERS[tier])), ...(gate ? [h('p', 'gate', {}, t('ui.craft.gate', { place: t(gate.name_key) }))] : []), h('div', 'list', {}, ...list)];
     });
-    this.body.replaceChildren(h('div', 'list', {}, ...entries));
-    this.rows = [Object.values(this.tabs), ...entries.map((b) => [b]), [this.back]];
+    this.body.replaceChildren(...sections);
+    this.rows = [...entries.map((b) => [b]), [this.back]];
   }
 
   private make(recipe: RecipeDef, item: ItemDef): void {
-    const block = craftBlock(this.session, this.ctx.data, recipe);
-    if (block) this.refuse(block === 'missing' ? 'ui.craft.missing' : 'ui.bag.full');
-    else this.ask(item, 'ui.craft.make', 'ui.item.facts', {}, () => this.ctx.ui.push(new SCREENS[recipe.minigame_type](this.ctx, this.session, recipe, () => this.refresh())));
+    const { session, ctx } = this;
+    const block = craftBlock(session, ctx.data, recipe);
+    if (block === 'locked') this.refuse('ui.craft.gate', { place: t(lockedBy(session, ctx.data, recipe)!.name_key) });
+    else if (block) this.refuse(block === 'missing' ? 'ui.craft.missing' : 'ui.bag.full');
+    else this.ask(item, 'ui.craft.make', 'ui.item.facts', {}, () => ctx.ui.push(new SCREENS[recipe.minigame_type](ctx, session, recipe, () => this.refresh())));
   }
 }

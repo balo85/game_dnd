@@ -1,10 +1,10 @@
 import type { GameContext } from '../core/context';
 import type { ActionEvent } from '../core/input';
 import { t } from '../core/i18n';
-import type { AbilityOption, Ally, Combat, Fighter, PlayerAction, Side } from '../rules/combat';
+import { usableInFight, type AbilityOption, type Ally, type Combat, type Fighter, type PlayerAction, type Side } from '../rules/combat';
 import type { ItemDef } from '../rules/data';
 import { h, img } from './dom';
-import { itemName } from './item';
+import { itemFacts, itemName } from './item';
 import { ChoiceScreen, DialogScreen, MenuScreen } from './menu';
 import { SettingsScreen } from './settings';
 import { TextBox } from './textbox';
@@ -187,7 +187,7 @@ export class CombatScreen extends MenuScreen {
   }
 
   private openItems(): void {
-    const usable = Object.entries(this.inventory).filter(([id, qty]) => qty > 0 && (this.ctx.data.items[id].heal_dice || this.ctx.data.items[id].cure_chance));
+    const usable = Object.entries(this.inventory).filter(([id, qty]) => qty > 0 && usableInFight(this.ctx.data.items[id]));
     if (!usable.length && !this.fight) {
       this.toast(t('combat.no_items'));
       return;
@@ -252,7 +252,8 @@ class ItemScreen extends MenuScreen {
         ctx.ui.close(this);
         onUse({ type: 'item', item });
       });
-      el.textContent = t('combat.items.entry', { item: itemName(item), qty });
+      el.replaceChildren(t('combat.items.entry', { item: itemName(item), qty }), h('small', '', {}, itemFacts(item)));
+      el.classList.add('btn-tame');
       return el;
     });
     if (fight) {

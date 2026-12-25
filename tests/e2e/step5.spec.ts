@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { chooseClass, createSession, grantXp, travel } from '../../src/core/session';
+import { chooseClass, completeBiome, createSession, grantXp, travel } from '../../src/core/session';
 import { seededRng } from '../../src/rules/dice';
-import { dismissMessages, press, shot, walkTo, watchProblems, world } from './helpers';
+import { combat, dismissMessages, press, shot, walkTo, watchProblems, world } from './helpers';
 import { data, message } from './journey';
 
 watchProblems();
@@ -82,37 +82,57 @@ test('fast travel reaches visited places only', async ({ page }, info) => {
   await expect(world(page)).toHaveAttribute('data-biome', 'dawn_shrine');
 });
 
-test('north leads back to the woods, and a defeat to the altar', async ({ page }) => {
-  test.setTimeout(90_000);
-  // The same steps as the shortcut, to know the woods the game is about to draw.
-  const s = createSession(data, seededRng(5));
-  grantXp(s, data, 150);
-  chooseClass(s, data, 'wizard');
-  travel(s, data, 'whispering_woods');
-  travel(s, data, 'dawn_shrine');
-  travel(s, data, 'whispering_woods', 'end');
-  const woods = s.generated!;
-
-  await arrive(page, '&class=wizard&seed=5&hp=1');
+test('north leads back to woods that are running out', async ({ page }, info) => {
+  await arrive(page, '&class=wizard&seed=5');
   await dismissMessages(page);
-  await expect(world(page)).toContainText('PF 1/7');
   await press(page, 'up');
   await expect(world(page)).toHaveAttribute('data-biome', 'whispering_woods');
-  await page.waitForTimeout(500);
+  await expect(page.locator('.notices')).toContainText('Questo luogo si svuota: resta il 80% delle risorse');
+  await shot(page, info, 'fading');
+});
+
+test('a defeat leads to Death, who takes a tribute, and then to the altar', async ({ page }, info) => {
+  test.setTimeout(90_000);
+  // The same steps as the shortcut, to know the meadows the game is about to draw.
+  const s = createSession(data, seededRng(5));
+  grantXp(s, data, data.levels[1]);
+  chooseClass(s, data, 'wizard');
+  grantXp(s, data, data.levels[2] - s.xp);
+  travel(s, data, 'whispering_woods');
+  s.questItems.push('sunwood_emblem');
+  completeBiome(s, data);
+  travel(s, data, 'dawn_shrine');
+  travel(s, data, 'sunlit_meadows');
+  const meadows = s.generated!;
+  const grass = meadows.rows.flatMap((row, y) => [...row].flatMap((c, x) => (meadows.legend[c].encounters ? [{ x, y }] : [])));
+  const [a, b] = [grass[0], grass[grass.length - 1]];
+
+  await page.goto('/?step=6&class=wizard&seed=5&hp=1');
+  await expect(message(page)).toBeVisible();
+  await dismissMessages(page);
+  await expect(world(page)).toContainText('PF 1/12');
   const attack = page.getByRole('button', { name: 'Attacca' });
+  const death = page.getByRole('dialog', { name: 'La Morte' });
   // With one hit point left, the first blow that lands ends the visit.
-  for (let i = 0; !(await message(page).count()); i++) {
-    if (await walkTo(page, woods.spawns[i % woods.spawns.length], woods)) continue;
-    while (await page.locator('.screen-combat').count()) {
+  while (!(await death.count())) {
+    if (await combat(page).count()) {
       if (await attack.isVisible()) await attack.click();
       else await page.keyboard.press('Enter');
       await page.waitForTimeout(40);
-    }
-    // A defeat moves the hero to the altar before its message opens.
-    await expect(world(page)).toBeVisible();
-    if ((await world(page).getAttribute('data-biome')) === 'dawn_shrine') break;
-    await page.waitForTimeout(600);
+    } else if (await walkTo(page, a, meadows)) await walkTo(page, b, meadows);
   }
+  await expect(death).toContainText('Non è ancora giunta la tua ora');
+  // The bag holds three potions, or more things after a victory.
+  await expect(death).toContainText('Dal tuo zaino prende:');
+  await page.waitForTimeout(100);
+  await shot(page, info, 'death');
+  // A long list scrolls, and the button stays in sight on small phones too.
+  await death.locator('.toll').evaluate((el) => { el.textContent = 'Dal tuo zaino prende: ' + 'Pozione curativa minore x10, '.repeat(12); });
+  if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
+  await page.waitForTimeout(150);
+  await shot(page, info, 'long-tribute');
+  await expect(death.getByRole('button', { name: 'Torna nel mondo' })).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Enter');
   await expect(message(page)).toContainText("ai piedi dell'altare");
   await expect(world(page)).toHaveAttribute('data-biome', 'dawn_shrine');
   await expect(world(page)).toContainText(/PF (\d+)\/\1/);

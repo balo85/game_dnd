@@ -21,19 +21,24 @@ test('buy, wear, drink and sell', async ({ page }, info) => {
   await shot(page, info, 'village');
   await page.keyboard.press('Enter');
   await expect(shop(page)).toContainText('60 mo');
-  await expect(shop(page)).toContainText('Posti 1/18');
+  await expect(shop(page)).toContainText('Posti 1/22');
   await shot(page, info, 'shop');
   for (const b of await shop(page).locator('.btn').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(48);
 
   await shop(page).getByRole('button', { name: /Armatura a piastre/ }).click();
   await expect(page.getByRole('status')).toHaveText('Non hai abbastanza monete');
   await shop(page).getByRole('button', { name: /Corazza a strisce/ }).click();
-  await expect(dialog(page, 'Corazza a strisce')).toContainText('CA 17. Prezzo: 40 mo.');
+  await expect(dialog(page, 'Corazza a strisce')).toContainText('CA 17. Usabile da: Guerriero. Prezzo: 40 mo.');
   await page.waitForTimeout(100);
   await shot(page, info, 'confirm');
   await confirm(page, 'Corazza a strisce', 'Compra');
   await expect(shop(page)).toContainText('20 mo');
-  await expect(shop(page)).toContainText('Posti 2/18');
+  await expect(shop(page)).toContainText('Posti 2/22');
+
+  // Gear for other classes is on sale too, and says so.
+  await expect(shop(page).getByRole('button', { name: /Veste da apprendista/ })).toContainText('Usabile da: Mago');
+  await expect(shop(page).getByRole('button', { name: /Veste da apprendista/ })).toHaveClass(/dim/);
+  await expect(shop(page).getByRole('button', { name: /Pugnale/ })).toContainText('Usabile da: tutte le classi');
 
   // The keyboard and the D-pad go through the same list.
   await shop(page).getByRole('button', { name: 'Vendi' }).click();
@@ -49,7 +54,7 @@ test('buy, wear, drink and sell', async ({ page }, info) => {
 
   if (info.project.name === 'mobile') await page.locator('.deck-icon', { hasText: 'Zaino' }).tap();
   else await page.keyboard.press('i');
-  await expect(bag(page)).toContainText('Posti 2/18');
+  await expect(bag(page)).toContainText('Posti 2/22');
   await bag(page).getByRole('button', { name: /Pozione curativa minore/ }).click();
   await confirm(page, 'Pozione curativa minore', 'Bevi');
   await expect(page.getByRole('status')).toHaveText(/Recuperi \d+ PF/);

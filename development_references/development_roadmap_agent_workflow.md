@@ -57,6 +57,12 @@ This document defines the mandatory implementation sequence for building the gam
 * Implement Biomes 4 through 10 (including the Mire, Graveyard, Desert, Frostpeak, Caverns, Ashen Wastes, and Malakor's Citadel).
 * Add biome-specific BGM tracks, monster pools, pet taming rules (including class affinities and pet permadeath), and the multi-phase final boss encounter.
 
+### Rework after Step 10: Solo Balance, Gear and Resources (requested 2026-12-25)
+* Tune every fight for a lone hero, with the SRD 5.2.1 XP budget for one character (`classes_and_monsters_specification.md`).
+* Limit weapons and armor by class, and show who can use each item in the shops (`classes_and_monsters_specification.md`).
+* Split crafting into four shops with eight recipes each and add the Arcane / Clerical Tools minigame (`crafting_and_minigames_system.md`).
+* Give the bag 16 slots, add Death and its tribute, and fade the resources of completed biomes (`core_gameplay_logic_specification.md`).
+
 ### Step 11: Release Environment & Auth (Sign-In / Sign-Up)
 * Define and configure the browser/mobile release environment (build pipeline, PWA manifest, hosting, error handling).
 * Enable **Sign-In / Sign-Up** and persistent cloud/backend save & load flows while preserving Guest mode.

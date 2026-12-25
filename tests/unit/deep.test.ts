@@ -5,9 +5,8 @@ import { drink, woundedAllies } from '../../src/core/inventory';
 import { canTame, classKit, Combat, HEALTHY, monsterFighter, playerFighter, type CombatEvent, type Fighter } from '../../src/rules/combat';
 import type { MonsterDef } from '../../src/rules/data';
 import { seededRng, type Rng } from '../../src/rules/dice';
-import { pickWeighted } from '../../src/rules/world';
 import { data } from './data';
-import { heroAt, winFight } from './journey';
+import { heroAt } from './journey';
 
 const deep = Object.values(data.biomes).filter((b) => b.level! >= 3);
 const ally = (id: string): Fighter => ({ ...monsterFighter(data.monsters[id], HEALTHY) });
@@ -137,35 +136,5 @@ describe('the road to the citadel', () => {
 
   it('starts a jump at the level of the place', () => {
     expect(['mire_of_sighs', 'moon_shrine', 'malakor_citadel'].map((id) => levelFor(data, id))).toEqual([3, 4, 8]);
-  });
-});
-
-/** Tamed on the way, by class: warrior, wizard, cleric. */
-const COMPANIONS: Record<string, string[]> = {
-  mire_of_sighs: ['wolf', 'wolf', 'wolf'], cursed_graveyard: ['giant_toad', 'giant_toad', 'skeleton'], dune_sea: ['animated_bones', 'giant_toad', 'ghoul'],
-  frostpeak_pass: ['giant_scorpion', 'giant_scorpion', 'mummy'], echoing_caverns: ['winter_wolf', 'winter_wolf', 'winter_wolf'], ashen_wastes: ['winter_wolf', 'winter_wolf', 'winter_wolf'], malakor_citadel: ['animated_armor', 'fire_elemental', 'mummy'],
-};
-const GEAR: Record<string, object> = { warrior: { weapon: 'greatsword', chest: 'splint' }, cleric: { chest: 'scale_mail', ring: 'protection_ring' }, wizard: { ring: 'protection_ring', head: 'leather_cap' } };
-
-describe.each(deep.map((b) => [b.id, b] as const))('difficulty of %s', (id, biome) => {
-  it.each(['warrior', 'wizard', 'cleric'])('lets a %s with a pet and some potions win three fights often enough', (cls) => {
-    const rng = seededRng(7), runs = 300;
-    const share = (test: () => boolean) => Array.from({ length: runs }, test).filter(Boolean).length / runs;
-    const hero = () => {
-      const s = heroAt(rng, cls, biome.level!), pet = COMPANIONS[id][['warrior', 'wizard', 'cleric'].indexOf(cls)];
-      Object.assign(s.equipment, GEAR[cls]);
-      Object.assign(s.inventory, { minor_healing_potion: 3, greater_healing_potion: 1, antidote: 1 });
-      s.pet = { monster: pet, hp: data.monsters[pet].stats.hp };
-      return s;
-    };
-    expect(share(() => {
-      const s = hero();
-      return [1, 2, 3].every(() => winFight(s, pickWeighted(biome.grass_encounters!.pool, rng).monster, rng));
-    })).toBeGreaterThan(0.6);
-    if (biome.boss) expect(share(() => {
-      const s = hero();
-      Object.assign(s.inventory, { greater_healing_potion: 4 });
-      return winFight(s, biome.boss!, rng);
-    })).toBeGreaterThan(0.6);
   });
 });

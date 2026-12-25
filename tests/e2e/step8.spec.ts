@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { chooseClass, completeBiome, createSession, grantXp, travel } from '../../src/core/session';
+import { seededRng } from '../../src/rules/dice';
 import { bench, openBench, position, press, shot, stopTime, walkTo, watchProblems, world } from './helpers';
-import { fast } from './journey';
+import { data, fast } from './journey';
 
 watchProblems();
 
@@ -15,8 +17,8 @@ const result = (page: Page) => page.locator('.work-result');
 /** Slow computers need several real seconds for one second of simulated clock. */
 const TIMED = 120_000;
 
-async function arrive(page: Page): Promise<void> {
-  await page.goto('/?step=8&seed=3');
+async function arrive(page: Page, step = 8): Promise<void> {
+  await page.goto(`/?step=${step}&seed=3`);
   await expect(world(page)).toBeVisible();
   await page.waitForTimeout(500);
   await fast(page);
@@ -43,6 +45,10 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
   await expect(bench(page)).toContainText('Erba rossa 6/1 · Acqua pura 5/1');
   await page.waitForTimeout(100);
   await shot(page, info, 'recipes');
+  await bench(page).getByRole('button', { name: /Pozione curativa maggiore/ }).click();
+  await expect(page.getByRole('status').last()).toHaveText('Prima completa: Cimitero Maledetto');
+  await bench(page).getByRole('button', { name: /Antidoto/ }).click();
+  await expect(page.getByRole('status').last()).toHaveText('Ti mancano degli ingredienti');
   await start(page, /Pozione curativa minore/, 'Pozione curativa minore');
   await page.waitForTimeout(100);
   await shot(page, info, 'ingredients');
@@ -92,7 +98,7 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
 test('brew with the keyboard, then give up a potion', async ({ page }, info) => {
   test.setTimeout(TIMED);
   await page.clock.install();
-  await arrive(page);
+  await arrive(page, 9);
   const size = page.viewportSize()!;
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
   await openBench(page);
@@ -117,21 +123,19 @@ test('brew with the keyboard, then give up a potion', async ({ page }, info) => 
   await shot(page, info, 'result');
   await page.getByRole('button', { name: 'Continua' }).click();
   await page.setViewportSize(size);
-  await expect(bench(page)).toContainText('Fungo lunare 0/1');
-  await bench(page).getByRole('button', { name: /Pozione curativa maggiore/ }).click();
-  await expect(page.getByRole('status').last()).toHaveText('Ti mancano degli ingredienti');
+  await expect(bench(page)).toContainText('Fungo lunare 3/1');
 
   // Leaving before the pot is on costs nothing. Leaving later loses the ingredients.
   await start(page, /Pozione curativa minore/, 'Pozione curativa minore');
   await page.keyboard.press('Escape');
-  await expect(bench(page)).toContainText('Erba rossa 3/1');
+  await expect(bench(page)).toContainText('Erba rossa 7/1');
   await start(page, /Pozione curativa minore/, 'Pozione curativa minore');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
   await expect(dialog(page, 'Lasciare il lavoro?')).toBeVisible();
   await page.getByRole('button', { name: 'Lascia', exact: true }).click();
-  await expect(bench(page)).toContainText('Erba rossa 2/1');
+  await expect(bench(page)).toContainText('Erba rossa 6/1');
 });
 
 test('stirring too fast burns the potion', async ({ page }, info) => {
@@ -180,7 +184,8 @@ test('break a crate and pick flowers', async ({ page }, info) => {
   await page.waitForTimeout(300);
   expect(await position(page)).toEqual({ x: 9, y: 12 });
 
-  await walkTo(page, { x: 9, y: 21 }, grid);
+  const flower = flowers()[0];
+  await walkTo(page, { x: flower.x, y: flower.y - 1 }, grid);
   await press(page, 'down');
   await expect(page.locator('.notices')).toContainText('Erba rossa');
   await page.keyboard.press('i');
@@ -189,6 +194,19 @@ test('break a crate and pick flowers', async ({ page }, info) => {
   await dialog(page, 'Erba rossa').getByRole('button', { name: 'Butta tutto', exact: true }).click();
   await expect(dialog(page, 'Zaino')).not.toContainText('Erba rossa');
 });
+
+/** Red flowers left in the village that `?step=8&seed=3` opens. */
+function flowers(): { x: number; y: number }[] {
+  const s = createSession(data, seededRng(3));
+  grantXp(s, data, data.levels[1]);
+  chooseClass(s, data, 'warrior');
+  grantXp(s, data, data.levels[2] - s.xp);
+  travel(s, data, 'whispering_woods');
+  s.questItems.push('sunwood_emblem');
+  completeBiome(s, data);
+  for (const place of ['dawn_shrine', 'sunlit_meadows', 'village_outskirts']) travel(s, data, place);
+  return village.rows.flatMap((row, y) => [...row].flatMap((c, x) => (c === 'h' && !s.gathered.includes(`${x},${y}`) ? [{ x, y }] : [])));
+}
 
 /** Left edge of the camera, which follows the hero inside the map. */
 async function cameraX(page: Page): Promise<number> {

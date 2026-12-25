@@ -37,24 +37,24 @@ describe('dice', () => {
 });
 
 describe('combat', () => {
-  it('starts from SRD numbers', () => {
+  it('starts from the numbers of the class and the monster', () => {
     expect(classMaxHp(commoner)).toBe(8);
     expect(hero()).toMatchObject({ ac: 10, attacks: [{ toHit: 2, dice: '1d8', bonus: 0 }] });
-    expect(foe('goblin_scavenger', outskirts.condition!)).toMatchObject({ hp: 3, maxHp: 7, ac: 10, d20Modifier: -6 });
+    expect(foe('goblin_scavenger', outskirts.condition!)).toMatchObject({ hp: 3, maxHp: 6, ac: 9, d20Modifier: -6 });
   });
 
   it('hits when the total reaches the armor class', () => {
-    const c = new Combat(hero(), foe(), script(...FIRST, PICK, die(11, 20), die(7, 8)));
+    const c = new Combat(hero(), foe(), script(...FIRST, PICK, die(10, 20), die(7, 8)));
     c.start();
     const events = c.act({ type: 'attack' });
-    expect(find(events, 'attack')[0]).toMatchObject({ d20: 11, bonus: 2, total: 13, ac: 13, result: 'hit' });
+    expect(find(events, 'attack')[0]).toMatchObject({ d20: 10, bonus: 2, total: 12, ac: 12, result: 'hit' });
     expect(find(events, 'damage')[0]).toMatchObject({ amount: 7, hp: 0 });
     expect(c.outcome).toBe('victory');
     expect(() => c.act({ type: 'attack' })).toThrow();
   });
 
   it('misses one point below, then lets the enemy act', () => {
-    const c = new Combat(hero(), foe(), script(...FIRST, PICK, die(10, 20), PICK, die(6, 20), die(1, 4)));
+    const c = new Combat(hero(), foe(), script(...FIRST, PICK, die(9, 20), PICK, die(8, 20), die(2, 4)));
     c.start();
     const [mine, theirs] = find(c.act({ type: 'attack' }), 'attack');
     expect(mine.result).toBe('miss');
@@ -69,7 +69,7 @@ describe('combat', () => {
     const events = c.act({ type: 'attack' });
     expect(find(events, 'attack').map((e) => e.result)).toEqual(['critical', 'fumble']);
     expect(find(events, 'damage')).toHaveLength(1);
-    expect(find(events, 'damage')[0]).toMatchObject({ roll: { rolls: [4, 3] }, amount: 7, hp: 4 });
+    expect(find(events, 'damage')[0]).toMatchObject({ roll: { rolls: [4, 3] }, amount: 7, hp: 1 });
   });
 
   it('multiplies damage on a weakness and rounds down', () => {
@@ -266,7 +266,7 @@ describe('classes', () => {
     c.start();
     const events = c.act({ type: 'ability', ability: ability('mage_armor') });
     expect(find(events, 'armor')[0].ac).toBe(15);
-    expect(find(events, 'attack')[0]).toMatchObject({ total: 13, ac: 15, result: 'miss' });
+    expect(find(events, 'attack')[0]).toMatchObject({ total: 11, ac: 15, result: 'miss' });
   });
 
   it('Radiant Smite doubles against undead, and only once with a radiant weakness', () => {

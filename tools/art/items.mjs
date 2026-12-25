@@ -38,6 +38,13 @@ const bag = (cols, extra) => (i, m) => {
   i.part(m().spline([[6, 7], [18, 7], [19, 13], [12, 16], [5, 13]]), cols); extra(i, m);
 };
 
+const robe = (cols, detail) => (i, m) => {
+  i.part(m().spline([[8, 3], [12, 5], [16, 3], [21, 8], [22, 14], [18, 14], [17, 10], [20, 22], [4, 22], [7, 10], [6, 14], [2, 14], [3, 8]]), cols, { tex: 0.08 });
+  detail(i, m);
+};
+const ring = (band, gem) => (i, m) => { i.part(m().ell(12, 15, 7.5), band); i.fill(m().ell(12, 15, 4.6), [0, 0, 0, 0]); i.part(m().poly([[7, 6], [10, 2], [14, 2], [17, 6], [12, 11]]), gem); };
+const hide = (cols) => (i, m) => i.part(m().spline([[4, 4], [9, 6], [15, 6], [20, 4], [21, 9], [18, 13], [21, 20], [15, 18], [12, 22], [9, 18], [3, 20], [6, 13], [3, 9]]), cols, { tex: 0.6, scale: 1.8 });
+
 export const items = {
   pitchfork: (i, m) => { i.part(m().limb(4, 21, 15, 10, 1.2), WOOD); for (const [a, b, c, d] of [[12, 7, 17, 2], [15, 10, 21, 4], [17, 13, 22, 8]]) i.part(m().limb(a, b, c, d, 0.9), STEEL); i.part(m().limb(12, 7, 18, 13, 1), STEEL); },
   minor_healing_potion: potion(RED, false),
@@ -61,8 +68,8 @@ export const items = {
   red_herb: (i, m) => { i.line(12, 22, 12, 9, LEAF[1], 2); for (const [x, y, a, b] of [[12, 18, 5, 13], [12, 16, 19, 12]]) i.part(m().limb(x, y, a, b, 1.4, 2.6), LEAF); for (const [x, y] of [[12, 3], [7, 7], [17, 7], [9, 11], [15, 11]]) i.part(m().ell(x, y, 3.2), RED); i.part(m().ell(12, 7.5, 2.4), GOLD); },
   pure_water: (i, m) => { i.part(m().spline([[9, 7], [15, 7], [20, 14], [18, 21], [6, 21], [4, 14]]), pal('2050a0 3888d8 78c8f8 d8f8ff')); i.rect(9, 4, 7, 4, hex('#d4ecf0')); i.rect(8, 2, 9, 3, WOOD[2]); i.fill(m().ell(9, 14, 1.6, 2.6), hex('#ffffff')); },
   moon_mushroom: (i, m) => { i.part(m().limb(12, 12, 12, 20, 3, 3.6), pal('8890a8 c8d0e0 f8fcff')); i.part(m().spline([[2, 12], [5, 5], [12, 2], [19, 5], [22, 12], [12, 14]]), pal('5a2468 8a3c98 c068c8 f0a8e8')); for (const [x, y] of [[8, 7], [14, 5], [17, 10]]) i.fill(m().ell(x, y, 1.6), hex('#fffbd0')); },
-  wolf_pelt: (i, m) => i.part(m().spline([[4, 4], [9, 6], [15, 6], [20, 4], [21, 9], [18, 13], [21, 20], [15, 18], [12, 22], [9, 18], [3, 20], [6, 13], [3, 9]]), pal('3c404c 5e6470 8c929a c4c6c4'), { tex: 0.6, scale: 1.8 }),
-  boar_hide: (i, m) => i.part(m().spline([[4, 4], [9, 6], [15, 6], [20, 4], [21, 9], [18, 13], [21, 20], [15, 18], [12, 22], [9, 18], [3, 20], [6, 13], [3, 9]]), pal('3a2018 6a4028 9a6840 c89868'), { tex: 0.6, scale: 1.8 }),
+  wolf_pelt: hide(pal('3c404c 5e6470 8c929a c4c6c4')),
+  boar_hide: hide(pal('3a2018 6a4028 9a6840 c89868')),
   leather_strip: (i, m) => { i.part(m().spline([[3, 8], [12, 4], [21, 8], [21, 12], [12, 8], [3, 12]]), LEATHER); i.part(m().spline([[3, 15], [12, 11], [21, 15], [21, 19], [12, 15], [3, 19]]), LEATHER); },
   goblin_rag: (i, m) => { i.part(m().poly([[4, 4], [20, 3], [19, 13], [21, 20], [15, 17], [11, 22], [8, 17], [3, 19], [5, 11]]), pal('3c4424 646c38 8c9450 b4b878'), { tex: 0.4, scale: 3 }); i.rect(9, 8, 5, 5, hex('#8a4a30')); },
   iron_ore: (i, m) => { i.part(m().spline([[4, 18], [6, 8], [13, 4], [20, 9], [21, 18], [13, 21]]), pal('3c3c48 5c5c6c 84848c b0b0b4'), { tex: 0.3, scale: 3 }); for (const [x, y] of [[9, 10], [15, 9], [12, 15], [17, 15], [8, 16]]) { i.rect(x, y, 3, 2, hex('#d8885c')); i.set(x, y, hex('#ffd0b0')); } },
@@ -88,16 +95,49 @@ export const items = {
   sigil_of_ash: (i, m) => { i.part(m().ell(12, 12, 10), pal('241c24 443840 6c5c60 948488'), { tex: 0.3 }); for (const [a, b, c, d] of [[12, 5, 6, 16], [12, 5, 18, 16], [6, 16, 18, 16]]) i.line(a, b, c, d, hex('#f86020'), 1); i.fill(m().ell(12.5, 12.5, 2.4), hex('#ffd860')); },
   heart_icon: (i, m) => { i.part(m().poly([[12, 22], [3, 11], [4, 5], [8, 3], [12, 6], [16, 3], [20, 5], [21, 11]]), pal('901828 e04838 ffa848 fff4c0')); i.fill(m().ell(8, 7, 1.8), hex('#ffffff')); i.line(12, 7, 12, 19, hex('#ffd880')); },
   arcane_dust: (i, m) => { i.part(m().spline([[3, 20], [7, 14], [12, 11], [17, 14], [21, 20], [12, 22]]), pal('3c2080 7048c8 a890f8 e8e0ff'), { tex: 0.7, scale: 1.2 }); for (const [x, y] of [[6, 7], [13, 5], [18, 9], [10, 9]]) { i.set(x, y, hex('#ffffff')); i.set(x - 1, y, hex('#a890f8')); i.set(x + 1, y, hex('#a890f8')); i.set(x, y - 1, hex('#a890f8')); i.set(x, y + 1, hex('#a890f8')); } },
+  superior_healing_potion: (i, m) => { potion(pal('803008 d06818 ffc048 fff4b0'), true)(i, m); for (const [x, y] of [[4, 6], [20, 9], [20, 3]]) { i.rect(x - 1, y, 3, 1, GOLD[3]); i.rect(x, y - 1, 1, 3, GOLD[3]); } },
+  fire_flask: (i, m) => { i.part(m().ell(11, 16, 6.4), pal('6c1c08 c84818 ff9830 ffe488')); i.fill(m().ell(8.6, 13.4, 1.2, 1.8), hex('#ffffff')); i.rect(9, 6, 5, 5, hex('#d4ecf0')); i.part(m().limb(12, 6, 17, 4, 1.4), pal('8c8468 c8c0a0 f0ead0')); i.part(m().spline([[17, 6], [16, 3], [19, 0], [20, 3], [22, 5], [19, 8]]), pal('d84010 ff9020 fff080'), { edge: false }); },
+  bark_draught: (i, m) => { i.part(m().spline([[4, 8], [20, 8], [18, 20], [6, 20]]), WOOD, { tex: 0.4, scale: 2 }); i.part(m().ell(12, 8, 8, 2.6), WOOD); i.fill(m().ell(12, 8, 6, 1.6), LEAF[2]); for (const x of [8, 12, 16]) i.line(x, 12, x, 18, WOOD[0]); i.part(m().limb(14, 7, 19, 2, 1, 2.2), LEAF); },
+  giants_elixir: (i, m) => { potion(pal('28406c 4878b8 88b8f0 e0f4ff'), true)(i, m); i.part(m().limb(9, 16, 15, 16, 2.2), pal('a86838 e8b080 fcdcb0')); i.part(m().ell(9, 14, 2), pal('a86838 e8b080 fcdcb0')); },
+  heros_elixir: (i, m) => { potion(pal('5c1880 a038d0 e080ff ffe0ff'), true)(i, m); i.part(m().poly([[12, 10], [13.5, 13], [17, 13.5], [14.4, 16], [15, 19.4], [12, 17.6], [9, 19.4], [9.6, 16], [7, 13.5], [10.5, 13]]), GOLD, { edge: false }); },
+  apprentice_robe: robe(pal('24406c 3c68a0 6898cc a0c8ec'), (i) => i.rect(11, 5, 3, 16, LEATHER[2])),
+  star_robe: robe(pal('1c1858 3830a0 6058d8 a098ff'), (i) => { for (const [x, y] of [[8, 12], [15, 10], [10, 18], [16, 17], [12, 14]]) { i.rect(x - 1, y, 3, 1, GOLD[3]); i.rect(x, y - 1, 1, 3, GOLD[3]); } }),
+  archmage_robe: robe(pal('58104c 981c78 d850a8 ffa8dc'), (i) => { i.rect(11, 4, 3, 18, GOLD[2]); i.line(5, 21, 19, 21, GOLD[3]); i.rect(11, 10, 3, 3, hex('#60f0f8')); }),
+  brigandine: armor(pal('3c1c20 6c3034 9c4c48 c87c68'), (i) => { for (let y = 8; y < 21; y += 3) for (let x = 8; x < 18; x += 3) i.set(x, y, STEEL[3]); }),
+  trollhide_armor: armor(pal('1c3c2c 346848 58986c 98d09c'), (i, m) => { for (const [x, y] of [[9, 9], [15, 11], [10, 15], [15, 20]]) i.fill(m().ell(x, y, 1.6, 1.2), hex('#244c34')); for (const x of [6, 18]) i.part(m().poly([[x - 2, 7], [x, 1], [x + 2, 7]]), pal('a89c80 e0d8bc fffcec')); }),
+  spear: (i, m) => { i.part(m().limb(3, 21, 16, 8, 1.2), WOOD); i.part(m().poly([[13, 8], [22, 2], [16, 11]]), STEEL); i.part(m().limb(13, 9, 15, 11, 1.2), RED); },
+  flamberge: (i, m) => { const w = m(); for (let k = 0; k <= 60; k++) { const s = Math.sin(k * 0.42) * 1.3; w.ell(8 + k * 0.23 + s, 16 - k * 0.23 + s, 2.2 - k * 0.018); } i.part(w, pal('70302c b86850 e8b090 fff0dc')); i.part(m().limb(4, 12, 12, 20, 1.4), GOLD); i.part(m().limb(3, 21, 7, 17, 1.3), LEATHER); },
+  silver_mace: (i, m) => { i.part(m().limb(4, 21, 14, 11, 1.4), pal('3c4c7c 6880b8 a8c0e8')); i.part(m().ell(16, 8, 5.4), pal('8090a8 c0d0e4 f0f8ff ffffff')); for (const [x, y] of [[16, 1.6], [22.4, 8], [10, 5], [20, 14]]) i.part(m().ell(x, y, 1.7), GOLD); i.fill(m().ell(16, 8, 1.8), GOLD[3]); },
+  dawnblade: (i, m) => { blade(17, 2.6, pal('b86810 f0a828 ffe078 fffce0'))(i, m); i.fill(m().ell(8, 16, 1.8), hex('#ff6040')); },
+  hearth_hammer: (i, m) => { i.part(m().limb(4, 21, 15, 10, 1.5), WOOD); i.part(m().poly([[8, 6], [14, 1], [22, 11], [17, 16]]), DARK); i.line(12, 6, 18, 12, hex('#ff8020'), 2); i.set(15, 9, hex('#fff080')); i.part(m().ell(4, 21, 1.6), GOLD); },
+  crystal_staff: (i, m) => { i.part(m().limb(4, 22, 15, 10, 1.5), WOOD, { tex: 0.2 }); i.part(m().poly([[14, 11], [13, 5], [18, 1], [21, 6], [19, 11]]), pal('386088 70b0e0 b8ecff ffffff')); i.part(m().limb(12, 10, 17, 13, 1.2), GOLD); },
+  star_staff: (i, m) => { i.part(m().limb(3, 22, 14, 11, 1.6), pal('1c1858 3830a0 6058d8')); i.part(m().poly(Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? 3 : 7.2, a = (k * Math.PI) / 5 - Math.PI / 2; return [16 + Math.cos(a) * r, 8 + Math.sin(a) * r]; })), GOLD); i.fill(m().ell(16, 8, 1.8), hex('#ffffff')); },
+  war_rune: (i, m) => { i.part(m().spline([[5, 8], [12, 3], [19, 7], [20, 17], [12, 22], [4, 17]]), pal('3c3c48 5c5c6c 84848c b0b0b4'), { tex: 0.3, scale: 3 }); i.line(12, 6, 12, 18, hex('#ff5038'), 2); i.line(12, 7, 7, 12, hex('#ff5038'), 2); i.line(12, 7, 17, 12, hex('#ff5038'), 2); },
+  warding_ring: ring(GOLD, pal('1c5c34 30a058 78e890 e0ffe8')),
+  hearth_ring: ring(pal('5c2c10 a05820 e09040 ffd890'), pal('a01808 f05018 ffb030 fff4a0')),
+  frost_pelt: hide(pal('7088a8 a8c0d8 dcecf8 ffffff')),
+  troll_hide: hide(pal('1c3c2c 346848 58986c 98d09c')),
+  ember_core: (i, m) => { i.glow(12, 12, 11, pal('a02008 f06018 ffc850'), 0.7); i.part(m().spline([[6, 14], [8, 7], [14, 5], [19, 10], [17, 18], [10, 19]]), pal('30181c 5c2820 8c4028'), { tex: 0.3, scale: 2 }); i.fill(m().ell(12.5, 12, 3.2), hex('#ffb030')); i.fill(m().ell(12.5, 12, 1.6), hex('#fff8c0')); i.line(8, 15, 11, 13, hex('#ff8020')); i.line(14, 11, 17, 8, hex('#ff8020')); },
   gold_coin: (i, m) => { i.part(m().ell(12, 12, 9), GOLD, { tex: 0.03 }); i.fill(m().ell(12, 12, 6), GOLD[1]); i.fill(m().ell(11.6, 11.6, 5.4), GOLD[2]); i.rect(11, 8, 2, 8, GOLD[3]); i.rect(9, 10, 6, 2, GOLD[3]); },
 };
 export const icon = (name) => make(items[name]);
 
+/** What each shop paints on its sign, on a 20x15 board that starts at 5, 9. */
+export const signs = {
+  inn(i) { i.rect(8, 11, 2, 10, WOOD[1]); i.rect(8, 16, 15, 3, RED[2]); i.rect(10, 14, 4, 2, hex('#ffffff')); i.rect(21, 15, 2, 6, WOOD[1]); },
+  shop(i, m) { i.part(m().spline([[11, 14], [18, 14], [21, 19], [19, 22], [10, 22], [8, 19]]), LEATHER); i.rect(12, 11, 5, 3, LEATHER[1]); i.rect(14, 16, 2, 5, GOLD[2]); },
+  alchemist(i, m) { i.rect(13, 10, 4, 5, hex('#88a8b8')); i.part(m().poly([[13, 14], [17, 14], [22, 22], [8, 22]]), pal('40206c 7838b8 b078f0')); i.rect(12, 9, 6, 2, WOOD[1]); i.rect(12, 18, 2, 1, hex('#ffffff')); },
+  tanner(i, m) { i.part(m().spline([[8, 11], [12, 12], [18, 12], [22, 11], [20, 16], [22, 22], [15, 20], [8, 22], [10, 16]]), LEATHER, { tex: 0.4, scale: 2 }); },
+  smith(i, m) { i.part(m().limb(15, 14, 15, 22, 1.2), WOOD); i.part(m().poly([[8, 10], [21, 10], [23, 13], [21, 15], [8, 15]]), DARK); },
+  enchanter(i, m) { i.part(m().poly(Array.from({ length: 10 }, (_, k) => { const r = k % 2 ? 2.8 : 6.8, a = (k * Math.PI) / 5 - Math.PI / 2; return [15 + Math.cos(a) * r, 16.8 + Math.sin(a) * r]; })), pal('104870 2088c0 50c8f0'), { edge: false }); },
+};
+
 /** Wall sign that hangs above a door. The empty lower part keeps it in front of the house. */
 export function sign(kind) {
-  const i = new Img(30, 64), m = () => i.mask();
+  const i = new Img(30, 64);
   i.rect(3, 1, 24, 2, DARK[1]); i.rect(7, 3, 1, 4, DARK[2]); i.rect(22, 3, 1, 4, DARK[2]);
   i.rect(3, 7, 24, 19, (x, y) => ramp(WOOD, 0.75 - (y % 6 === 0 ? 0.35 : 0) - x / 90, x, y)); i.rect(5, 9, 20, 15, hex('#f4e0b0'));
-  if (kind === 'inn') { i.rect(8, 11, 2, 10, WOOD[1]); i.rect(8, 16, 15, 3, RED[2]); i.rect(10, 14, 4, 2, hex('#ffffff')); i.rect(21, 15, 2, 6, WOOD[1]); } else { i.part(m().spline([[11, 14], [18, 14], [21, 19], [19, 22], [10, 22], [8, 19]]), LEATHER); i.rect(12, 11, 5, 3, LEATHER[1]); i.rect(14, 16, 2, 5, GOLD[2]); }
+  signs[kind](i, () => i.mask());
   return i.outline(INK);
 }
 
@@ -122,16 +162,6 @@ export const nodes = {
     return i.outline(INK);
   },
 };
-
-/** Table with a small cauldron, a mortar and bottles. */
-export function workbench() {
-  const i = new Img(48, 50), m = () => i.mask();
-  for (const x of [5, 39]) i.rect(x, 30, 5, 17, WOOD[1]);
-  i.rect(2, 24, 44, 9, (x, y) => ramp(WOOD, 0.95 - (y - 24) / 11 - (x % 11 === 0 ? 0.25 : 0), x, y));
-  i.part(m().ell(16, 17, 9, 8), pal('1c1e28 343846 5a6072 8a92a4')); i.fill(m().ell(16, 11, 8, 2.6), hex('#58d878')); i.rect(12, 10, 3, 1, hex('#d8ffd0')); for (const [x, y] of [[13, 6], [18, 3], [20, 7]]) i.part(m().ell(x, y, 1.6), pal('40b060 a0f0a0'), { edge: false });
-  i.part(m().ell(32, 20, 3.6, 4), RED); i.rect(31, 13, 3, 4, hex('#d4ecf0')); i.part(m().ell(40, 21, 3, 3.4), pal('2050a0 3888d8 78c8f8')); i.rect(39, 15, 3, 3, hex('#d4ecf0'));
-  return i.outline(INK);
-}
 
 export function star() {
   const i = new Img(12, 12);
@@ -203,5 +233,29 @@ export function ingot() {
 export function hammer() {
   const i = new Img(64, 64), m = () => i.mask();
   i.part(m().limb(20, 34, 60, 60, 3.4, 4), WOOD, { tex: 0.2 }); i.part(m().poly([[2, 40], [24, 12], [38, 23], [16, 51]]), DARK, { tex: 0.06 }); i.part(m().poly([[2, 40], [6, 35], [20, 46], [16, 51]]), STEEL);
+  return i.outline(INK);
+}
+
+/** Magic circle drawn on the floor. */
+export function circle() {
+  const i = new Img(240, 240), c = 120, line = pal('5a3cb0 9878f0 e0d0ff');
+  i.fill(i.mask().ell(c, c, 116), (x, y) => ramp(pal('0c0820 1a1040 2c1c64'), 1.1 - Math.hypot(x - c, y - c) / 120, x, y));
+  for (let y = 0; y < 240; y++) for (let x = 0; x < 240; x++) { const d = Math.hypot(x + 0.5 - c, y + 0.5 - c); if (Math.abs(d - 114) < 1.6 || Math.abs(d - 60) < 1.2 || Math.abs(d - 26) < 1) i.set(x, y, ramp(line, 0.8 - (x + y) / 700, x, y)); }
+  for (let k = 0; k < 6; k++) { const at = (n) => { const a = (n * Math.PI) / 3 - Math.PI / 2; return [c + Math.cos(a) * 60, c + Math.sin(a) * 60]; }; i.line(...at(k), ...at(k + 2), line[1], 1); }
+  for (let k = 0; k < 24; k++) { const a = (k * Math.PI) / 12; i.line(c + Math.cos(a) * 106, c + Math.sin(a) * 106, c + Math.cos(a) * 111, c + Math.sin(a) * 111, line[2], 1); }
+  return i.glow(c, c, 40, pal('3c2090 8060e0 e0d0ff'), 0.6);
+}
+
+/** Stone with a carved sign. Each one has its own shape and color. */
+export function rune(n) {
+  const i = new Img(48, 48), m = () => i.mask(), c = hex(['#ffc83c', '#4cb8ff', '#6ce060', '#d8d8f8', '#ff8038', '#e070ff'][n - 1]);
+  i.part(m().ell(24, 24, 21), pal('2c2c3c 444458 646478 8c8ca0'), { tex: 0.25, scale: 5 });
+  const arc = (x, y, r, from, to) => { for (let a = from; a < to; a += 0.05) i.rect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r), 3, 3, c); };
+  if (n === 1) { i.fill(m().ell(24, 24, 6), c); for (let k = 0; k < 8; k++) { const a = k * 0.785; i.line(23 + Math.cos(a) * 9, 23 + Math.sin(a) * 9, 23 + Math.cos(a) * 14, 23 + Math.sin(a) * 14, c, 3); } }
+  if (n === 2) for (const y of [16, 24, 32]) for (let x = 10; x < 36; x++) i.rect(x, Math.round(y + Math.sin(x * 0.7) * 2.5), 2, 3, c);
+  if (n === 3) { i.fill(m().spline([[24, 8], [34, 20], [31, 32], [24, 37], [17, 32], [14, 20]]), c); i.line(23, 14, 23, 41, hex('#2c4c34'), 2); for (const y of [20, 27]) { i.line(23, y + 4, 29, y, hex('#2c4c34'), 1); i.line(23, y + 4, 17, y, hex('#2c4c34'), 1); } }
+  if (n === 4) for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) if (Math.hypot(x - 23, y - 24) < 14 && Math.hypot(x - 30, y - 20) > 12) i.set(x, y, c);
+  if (n === 5) i.fill(m().poly([[28, 7], [14, 26], [22, 26], [18, 41], [34, 20], [26, 20], [32, 7]]), c);
+  if (n === 6) { arc(23, 32, 16, Math.PI * 1.2, Math.PI * 1.8); arc(23, 14, 16, Math.PI * 0.2, Math.PI * 0.8); i.fill(m().ell(24, 24, 5), c); i.fill(m().ell(24, 24, 2), INK); }
   return i.outline(INK);
 }

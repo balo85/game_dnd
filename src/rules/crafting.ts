@@ -1,6 +1,6 @@
 import { RUINED_BELOW, type Work } from './minigames';
 import type { ItemDef, LootEntry, Quality, RecipeDef } from './data';
-import type { Rng } from './dice';
+import { parseDice, type Rng } from './dice';
 
 export interface Drop { item: string; qty: number }
 
@@ -28,7 +28,17 @@ const PRICE = { flawed: 0.5, masterwork: 1.5 };
 /** Bag slots gained or lost by a backpack. */
 const SLOTS = 2;
 
-/** The flawed or masterwork version of an item: 1 point of its bonus, a quarter of the healing or 2 bag slots. */
+/** Damage of a flask, and turns of a draught. */
+const FLASK_DAMAGE = 2;
+const BUFF_TURNS = 2;
+
+const shifted = (dice: string, by: number): string => {
+  const { count, sides, bonus } = parseDice(dice);
+  const total = bonus + by;
+  return `${count}d${sides}${total ? (total > 0 ? `+${total}` : total) : ''}`;
+};
+
+/** The flawed or masterwork version of an item: 1 point of its bonus, a quarter of the healing, 2 bag slots, 2 damage or 2 turns. */
 export function variant(item: ItemDef, quality: 'flawed' | 'masterwork'): ItemDef {
   const step = quality === 'masterwork' ? 1 : -1;
   return {
@@ -40,8 +50,10 @@ export function variant(item: ItemDef, quality: 'flawed' | 'masterwork'): ItemDe
     ...(item.ac_bonus ? { ac_bonus: item.ac_bonus + step } : {}),
     ...(item.flee_bonus ? { flee_bonus: item.flee_bonus + step } : {}),
     ...(item.slots ? { slots: item.slots + step * SLOTS } : {}),
+    ...(item.throw ? { throw: { ...item.throw, dice: shifted(item.throw.dice, step * FLASK_DAMAGE) } } : {}),
+    ...(item.buff ? { buff: { ...item.buff, turns: item.buff.turns + step * BUFF_TURNS } } : {}),
     // A focus improves the spells, not the blows.
-    ...(item.spell_bonus ? { spell_bonus: item.spell_bonus + step } : item.damage_dice ? { bonus: step } : {}),
+    ...(item.spell_bonus ? { spell_bonus: item.spell_bonus + step } : item.damage_dice || item.bonus ? { bonus: (item.bonus ?? 0) + step } : {}),
   };
 }
 
@@ -60,11 +72,11 @@ export const HOLD_SECONDS = 5;
 /** Temperature gained per turn of the spoon, and share lost per second. A steady turn per second settles at 0.6. */
 const HEAT_PER_TURN = 0.45;
 const COOLING = 0.75;
-/** The green zone has the same width for every potion. It stands still for minor items and slides around its centre for major ones. */
+/** The green zone has the same width for every potion. It stands still for minor items and slides around its centre for the others, faster for epic ones. */
 const ZONE_CENTRE = 0.56;
 const ZONE_WIDTH = 0.17;
-const ZONE_REACH = 0.14;
-const ZONE_PERIOD = 4.5;
+const ZONE_REACH = { minor: 0, major: 0.14, epic: 0.15 };
+const ZONE_PERIOD = { minor: 4.5, major: 4.5, epic: 3.6 };
 /** Seconds above the zone, in all, that burn the potion. */
 const BURN_SECONDS = 2;
 /** Weight of a second out of the zone against one inside it. */
@@ -76,6 +88,7 @@ export class Brew implements Work {
   held = 0;
   timeLeft: number;
   private reach: number;
+  private period: number;
   private phase: number;
   private time = 0;
   /** Seconds out of the zone after reaching it for the first time. */
@@ -84,13 +97,14 @@ export class Brew implements Work {
 
   /** The phase, from 0 to 1, is where the zone starts its slide. */
   constructor(recipe: Pick<RecipeDef, 'tier' | 'time_limit_sec'>, phase = 0) {
-    this.reach = recipe.tier === 'major' ? ZONE_REACH : 0;
+    this.reach = ZONE_REACH[recipe.tier];
+    this.period = ZONE_PERIOD[recipe.tier];
     this.phase = phase;
     this.timeLeft = recipe.time_limit_sec;
   }
 
   get zone(): { from: number; to: number } {
-    const centre = ZONE_CENTRE + this.reach * Math.sin((this.time / ZONE_PERIOD + this.phase) * Math.PI * 2);
+    const centre = ZONE_CENTRE + this.reach * Math.sin((this.time / this.period + this.phase) * Math.PI * 2);
     return { from: centre - ZONE_WIDTH / 2, to: centre + ZONE_WIDTH / 2 };
   }
 

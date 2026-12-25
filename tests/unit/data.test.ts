@@ -1,6 +1,7 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { AbilityDef, BiomeDef, ItemDef, MapDef } from '../../src/rules/data';
+import { RUNES } from '../../src/rules/minigames';
 import type { AssetManifest, StoryData } from '../../src/core/context';
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(`public/${path}`, 'utf8')) as T;
@@ -73,6 +74,7 @@ describe('game data', () => {
     for (const part of ['title', 'body', 'confirm', 'cancel']) used.add(`combat.release.${part}`);
     for (const r of ['critical', 'fumble', 'hit', 'miss']) used.add(`combat.result.${r}`);
     for (const q of ['ruined', 'flawed', 'standard', 'masterwork']) used.add(`ui.work.result.${q}`);
+    for (let n = 1; n <= RUNES; n++) used.add(`ui.enchant.rune.${n}`);
     for (const side of ['player', 'enemy']) used.add(`combat.initiative.${side}`);
     for (const k of textKeys([tables, maps, extra])) used.add(k);
     // Labels built from ids and tags in the data.
@@ -86,6 +88,7 @@ describe('game data', () => {
     for (const c of classes) for (const type of c.tame_types as string[]) used.add(`monster_type.${type}`);
     if ((tables[2] as { attacks: { poison_dc?: number }[] }[]).some((m) => m.attacks.some((a) => a.poison_dc))) used.add('damage.poison');
     for (const i of items) if (i.damage_type) used.add(`damage.${i.damage_type as string}`);
+    for (const i of items as unknown as ItemDef[]) if (i.throw) used.add(`damage.${i.throw.damage_type}`);
     for (const c of classes) for (const a of c.abilities as AbilityDef[]) if (a.effect?.kind === 'spell_attack') for (const d of a.effect.damage_types) {
       used.add(`damage.${d}`);
       expect(assets.images).toHaveProperty(`spell_${d}`);

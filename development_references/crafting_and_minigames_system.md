@@ -1,6 +1,6 @@
 # Crafting, Material Gathering & Touch Minigames
 
-Crafting is exclusively available at **Villages** (*Villaggi*) via dedicated workstations. Inspired by *Cooking Mama* (Nintendo DS), crafting is resolved through short, tactile **mobile touch/sensor minigames** that determine the quality of the final item.
+Crafting is exclusively available at **Villages** (*Villaggi*) via four artisan shops, one per minigame. Inspired by *Cooking Mama* (Nintendo DS), crafting is resolved through short, tactile **mobile touch/sensor minigames** that determine the quality of the final item.
 
 ---
 
@@ -12,17 +12,31 @@ Players obtain crafting materials through three primary loops during biome explo
 
 ---
 
-## 2. Craftable Item Categories
-1. **Potions & Consumables (*Pozioni e Consumabili*):**
-   * Example: *Minor Healing Potion* (`1x Red Herb + 1x Pure Water`).
-   * Example: *Antidote* (`1x Marsh Moss + 1x Pure Water`).
-2. **Armor & Apparel (*Armature e Vesti*):**
-   * Example: *Leather Armor* (`4x Wolf Pelt + 1x Boar Hide`).
-   * Example: *Traveler's Backpack* (expands inventory slots; max 1 backpack equipped at a time).
-3. **Weapons (*Armi*):**
-   * Example: *Iron Shortsword* (`3x Iron Ore + 1x Wood + 1x Leather Strip`).
-4. **Arcane / Clerical Tools (*Focus e Talismani*):**
-   * Example: *Oak Wand* (`2x Whispering Wood + 1x Arcane Dust`).
+## 2. Shops, Categories and Tiers
+Each category has its own shop in the village, and each shop has its own minigame:
+
+| Category | Shop | Minigame (`minigame_type`) |
+| :--- | :--- | :--- |
+| **Potions & Consumables** (*Pozioni e Consumabili*) | Alchemist (*Alchimista*) | `alchemy` |
+| **Armor & Apparel** (*Armature e Vesti*) | Tanner (*Conciatore di pelli*) | `tailoring` |
+| **Weapons** (*Armi*) | Blacksmith (*Fabbro*) | `forging` |
+| **Arcane / Clerical Tools** (*Focus e Talismani*) | Magic Emporium (*Emporio magico*) | `enchanting` |
+
+Every shop has **8 recipes** in three tiers, so that new items keep coming during the journey:
+* **4 minor** (`minor`): available at once.
+* **2 major** (`major`): available after completing biome 5, the Cursed Graveyard.
+* **2 epic** (`epic`): available after completing biome 7, the Frostpeak Pass.
+
+The biome that opens a tier says so in `biomes.json` with `unlocks_tier`. Locked recipes stay in the list with the name of the place that opens them.
+
+| Shop | Minor | Major | Epic |
+| :--- | :--- | :--- | :--- |
+| Alchemist | Minor Healing Potion, Antidote, Fire Flask, Bark Draught | Greater Healing Potion, Giant's Elixir | Superior Healing Potion, Hero's Elixir |
+| Tanner | Leather Armor, Apprentice Robe, Leather Cap, Traveler's Backpack | Brigandine, Star Robe | Dragonhide Armor, Archmage Robe |
+| Blacksmith | Dagger, Iron Shortsword, Spear, Light Crossbow | Flamberge, Silver Mace | Dawnblade, Hearth Hammer |
+| Magic Emporium | Oak Wand, Sun Talisman, Protection Ring, War Rune | Crystal Staff, Warding Ring | Star Staff, Hearth Ring |
+
+Each shop shows which classes can use an item (see *Weapon and Armor Training* in `classes_and_monsters_specification.md`).
 
 ---
 
@@ -37,7 +51,8 @@ All minigames must support **Pointer/Touch events** (`touchstart`, `touchmove`, 
 * **Difficulty by item tier** (recipe field `tier`):
   * **Minor items** (`minor`, e.g., *Minor Healing Potion*): the green zone stays **still**.
   * **Major items** (`major`, e.g., *Greater Healing Potion*): the green zone **moves** back and forth.
-  * The green zone has the **same width** in both tiers. Only its movement changes the difficulty.
+  * **Epic items** (`epic`, e.g., *Superior Healing Potion*): the green zone moves **faster**.
+  * The green zone has the **same width** in all tiers. Only its movement changes the difficulty.
 * **Ruined potion (*Rovinata*):** The potion is lost with its ingredients if it stays above the green zone for 2 seconds in total, or if it is still almost raw when time runs out (score below 20%).
 
 ### 3.2 Tailoring / Leatherworking (*Sartoria / Concia*)
@@ -46,7 +61,7 @@ All minigames must support **Pointer/Touch events** (`touchstart`, `touchmove`, 
   1. Player drops the materials onto the frame by dragging them, as in Alchemy.
   2. Dotted outline of a sewing pattern appears across the pelt. Outlines are detailed, with narrow parts, notches and sharp corners.
   3. Player traces along the dots with a continuous finger swipe to stitch the pieces together before the timer runs out. Accuracy controls the item quality.
-* **Difficulty by item tier:** for **minor** items the cloth stays still, for **major** items it slides under the finger. The accuracy limits are the same.
+* **Difficulty by item tier:** for **minor** items the cloth stays still, for **major** items it slides under the finger, and for **epic** items it slides faster. The accuracy limits are the same.
 * **Lifting the finger** costs points. Cutting across the shape does not count.
 * **Desktop / D-pad:** the mouse traces like a finger. With the keys, the needle runs along the outline by itself and the directions bring it back to the line.
 
@@ -57,9 +72,20 @@ All minigames must support **Pointer/Touch events** (`touchstart`, `touchmove`, 
   2. Before the start, an example ring closes over and over to show the right moment. It gives no points.
   3. Glowing spots appear on the anvil with shrinking timing rings. Spot and ring turn green and *Ora!* appears when a blow is perfect.
   4. Player taps the glowing spot right as the ring aligns with the target circle to hammer the ingot into shape.
-* **Difficulty by item tier:** the ring closes **slowly** for **minor** items (2 seconds) and **fast** for **major** items (1.1 seconds). The spots stay still and the rhythm is even in both tiers. The good distance between the two circles looks the same.
+* **Difficulty by item tier:** the ring closes **slowly** for **minor** items (2 seconds), **fast** for **major** items (1.1 seconds) and **faster** for **epic** items (0.9 seconds, with more blows). The spots stay still and the rhythm is even in all tiers. The good distance between the two circles looks the same.
 
-### 3.4 Quality Tiers
+### 3.4 Enchanting (*Incantamento*)
+* **Action:** **Watch & Repeat**
+* **Mechanic:**
+  1. Player drops the materials onto the magic circle by dragging them, as in Alchemy.
+  2. Six runes stand around the circle. Some of them light up one after the other.
+  3. Player touches the runes in the same order. A right rune glows. A wrong one costs its points, the right one flashes, and the sequence goes on.
+  4. Each item takes three sequences, each one rune longer than the one before. The timer runs only while the player answers.
+* **Difficulty by item tier:** **minor** items start from 3 runes, shown slowly. **Major** items start from 4 runes, shown faster. For **epic** items the circle also **turns** slowly, so the runes must be told apart by shape and color, not by place.
+* **Score:** share of runes touched in the right order.
+* **Desktop / D-pad:** the directions move between the runes and confirm touches one. The mouse works like a finger.
+
+### 3.5 Quality Tiers
 Based on minigame score (0–100%):
 * **< 50% (Flawed / *Scadente*):** Item is still crafted (materials are not unfairly lost unless user cancels or ruins the work, see below), but gives `-1` penalty or reduced healing.
 * **50–84% (Standard / *Standard*):** Base stats as defined in `items.json`.
@@ -82,8 +108,8 @@ Based on minigame score (0–100%):
     { "item_id": "wolf_pelt", "qty": 4 },
     { "item_id": "boar_hide", "qty": 1 }
   ],
-  "tier": "major",
-  "difficulty": 2,
+  "tier": "minor",
+  "difficulty": 1,
   "time_limit_sec": 12
 }
 ```

@@ -4,7 +4,7 @@ import { buy, buyPrice, capacity, discard, drink, equip, sell, sellPrice, slotsU
 import type { Session } from '../core/session';
 import type { ItemDef, NpcDef, Slot } from '../rules/data';
 import { h } from './dom';
-import { itemFacts, itemIcon, itemName } from './item';
+import { itemFacts, itemIcon, itemName, itemUsers } from './item';
 import { ChoiceScreen, DialogScreen } from './menu';
 import type { Ally } from '../rules/combat';
 import { PageScreen, selector } from './page';
@@ -39,17 +39,20 @@ export abstract class ItemListScreen extends PageScreen {
 
   protected entry(item: ItemDef, side: string, onClick: () => void, dim = false, facts = itemFacts(item)): HTMLButtonElement {
     const el = this.button(item.name_key, onClick, `btn-ability btn-item${dim ? ' dim' : ''}`);
-    el.replaceChildren(itemIcon(this.ctx, item), h('span', '', {}, itemName(item), h('small', '', {}, facts)), h('b', '', {}, side));
+    const users = itemUsers(this.ctx, item);
+    el.replaceChildren(itemIcon(this.ctx, item), h('span', '', {}, itemName(item), h('small', '', {}, facts), ...(users ? [h('small', suits(this.session, item) ? 'users' : 'users unsuited', {}, users)] : [])), h('b', '', {}, side));
     return el;
   }
 
-  protected refuse(key: string): void {
+  protected refuse(key: string, params: Record<string, string> = {}): void {
     this.ctx.audio.playSfx('ui_locked');
-    this.toast(t(key));
+    this.toast(t(key, params));
   }
 
   protected ask(item: ItemDef, confirm: string, body: string, params: Record<string, string | number>, onConfirm: () => void): void {
-    this.ctx.ui.push(new DialogScreen(this.ctx, { title: 'ui.item.title', params: { item: itemName(item), facts: itemFacts(item), ...params }, body, confirm, cancel: 'ui.common.cancel', onConfirm }));
+    const users = itemUsers(this.ctx, item);
+    const facts = users ? t('ui.item.worn_by', { facts: itemFacts(item), users }) : itemFacts(item);
+    this.ctx.ui.push(new DialogScreen(this.ctx, { title: 'ui.item.title', params: { item: itemName(item), facts, ...params }, body, confirm, cancel: 'ui.common.cancel', onConfirm }));
   }
 }
 
@@ -127,7 +130,7 @@ export class ShopScreen extends ItemListScreen {
 
   constructor(ctx: GameContext, session: Session, npc: NpcDef) {
     super(ctx, session, t(npc.name_key), t(npc.greeting_key!));
-    this.stock = npc.stock!.map((id) => ctx.data.items[id]).filter((i) => suits(session, i));
+    this.stock = npc.stock!.map((id) => ctx.data.items[id]);
     const tab = (key: string): HTMLButtonElement => this.button(key, () => {}, 'choice');
     this.tabs = { buy: tab('ui.shop.buy'), sell: tab('ui.shop.sell') };
     const select = selector(this.tabs, (mode) => {
@@ -145,7 +148,7 @@ export class ShopScreen extends ItemListScreen {
     const { session, ctx: { data } } = this;
     const price = (coins: number): string => t('ui.bag.coins', { coins });
     const entries = this.mode === 'buy'
-      ? this.stock.map((i) => this.entry(i, price(buyPrice(session, data, i)), () => this.buy(i), buyPrice(session, data, i) > session.coins))
+      ? this.stock.map((i) => this.entry(i, price(buyPrice(session, data, i)), () => this.buy(i), !suits(session, i) || buyPrice(session, data, i) > session.coins))
       : Object.keys(session.inventory).map((id) => data.items[id]).filter((i) => session.inventory[i.id] > 0 && sellPrice(session, data, i) !== null)
         .map((i) => this.entry(i, `x${session.inventory[i.id]} · ${price(sellPrice(session, data, i)!)}`, () => this.sell(i)));
     this.body.replaceChildren(entries.length ? h('div', 'list', {}, ...entries) : h('p', '', {}, t('ui.shop.nothing')));

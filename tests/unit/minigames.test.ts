@@ -5,7 +5,7 @@ import { armorClass, classKit, Combat, HEALTHY, monsterFighter, playerFighter } 
 import { qualityOf, variant } from '../../src/rules/crafting';
 import type { RecipeDef } from '../../src/rules/data';
 import { seededRng } from '../../src/rules/dice';
-import { Forge, Stitch, type Point } from '../../src/rules/minigames';
+import { Forge, Runes, Stitch, type Point } from '../../src/rules/minigames';
 import { data } from './data';
 
 const of = (type: RecipeDef['minigame_type']) => Object.values(data.recipes).filter((r) => r.minigame_type === type);
@@ -55,9 +55,16 @@ function hammer(r: RecipeDef, error: number, seed = 1): Forge {
 }
 
 describe('recipes', () => {
-  it('cover every category with a known minigame, item and outline', () => {
+  it('give each shop four minor, two major and two epic items', () => {
     const recipes = Object.values(data.recipes);
-    expect(new Set(recipes.map((r) => r.category))).toEqual(new Set(['potion', 'armor', 'weapon', 'focus', 'backpack']));
+    const trades = Object.values(data.maps.oakhaven.npcs).flatMap((n) => n.trade ?? []);
+    expect(new Set(recipes.map((r) => r.minigame_type))).toEqual(new Set(trades));
+    for (const trade of trades) expect(of(trade).map((r) => r.tier), trade).toEqual(['minor', 'minor', 'minor', 'minor', 'major', 'major', 'epic', 'epic']);
+    expect(new Set(recipes.map((r) => r.result_item_id)).size).toBe(32);
+  });
+
+  it('name a known item and outline', () => {
+    const recipes = Object.values(data.recipes);
     for (const r of recipes) {
       expect(data.items).toHaveProperty(r.result_item_id);
       if (r.minigame_type === 'tailoring') expect(data.patterns, r.id).toHaveProperty(r.pattern!);
@@ -71,12 +78,12 @@ describe('tailoring', () => {
     for (const r of of('tailoring')) for (const phase of PHASES) for (const dt of [1 / 120, 1 / 20]) expect(qualityOf(trace(r, { phase, dt }).score), `${r.id} ${phase}`).toBe('masterwork');
   });
 
-  it('keeps the cloth still for minor items and slides it for major ones', () => {
+  it('keeps the cloth still for minor items and slides it for the others', () => {
     for (const r of of('tailoring')) {
       const work = new Stitch(outline(r), r, 0.1);
       const seen = new Set<string>();
       for (let i = 0; i < 100; i++) { work.update(FRAME); seen.add(work.offset.join()); }
-      expect(seen.size > 1, r.id).toBe(r.tier === 'major');
+      expect(seen.size > 1, r.id).toBe(r.tier !== 'minor');
     }
   });
 
@@ -136,7 +143,7 @@ describe('forging', () => {
   });
 
   it('has still spots and an even rhythm, slower for minor items', () => {
-    const rings = { minor: 0, major: 0 };
+    const rings = { minor: 0, major: 0, epic: 0 };
     for (const r of of('forging')) {
       const work = new Forge(r, seededRng(4));
       rings[r.tier] = work.ring;
@@ -154,6 +161,7 @@ describe('forging', () => {
       expect(Math.max(...gaps) - Math.min(...gaps), r.id).toBeLessThan(0.02);
     }
     expect(rings.minor).toBeGreaterThan(rings.major * 1.5);
+    expect(rings.major).toBeGreaterThan(rings.epic);
   });
 
   it('shows whole rings, one at a time', () => {
@@ -178,6 +186,56 @@ describe('forging', () => {
     while (work.spot.gap > 0.5) work.update(FRAME);
     expect(work.strike(work.spot.x + 0.4, work.spot.y)).toBeNull();
     expect(work.strike(work.spot.x + 0.05, work.spot.y)).toBe(0);
+  });
+});
+
+describe('enchanting', () => {
+  /** Answers every sequence, missing one rune out of `miss`. */
+  const answer = (r: RecipeDef, miss = Infinity, seed = 1): Runes => {
+    const work = new Runes(r, seededRng(seed));
+    const seen: number[] = [];
+    let lit: number | null = null;
+    let touches = 0;
+    while (!work.done) {
+      work.update(FRAME);
+      if (work.lit !== null && lit === null) seen.push(work.lit);
+      lit = work.lit;
+      // Four touches per second.
+      if (work.answering && ++touches % 15 === 0) work.touch((seen.shift()! + (touches / 15 % miss === 0 ? 1 : 0)) % 6);
+    }
+    return work;
+  };
+
+  it('shows every rune apart from the others, and rewards a good memory', () => {
+    for (const r of of('enchanting')) for (const seed of [1, 2, 3]) expect(answer(r, Infinity, seed).score, r.id).toBe(100);
+  });
+
+  it('lowers the quality with every mistake and is ruined by idle hands', () => {
+    for (const r of of('enchanting')) {
+      expect(qualityOf(answer(r, 4).score), r.id).toBe('standard');
+      expect(qualityOf(answer(r, 2).score), r.id).not.toBe('masterwork');
+      const idle = new Runes(r, seededRng(2));
+      while (!idle.done) idle.update(FRAME);
+      expect(idle).toMatchObject({ ruined: true, score: 0 });
+    }
+  });
+
+  it('gets longer with each sequence, faster with the tier, and turns only for epic items', () => {
+    for (const r of of('enchanting')) {
+      const work = answer(r);
+      const [a, b, c] = work.rounds.map((x) => x.length);
+      expect([b - a, c - b]).toEqual([1, 1]);
+      expect(work.angle > 0, r.id).toBe(r.tier === 'epic');
+      for (const round of work.rounds) round.forEach((x, i) => expect(x).not.toBe(round[i - 1]));
+    }
+  });
+
+  it('takes no answer while the runes are on show, and does not spend time on it', () => {
+    const [r] = of('enchanting');
+    const work = new Runes(r, seededRng(1));
+    work.update(1);
+    expect(work.touch(0)).toBeNull();
+    expect(work.timeLeft).toBe(r.time_limit_sec);
   });
 });
 
@@ -218,7 +276,7 @@ describe('crafted gear', () => {
   });
 
   it('helps to flee and to carry more', () => {
-    expect(playerFighter(data.classes.warrior, [data.items.longsword, data.items['leather_boots@masterwork']], 10).fleeBonus).toBe(3);
+    expect(playerFighter(data.classes.warrior, [data.items.longsword, variant(data.items.leather_boots, 'masterwork')], 10).fleeBonus).toBe(3);
     const s = hero('warrior');
     const { recipe_travelers_backpack: recipe } = data.recipes;
     s.inventory = Object.fromEntries(recipe.ingredients.map((i) => [i.item_id, i.qty]));

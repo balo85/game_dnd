@@ -10,26 +10,28 @@ const result = (page: Page) => page.locator('.work-result');
 /** Slow computers need several real seconds for one second of simulated clock. */
 const TIMED = 120_000;
 
-async function arrive(page: Page, query = ''): Promise<void> {
+const ARTISANS = { tailoring: 'Duccio il conciatore', forging: 'Brando il fabbro', enchanting: "Selvaggia dell'emporio" };
+type Trade = keyof typeof ARTISANS;
+
+async function arrive(page: Page, trade: Trade, query = ''): Promise<void> {
   test.setTimeout(TIMED);
   await page.clock.install();
-  await page.goto(`/?step=9&seed=3${query}`);
+  await page.goto(`/?step=9&seed=3&trade=${trade}${query}`);
   await expect(world(page)).toBeVisible();
   await page.waitForTimeout(500);
   await fast(page);
-  await openBench(page);
+  await openBench(page, ARTISANS[trade]);
 }
 
-async function start(page: Page, trade: string, item: string): Promise<void> {
-  await bench(page).getByRole('button', { name: trade, exact: true }).click();
-  await bench(page).getByRole('button', { name: new RegExp(`^${item}`) }).click();
+async function start(page: Page, trade: Trade, item: string): Promise<void> {
+  await bench(page, ARTISANS[trade]).getByRole('button', { name: new RegExp(`^${item}`) }).click();
   await dialog(page, item).getByRole('button', { name: 'Prepara', exact: true }).click();
   await expect(page.locator('.screen-work')).toBeVisible();
   await page.waitForTimeout(100);
 }
 
 /** Drags the first ingredient onto the work, then adds the others with the keyboard. */
-async function lay(page: Page, target: '.cloth' | '.anvil'): Promise<void> {
+async function lay(page: Page, target: '.cloth' | '.anvil' | '.circle'): Promise<void> {
   const pieces = page.locator('.piece');
   const count = await pieces.count();
   for (const b of await pieces.all()) await expect(b).toBeInViewport({ ratio: 1 });
@@ -93,11 +95,10 @@ async function hammer(page: Page, how: 'button' | 'spot', onReady?: () => Promis
 }
 
 test('sew a leather armor and wear it', async ({ page }, info) => {
-  await arrive(page);
-  await bench(page).getByRole('button', { name: 'Sartoria', exact: true }).click();
+  await arrive(page, 'tailoring');
   await page.waitForTimeout(100);
   await shot(page, info, 'tailoring');
-  await start(page, 'Sartoria', 'Armatura di cuoio');
+  await start(page, 'tailoring', 'Armatura di cuoio');
   await shot(page, info, 'cloth');
   await lay(page, '.cloth');
   await shot(page, info, 'outline');
@@ -107,7 +108,7 @@ test('sew a leather armor and wear it', async ({ page }, info) => {
   await page.waitForTimeout(500);
   await shot(page, info, 'armor');
   await page.keyboard.press('Enter');
-  await expect(bench(page)).toContainText('Pelliccia di lupo 6/4');
+  await expect(bench(page, ARTISANS.tailoring)).toContainText('Pelliccia di lupo 4/4');
   await page.keyboard.press('Escape');
   await page.keyboard.press('i');
   await dialog(page, 'Zaino').getByRole('button', { name: /^Armatura di cuoio/ }).click();
@@ -116,16 +117,16 @@ test('sew a leather armor and wear it', async ({ page }, info) => {
 });
 
 test('a major outline slides, and the keys can sew it too', async ({ page }, info) => {
-  await arrive(page);
-  await start(page, 'Sartoria', 'Zaino da avventuriero');
+  await arrive(page, 'tailoring');
+  await start(page, 'tailoring', 'Brigantina');
   await lay(page, '.cloth');
-  await sew(page, 'pack', () => shot(page, info, 'sliding'));
+  await sew(page, 'jerkin', () => shot(page, info, 'sliding'));
   await expect(result(page)).toContainText(/Standard|Capolavoro!/);
   await page.waitForTimeout(500);
   await page.keyboard.press('Enter');
 
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
-  await start(page, 'Sartoria', 'Cappuccio di cuoio');
+  await start(page, 'tailoring', 'Cappuccio di cuoio');
   await shot(page, info, 'cloth-small');
   await lay(page, '.cloth');
   await expect(page.getByRole('button', { name: 'Cuci con le frecce' })).toBeInViewport({ ratio: 1 });
@@ -146,11 +147,10 @@ test('a major outline slides, and the keys can sew it too', async ({ page }, inf
 });
 
 test('forge with the button and with taps', async ({ page }, info) => {
-  await arrive(page);
-  await bench(page).getByRole('button', { name: 'Fucina', exact: true }).click();
+  await arrive(page, 'forging');
   await page.waitForTimeout(100);
   await shot(page, info, 'forging');
-  await start(page, 'Fucina', 'Spada corta di ferro');
+  await start(page, 'forging', 'Spada corta di ferro');
   await shot(page, info, 'anvil');
   await lay(page, '.anvil');
   await expect(page.locator('.work-hint')).toHaveText('Colpisci quando i due cerchi si toccano');
@@ -167,7 +167,7 @@ test('forge with the button and with taps', async ({ page }, info) => {
   await page.keyboard.press('Enter');
 
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
-  await start(page, 'Fucina', 'Anello di protezione');
+  await start(page, 'forging', 'Fiamberga');
   await shot(page, info, 'anvil-small');
   await lay(page, '.anvil');
   await stopTime(page);
@@ -177,12 +177,12 @@ test('forge with the button and with taps', async ({ page }, info) => {
   await expect(page.getByRole('button', { name: 'Batti' })).toBeInViewport({ ratio: 1 });
   await hammer(page, 'spot');
   await expect(result(page)).toContainText('Capolavoro!');
-  await expect(result(page)).toContainText('CA +2');
+  await expect(result(page)).toContainText('+2 a tiri e danni');
 });
 
-test('mashing wastes the metal', async ({ page }, info) => {
-  await arrive(page, '&class=wizard');
-  await start(page, 'Fucina', 'Pugnale');
+test('mashing wastes the metal', async ({ page }) => {
+  await arrive(page, 'forging', '&class=wizard');
+  await start(page, 'forging', 'Pugnale');
   await lay(page, '.anvil');
   await stopTime(page);
   await page.keyboard.press('Enter');
@@ -194,7 +194,80 @@ test('mashing wastes the metal', async ({ page }, info) => {
   await expect(result(page)).toContainText('Il metallo si è spezzato. Materiali persi.');
   await page.waitForTimeout(500);
   await page.keyboard.press('Enter');
-  await expect(bench(page)).toContainText('Selce 3/1');
-  await start(page, 'Sartoria', 'Bacchetta di quercia');
-  await shot(page, info, 'wand');
+  await expect(bench(page, ARTISANS.forging)).toContainText('Selce 1/1');
+});
+
+/** Watches each sequence and repeats it, with the mouse or by moving between the runes with the arrows. */
+async function repeatRunes(page: Page, how: 'mouse' | 'keys', onLit?: () => Promise<unknown>): Promise<void> {
+  const state = () => page.locator('.circle').evaluate((el) => ({ lit: [...el.querySelectorAll('.rune')].findIndex((r) => r.classList.contains('lit')), open: el.classList.contains('open') }));
+  const runes = page.locator('.rune');
+  let seen: number[] = [];
+  let last = -1;
+  while (!(await result(page).count())) {
+    await page.clock.runFor(50);
+    const { lit, open } = await state();
+    if (lit >= 0 && lit !== last) {
+      if (!seen.length) await onLit?.();
+      seen.push(lit);
+    }
+    last = lit;
+    if (!open) continue;
+    for (const rune of seen) {
+      if (how === 'mouse') await runes.nth(rune).click();
+      else {
+        // The nearest way round, one press at a time.
+        for (let i = 0; i < 6; i++) {
+          const gap = await runes.evaluateAll((els, to) => {
+            const [a, b] = [document.activeElement!, els[to]].map((el) => el.getBoundingClientRect());
+            return { x: b.x - a.x, y: b.y - a.y };
+          }, rune);
+          if (Math.hypot(gap.x, gap.y) < 2) break;
+          await page.keyboard.press(Math.abs(gap.x) > Math.abs(gap.y) ? (gap.x > 0 ? 'ArrowRight' : 'ArrowLeft') : gap.y > 0 ? 'ArrowDown' : 'ArrowUp');
+        }
+        await page.keyboard.press('Enter');
+      }
+    }
+    seen = [];
+    last = -1;
+  }
+  await page.clock.resume();
+}
+
+test('repeat the runes by touch, then on a turning circle with the keys', async ({ page }, info) => {
+  await arrive(page, 'enchanting');
+  await page.waitForTimeout(100);
+  await shot(page, info, 'emporium');
+  await start(page, 'enchanting', 'Anello di protezione');
+  await shot(page, info, 'circle');
+  await lay(page, '.circle');
+  await expect(page.locator('.work-hint')).toHaveText('Guarda le rune, poi toccale nello stesso ordine');
+  await stopTime(page);
+  await page.getByRole('button', { name: 'Comincia' }).click();
+  await repeatRunes(page, 'mouse', () => shot(page, info, 'lit'));
+  await expect(result(page)).toContainText('Capolavoro!');
+  await expect(result(page)).toContainText('CA +2');
+  await page.waitForTimeout(500);
+  await shot(page, info, 'ring');
+  await page.keyboard.press('Enter');
+
+  if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
+  await start(page, 'enchanting', 'Bastone delle stelle');
+  await lay(page, '.circle');
+  await shot(page, info, 'circle-small');
+  for (const b of await page.locator('.rune').all()) await expect(b).toBeInViewport({ ratio: 1 });
+  await stopTime(page);
+  await page.keyboard.press('Enter');
+  await repeatRunes(page, 'keys', () => shot(page, info, 'turned'));
+  await expect(result(page)).toContainText('Capolavoro!');
+});
+
+test('idle hands lose the materials of an enchantment', async ({ page }) => {
+  await arrive(page, 'enchanting');
+  await start(page, 'enchanting', 'Runa di guerra');
+  await lay(page, '.circle');
+  await stopTime(page);
+  await page.keyboard.press('Enter');
+  while (!(await result(page).count())) await page.clock.runFor(1000);
+  await page.clock.resume();
+  await expect(result(page)).toContainText("L'incanto si è dissolto. Materiali persi.");
 });
