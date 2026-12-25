@@ -321,6 +321,7 @@ export class CombatScene extends BackdropScene {
       await new Promise<void>((resolve) => this.ctx.ui.push(new DeathScreen(this.ctx, taken, resolve)));
       respawn(s, this.ctx.data);
     }
+    if (outcome === 'victory' || outcome === 'tamed') this.ctx.saves.auto(s);
     const cam = this.cameras.main;
     cam.once('camerafadeoutcomplete', () => this.scene.start(next));
     cam.fadeOut((outcome === 'defeat' ? 900 : 300) / this.ctx.settings.value.speed);

@@ -86,11 +86,14 @@ export class OverworldScene extends GameScene {
       onTap: (x, y) => this.tap(x, y),
       onTravel: (id) => this.goTo(id, 'start'),
       onQuit: () => this.scene.start('title'),
+      onLoaded: () => this.scene.start('overworld'),
       setPaused: (paused) => (paused ? this.scene.pause() : this.scene.resume()),
     });
     this.hud.refresh(this.session);
     this.ctx.ui.reset(this.hud);
     this.ctx.audio.playMusic(this.biome.bgm);
+    this.showSaves();
+    if (this.biome.hub) this.ctx.saves.auto(this.session);
     this.time.delayedCall(350, () => this.greet());
   }
 
@@ -105,6 +108,14 @@ export class OverworldScene extends GameScene {
     this.queued = null;
     if (direction) this.step(direction);
     else this.hero.anims.stop();
+  }
+
+  /** Reports the automatic saves, including one that ended before the map was on screen. */
+  private showSaves(): void {
+    const { saves } = this.ctx;
+    const show = (): void => saves.takeNotices().forEach((key) => this.hud.notify(t(key)));
+    this.events.once('shutdown', saves.noticed.on(show));
+    show();
   }
 
   private greet(): void {

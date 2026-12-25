@@ -15,6 +15,7 @@
   "dependencies": {
     "@fontsource/jersey-15": "^5.3.1",
     "@fontsource/pixelify-sans": "^5.3.1",
+    "firebase": "^13.5.1",
     "phaser": "^4.3.0"
   },
   "devDependencies": {

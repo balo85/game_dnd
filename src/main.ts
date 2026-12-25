@@ -3,12 +3,15 @@ import '@fontsource/pixelify-sans/latin-700.css';
 import './styles.css';
 import Phaser from 'phaser';
 import { AudioManager } from './core/audio';
+import type { Cloud } from './core/cloud';
 import type { AssetManifest, GameContext, StoryData } from './core/context';
 import { loadLocale, t } from './core/i18n';
 import { InputManager } from './core/input';
 import { STAGE_WIDTH } from './core/layout';
+import { Saves } from './core/saves';
 import { SettingsStore } from './core/settings';
 import type { GameData } from './core/session';
+import { readShortcuts } from './core/shortcuts';
 import { withVariants } from './rules/crafting';
 import type { BiomeDef, ItemDef, MapDef, RecipeDef } from './rules/data';
 import { BootScene } from './scenes/boot';
@@ -37,6 +40,13 @@ async function loadGameData(): Promise<GameData> {
   return { classes, items: withVariants(items, Object.values(recipes)), monsters, biomes, recipes, nodes, patterns, maps, dialogue, places, levels } as GameData;
 }
 
+/** The online service, in its own file so that the title screen does not wait for it. The browser tests use a local stand-in. */
+async function openCloud(): Promise<Cloud> {
+  if (import.meta.env.MODE === 'test') return new (await import('./core/cloud-fake')).FakeCloud();
+  const { FirebaseCloud } = await import('./core/firebase');
+  return FirebaseCloud.open(readShortcuts().get('cloud') === 'emulator');
+}
+
 async function start(root: HTMLElement): Promise<void> {
   await loadLocale();
   document.title = t('app.title');
@@ -59,7 +69,11 @@ async function start(root: HTMLElement): Promise<void> {
   const audio = new AudioManager(settings, assets);
   const shell = new Shell(root, settings, input);
   const ui = new UiStack(shell.uiRoot);
-  const ctx: GameContext = { assets, prologue, epilogue, data, settings, input, audio, ui };
+  const saves = new Saves(openCloud, data, settings);
+  const ctx: GameContext = { assets, prologue, epilogue, data, settings, input, audio, ui, saves };
+  // The account screen reports a failed connection and tries again.
+  saves.connect().catch((e: unknown) => console.warn('Online service not available', e));
+  window.addEventListener('beforeunload', (e) => { if (saves.unsaved) e.preventDefault(); });
 
   input.pressed.on((e) => {
     if (e.action === 'speed') {

@@ -28,17 +28,19 @@ async function call(token, method, path, body) {
   await res.text();
   return res.status;
 }
-const save = (token, uid, { fields = {}, omit = [], stamp = true } = {}) => {
-  const all = { version: { integerValue: '1' }, state: { stringValue: '{}' }, ...fields };
+const save = (token, uid, { slot = '1', fields = {}, omit = [], stamp = true } = {}) => {
+  const all = { name: { stringValue: 'Ann' }, version: { integerValue: '1' }, state: { stringValue: '{}' }, ...fields };
   for (const key of omit) delete all[key];
   return call(token, 'POST', ':commit', {
     writes: [{
-      update: { name: `${root}/saves/${uid}`, fields: all },
+      update: { name: `${root}/saves/${uid}/slots/${slot}`, fields: all },
       ...(stamp && { updateTransforms: [{ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }] }),
     }],
   });
 };
-const load = (token, uid) => call(token, 'GET', `/saves/${uid}`);
+const load = (token, uid, slot = '1') => call(token, 'GET', `/saves/${uid}/slots/${slot}`);
+const list = (token, uid) => call(token, 'GET', `/saves/${uid}/slots`);
+const remove = (token, uid, slot = '1') => call(token, 'DELETE', `/saves/${uid}/slots/${slot}`);
 
 before(async () => {
   for (const email of ['ann@example.com', 'bob@example.com']) {
@@ -46,34 +48,49 @@ before(async () => {
   }
 });
 
-test('a tester writes, updates, reads and deletes their own save', async () => {
-  assert.equal(await save(TESTER, 'ann'), 200);
-  assert.equal(await save(TESTER, 'ann', { fields: { state: { stringValue: 'x'.repeat(100000) } } }), 200);
+test('a tester writes, updates, reads, lists and deletes their own saves', async () => {
+  for (const slot of ['1', '2', '3']) assert.equal(await save(TESTER, 'ann', { slot }), 200);
+  assert.equal(await save(TESTER, 'ann', { fields: { name: { stringValue: 'à'.repeat(24) }, state: { stringValue: 'x'.repeat(100000) } } }), 200);
   assert.equal(await load(TESTER, 'ann'), 200);
-  assert.equal(await call(TESTER, 'DELETE', '/saves/ann'), 200);
+  assert.equal(await list(TESTER, 'ann'), 200);
+  for (const slot of ['1', '2', '3']) assert.equal(await remove(TESTER, 'ann', slot), 200);
 });
 
-test('another tester cannot touch that save', async () => {
+test('there is no fourth slot', async () => {
+  for (const slot of ['0', '4', 'extra']) assert.equal(await save(TESTER, 'ann', { slot }), 403);
+});
+
+test('another tester cannot touch those saves', async () => {
   assert.equal(await save(TESTER, 'ann'), 200);
   assert.equal(await load(OTHER_TESTER, 'ann'), 403);
+  assert.equal(await list(OTHER_TESTER, 'ann'), 403);
   assert.equal(await save(OTHER_TESTER, 'ann'), 403);
-  assert.equal(await call(OTHER_TESTER, 'DELETE', '/saves/ann'), 403);
+  assert.equal(await remove(OTHER_TESTER, 'ann'), 403);
 });
 
 test('unverified, unlisted and signed-out players cannot save or load', async () => {
   for (const [token, uid] of [[UNVERIFIED, 'eve'], [STRANGER, 'sam'], [null, 'nobody']]) {
     assert.equal(await save(token, uid), 403);
     assert.equal(await load(token, uid), 403);
+    assert.equal(await list(token, uid), 403);
   }
+});
+
+test('a player who is no longer a tester can still delete their saves', async () => {
+  assert.equal(await remove(STRANGER, 'sam'), 200);
 });
 
 test('malformed saves are rejected', async () => {
   const bad = [
     { fields: { extra: { booleanValue: true } } },
+    { fields: { name: { stringValue: '' } } },
+    { fields: { name: { stringValue: 'x'.repeat(25) } } },
+    { fields: { name: { integerValue: '1' } } },
     { fields: { version: { stringValue: '1' } } },
     { fields: { version: { integerValue: '0' } } },
     { fields: { state: { integerValue: '1' } } },
     { fields: { state: { stringValue: 'x'.repeat(100001) } } },
+    { omit: ['name'] },
     { omit: ['state'] },
     { omit: ['version'] },
     { stamp: false },
@@ -82,11 +99,12 @@ test('malformed saves are rejected', async () => {
   for (const change of bad) assert.equal(await save(TESTER, 'ann', change), 403, JSON.stringify(change).slice(0, 80));
 });
 
-test('nobody can read or change the tester list, or list saves', async () => {
+test('nobody can read or change the tester list, or write outside the slots', async () => {
   for (const token of [TESTER, STRANGER, null]) {
     assert.equal(await call(token, 'GET', '/testers/ann@example.com'), 403);
     assert.equal(await call(token, 'PATCH', '/testers/sam@example.com', { fields: {} }), 403);
     assert.equal(await call(token, 'GET', '/testers'), 403);
     assert.equal(await call(token, 'GET', '/saves'), 403);
+    assert.equal(await call(token, 'PATCH', '/saves/ann', { fields: {} }), 403);
   }
 });

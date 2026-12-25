@@ -4,6 +4,8 @@ import { t } from '../core/i18n';
 import { h } from './dom';
 import { MenuScreen } from './menu';
 
+type YesNo = 'on' | 'off';
+
 /** Settings overlay, shared by the start menu and the in-game pause. */
 export class SettingsScreen extends MenuScreen {
   private sync: ((s: Readonly<Settings>) => void)[] = [];
@@ -17,12 +19,15 @@ export class SettingsScreen extends MenuScreen {
     this.el.setAttribute('aria-label', t('ui.settings.title'));
     this.el.append(h('div', 'panel settings', {},
       h('h2', '', {}, t('ui.settings.title')),
-      this.volumeRow('ui.settings.music', 'ui.settings.music_volume', 'musicOn', 'musicVolume'),
-      this.volumeRow('ui.settings.sfx', 'ui.settings.sfx_volume', 'sfxOn', 'sfxVolume'),
-      this.choiceRow<GameSpeed>('ui.settings.speed', [[1, 'ui.settings.speed_1x'], [2, 'ui.settings.speed_2x']],
-        (s) => s.speed, (speed) => settings.set({ speed })),
-      this.choiceRow<TouchMode>('ui.settings.touch', [['auto', 'ui.settings.touch_auto'], ['on', 'ui.settings.touch_on'], ['off', 'ui.settings.touch_off']],
-        (s) => s.touch, (touch) => settings.set({ touch })),
+      h('div', 'settings-rows scroll', {},
+        this.volumeRow('ui.settings.music', 'ui.settings.music_volume', 'musicOn', 'musicVolume'),
+        this.volumeRow('ui.settings.sfx', 'ui.settings.sfx_volume', 'sfxOn', 'sfxVolume'),
+        this.choiceRow<GameSpeed>('ui.settings.speed', [[1, 'ui.settings.speed_1x'], [2, 'ui.settings.speed_2x']],
+          (s) => s.speed, (speed) => settings.set({ speed })),
+        this.choiceRow<TouchMode>('ui.settings.touch', [['auto', 'ui.settings.touch_auto'], ['on', 'ui.settings.touch_on'], ['off', 'ui.settings.touch_off']],
+          (s) => s.touch, (touch) => settings.set({ touch })),
+        this.choiceRow<YesNo>('ui.settings.auto_save', [['on', 'ui.common.on'], ['off', 'ui.common.off']],
+          (s) => (s.autoSave ? 'on' : 'off'), (choice) => settings.set({ autoSave: choice === 'on' }))),
       back));
     this.rows.push([back]);
     const refresh = (s: Readonly<Settings>): void => this.sync.forEach((fn) => fn(s));

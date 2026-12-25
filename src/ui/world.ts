@@ -8,6 +8,7 @@ import { BagScreen } from './bag';
 import { BestiaryScreen } from './bestiary';
 import { h } from './dom';
 import { DialogScreen, MenuScreen } from './menu';
+import { openSaves } from './saves';
 import { SettingsScreen } from './settings';
 import { SheetScreen } from './sheet';
 import type { Screen } from './stack';
@@ -37,6 +38,8 @@ export interface WorldHost {
   /** A tap on the map, at a stage position in logical units. */
   onTap(x: number, y: number): void;
   onQuit(): void;
+  /** A saved game has taken the place of the current one. */
+  onLoaded(): void;
   /** Fast travel to a visited place. */
   onTravel(biome: string): void;
   setPaused(paused: boolean): void;
@@ -138,7 +141,7 @@ export class WorldScreen implements Screen {
 }
 
 export class PauseScreen extends MenuScreen {
-  constructor(ctx: GameContext, host: Pick<WorldHost, 'onQuit' | 'onTravel'>) {
+  constructor(ctx: GameContext, host: Pick<WorldHost, 'onQuit' | 'onTravel' | 'onLoaded'>) {
     super(ctx, 'screen-modal');
     const resume = this.button('ui.pause.resume', () => ctx.ui.close(this), 'btn-primary');
     const open = (key: string, screen: () => Screen): HTMLButtonElement => this.button(key, () => ctx.ui.push(screen()));
@@ -149,14 +152,16 @@ export class PauseScreen extends MenuScreen {
       host.onTravel(id);
     }));
     const bestiary = open('ui.pause.bestiary', () => new BestiaryScreen(ctx, currentSession()));
+    const save = this.button('ui.pause.save', () => openSaves(ctx, 'save'));
+    const load = this.button('ui.title.load', () => openSaves(ctx, 'load', () => host.onLoaded()));
     const settings = this.button('ui.title.settings', () => ctx.ui.push(new SettingsScreen(ctx)));
     const quit = this.button('ui.pause.quit', () => ctx.ui.push(new DialogScreen(ctx, {
-      title: 'ui.quit.title', body: 'ui.quit.body', confirm: 'ui.quit.confirm', cancel: 'ui.common.cancel', onConfirm: () => host.onQuit(),
+      title: 'ui.quit.title', body: quitText(ctx), confirm: 'ui.quit.confirm', cancel: 'ui.common.cancel', onConfirm: () => host.onQuit(),
     })));
-    this.rows = [[resume], [sheet, bag], [map, bestiary], [settings], [quit]];
+    this.rows = [[resume], [sheet, bag], [map, bestiary], [save, load], [settings, quit]];
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-label', t('ui.pause.title'));
-    this.el.append(h('div', 'panel dialog', {}, h('h2', '', {}, t('ui.pause.title')), resume, h('div', 'pair', {}, sheet, bag, map, bestiary), settings, quit));
+    this.el.append(h('div', 'panel dialog pause', {}, h('h2', '', {}, t('ui.pause.title')), resume, h('div', 'pair', {}, sheet, bag, map, bestiary, save, load, settings, quit)));
   }
 
   protected override cancel(): void {
@@ -167,6 +172,12 @@ export class PauseScreen extends MenuScreen {
   protected override menu(): void {
     this.cancel();
   }
+}
+
+/** What the player loses by leaving now. */
+function quitText({ saves }: GameContext): string {
+  if (!saves.user) return 'ui.quit.body';
+  return saves.unsaved ? 'ui.quit.body_unsaved' : 'ui.quit.body_saved';
 }
 
 /** Text shown over the game, one line of dialogue per page. */

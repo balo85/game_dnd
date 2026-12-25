@@ -89,6 +89,11 @@ export async function walkTo(page: Page, to: { x: number; y: number }, grid?: Gr
   }
   throw new Error('Walk took too long');
 }
+/** Walks into the south-east tall grass until a fight starts. Only rats live on this way, and the seed decides when one appears. */
+export async function meetRat(page: Page): Promise<void> {
+  if (!(await walkTo(page, { x: 17, y: 17 }))) return;
+  while (await walkTo(page, { x: 20, y: 22 }) && await walkTo(page, { x: 22, y: 23 }));
+}
 /** Attacks until the fight is over, drinking a potion when hurt. */
 export async function fight(page: Page): Promise<void> {
   await expect(combat(page)).toBeVisible();

@@ -1,5 +1,6 @@
 import type { AudioManager } from './audio';
 import type { InputManager } from './input';
+import type { Saves } from './saves';
 import type { SettingsStore } from './settings';
 import type { GameData } from './session';
 import type { BiomeDef } from '../rules/data';
@@ -23,6 +24,7 @@ export interface GameContext {
   input: InputManager;
   audio: AudioManager;
   ui: UiStack;
+  saves: Saves;
 }
 
 export type EnterMotion = 'fade' | 'grow' | 'rise' | 'fromLeft' | 'fromRight';

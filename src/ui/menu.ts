@@ -52,7 +52,7 @@ export abstract class MenuScreen implements Screen {
     return el;
   }
 
-  protected lockedButton(labelKey: string, reasonKey = 'ui.title.locked'): HTMLButtonElement {
+  protected lockedButton(labelKey: string, reasonKey: string): HTMLButtonElement {
     const el = h('button', 'btn btn-locked', { type: 'button', 'aria-disabled': 'true' }, img('controls/icon_lock', 'icon'), t(labelKey));
     el.addEventListener('click', () => {
       this.ctx.audio.playSfx('ui_locked');
