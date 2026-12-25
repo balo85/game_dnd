@@ -342,6 +342,33 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 @keyframes blow { 25% { transform: rotate(-6deg); } }
 [data-state='poor'] .work-hint { color: #ff8a78; }
 
+.btn-item small.rarity { color: #8fd0ff; }
+.btn-item small.rarity.unique { color: var(--gold); }
+.btn-item small.users { color: #a8f070; }
+.btn-item small.users.unsuited { color: #ff8a78; }
+.page .gate { color: var(--gold); }
+
+.screen-enchant { background: linear-gradient(#3020a030, #10083020), url('/assets/ui/brew/room.png') center bottom / cover; }
+.circle { position: relative; flex: 0 1 auto; height: 100%; max-height: calc(var(--u) * 250); min-height: 0; aspect-ratio: 1; margin: auto 0; touch-action: manipulation; }
+.circle .base { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: calc(0.35 + 0.65 * var(--filled, 0)); }
+.rune { position: absolute; width: max(48px, 23%); aspect-ratio: 1; translate: -50% -50%; opacity: 0.55; filter: saturate(0.5); }
+.rune img { width: 100%; height: 100%; pointer-events: none; }
+.circle.open .rune { opacity: 0.9; filter: none; }
+.circle .rune.lit { opacity: 1; filter: brightness(1.5) drop-shadow(0 0 calc(var(--u) * 8) #fff); scale: 1.18; }
+.rune:focus { outline: none; }
+.circle.open .rune:focus { outline: calc(var(--u) * 3) solid var(--gold); }
+.rune.right { animation: rune-right 0.3s; }
+.rune.wrong { animation: rune-wrong 0.35s; }
+.rune.missed { animation: rune-right 0.7s; }
+@keyframes rune-right { 30% { scale: 1.2; filter: brightness(1.8); } }
+@keyframes rune-wrong { 20% { transform: translateX(-8%); filter: brightness(0.4); } 60% { transform: translateX(8%); filter: brightness(0.4); } }
+
+.screen-death { background: #05030af0; }
+.screen-death .panel { display: flex; flex-direction: column; overflow: hidden; }
+.screen-death .panel > * { flex: none; }
+.screen-death .portrait { flex: 0 1 calc(var(--u) * 122); min-height: 0; width: 100%; object-fit: cover; object-position: 50% 12%; }
+.screen-death .toll { max-height: calc(var(--u) * 72); overflow-y: auto; color: #ff8a78; }
+
 /* --- Accounts and saved games --- */
 .form { display: grid; gap: calc(var(--u) * 6); }
 .form label { display: grid; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 17); color: #c4bbe0; }

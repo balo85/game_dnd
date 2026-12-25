@@ -114,7 +114,7 @@ describe('journey', () => {
     expect(s).toMatchObject({ position: { biome: 'village_outskirts' }, generated: null, questItems: ['sunwood_emblem'] });
   });
 
-  it.each([['warrior', 0.75], ['wizard', 0.4], ['cleric', 0.6]])('lets a %s survive three forest fights often enough', (id, least) => {
+  it.each([['warrior', 0.9], ['wizard', 0.6], ['cleric', 0.8]])('lets a %s survive three forest fights often enough', (id, least) => {
     const rng = seededRng(11);
     const cls = data.classes[id];
     const runs = 800;

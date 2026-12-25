@@ -1,5 +1,5 @@
 import { t } from '../core/i18n';
-import { COIN, collect } from '../core/inventory';
+import { COIN, collect, payDeath } from '../core/inventory';
 import { adopt, biomeNow, completeBiome, currentSession, gearOf, grantXp, hasClass, maxHp, nextLevelXp, petFighter, respawn, travel, type Session } from '../core/session';
 import { classKit, Combat, healed, HEALTHY, monsterFighter, playerFighter, RESISTANCE_MULTIPLIER, type CombatEvent, type Fighter, type Side } from '../rules/combat';
 import { rollLoot, type Drop } from '../rules/crafting';
@@ -7,6 +7,7 @@ import type { ClassDef, MonsterDef } from '../rules/data';
 import type { Roll } from '../rules/dice';
 import { itemCount } from '../ui/item';
 import { CombatScreen, type DiceView, type Die } from '../ui/combat';
+import { DeathScreen } from '../ui/death';
 import { backdropScroll, BackdropScene } from './base';
 import type { CombatRequest } from './overworld';
 
@@ -316,6 +317,8 @@ export class CombatScene extends BackdropScene {
       this.tweens.add({ targets: this.sprites.player, y: STAND.player.y + 120, alpha: 0, duration: 700, ease: 'Quad.in' });
       this.ctx.audio.playSfx('defeat');
       await this.screen.prompt(t('combat.defeat'));
+      const taken = payDeath(s);
+      await new Promise<void>((resolve) => this.ctx.ui.push(new DeathScreen(this.ctx, taken, resolve)));
       respawn(s, this.ctx.data);
     }
     if (outcome === 'victory' || outcome === 'tamed') this.ctx.saves.auto(s);

@@ -31,9 +31,8 @@ const LINE_LOOSE = 0.055;
 const LINE_LOST = 0.15;
 /** Points lost each time the finger leaves the cloth. */
 const LIFT_PENALTY = 8;
-/** Slide of the cloth for major items. */
-const CLOTH_REACH = 0.08;
-const CLOTH_PERIOD = 4.5;
+/** Slide of the cloth, sideways pull of the steered needle, and seconds of a whole slide. */
+const CLOTH = { minor: { reach: 0, pull: 1, period: 4.5 }, major: { reach: 0.08, pull: 1.3, period: 4.5 }, epic: { reach: 0.09, pull: 1.4, period: 3.4 } };
 /** Steered sewing: share of the time limit it takes, and sideways speeds. */
 const STEERED_SHARE = 0.8;
 const STEER_SPEED = 0.36;
@@ -51,7 +50,7 @@ export class Stitch implements Work {
   /** Sideways distance of the steered needle from the line. */
   side = 0;
   private limit: number;
-  private major: boolean;
+  private cloth: { reach: number; pull: number; period: number };
   private phase: number;
   private time = 0;
   private lifts = 0;
@@ -60,16 +59,17 @@ export class Stitch implements Work {
 
   constructor(outline: readonly Point[], recipe: Timed, phase = 0) {
     this.line = spread([...outline, outline[0]], STITCHES);
-    this.major = recipe.tier === 'major';
+    this.cloth = CLOTH[recipe.tier];
     this.phase = phase;
     this.limit = this.timeLeft = recipe.time_limit_sec;
   }
 
   /** How far the cloth has slid. Always still for minor items. */
   get offset(): Point {
-    if (!this.major) return [0, 0];
-    const turn = (this.time / CLOTH_PERIOD + this.phase) * Math.PI * 2;
-    return [Math.sin(turn) * CLOTH_REACH, Math.sin(turn * 2) * CLOTH_REACH * 0.5];
+    const { reach, period } = this.cloth;
+    if (!reach) return [0, 0];
+    const turn = (this.time / period + this.phase) * Math.PI * 2;
+    return [Math.sin(turn) * reach, Math.sin(turn * 2) * reach * 0.5];
   }
 
   get done(): boolean {
@@ -112,7 +112,7 @@ export class Stitch implements Work {
   steer(dt: number, push: Point): void {
     if (this.done) return;
     const [nx, ny] = this.normal;
-    const pull = PULL_SPEED * (this.major ? 1.3 : 1) * Math.sin((this.time / 1.9 + this.phase) * Math.PI * 2);
+    const pull = PULL_SPEED * this.cloth.pull * Math.sin((this.time / 1.9 + this.phase) * Math.PI * 2);
     this.side = Math.min(LINE_LOST, Math.max(-LINE_LOST, this.side + (pull + (push[0] * nx + push[1] * ny) * STEER_SPEED) * dt));
     this.travelled += (dt * STITCHES) / (this.limit * STEERED_SHARE);
     while (this.at < Math.min(STITCHES, Math.floor(this.travelled))) this.sew(Math.abs(this.side));
@@ -167,8 +167,8 @@ function spread(points: Point[], pieces: number): Point[] {
   return out;
 }
 
-/** Blows of a piece, and seconds a ring takes to close. Major items are faster. */
-const FORGING = { minor: { blows: 6, ring: 2 }, major: { blows: 8, ring: 1.1 } };
+/** Blows of a piece, and seconds a ring takes to close. */
+const FORGING = { minor: { blows: 6, ring: 2 }, major: { blows: 8, ring: 1.1 }, epic: { blows: 10, ring: 0.9 } };
 /** Errors as a share of the ring, so the good distance between the two circles looks the same for every item. */
 const BLOW_TIGHT = 0.04;
 const BLOW_LOOSE = 0.17;
@@ -241,5 +241,104 @@ export class Forge implements Work {
     if (this.beats[this.struck.length].at - this.time >= -BLOW_LOOSE * this.ring) return false;
     this.struck.push(0);
     return true;
+  }
+}
+
+/** Runes around the magic circle. */
+export const RUNES = 6;
+/** Runes of each sequence, seconds each one is shown, and turns of the circle per second while the player answers. */
+const CASTING = {
+  minor: { rounds: [3, 4, 5], shown: 0.8, spin: 0 },
+  major: { rounds: [4, 5, 6], shown: 0.55, spin: 0 },
+  epic: { rounds: [4, 5, 6], shown: 0.5, spin: 0.06 },
+};
+/** Share of its time in which a rune is lit. The rest is a pause, so a sequence is easy to count. */
+const LIT_SHARE = 0.7;
+/** Pause before each sequence. */
+const ROUND_PAUSE = 0.7;
+
+/** Enchanting: watch the runes light up, then touch them in the same order. */
+export class Runes implements Work {
+  timeLeft: number;
+  /** Sequences to repeat, each one longer than the one before. */
+  readonly rounds: number[][];
+  /** Whether each touch so far was right. */
+  readonly touched: boolean[] = [];
+  /** Current sequence. */
+  round = 0;
+  /** Turns of the circle, which only epic items move. */
+  angle = 0;
+  /** Position in the current sequence. */
+  private at = 0;
+  /** Seconds since the current sequence began to show. Null while the player answers. */
+  private showing: number | null = -ROUND_PAUSE;
+  private shown: number;
+  private spin: number;
+
+  constructor(recipe: Timed, rng: Rng) {
+    const { rounds, shown, spin } = CASTING[recipe.tier];
+    this.shown = shown;
+    this.spin = spin;
+    this.timeLeft = recipe.time_limit_sec;
+    this.rounds = rounds.map((length) => {
+      const runes: number[] = [];
+      // Never the same rune twice in a row, which would look like a single light.
+      while (runes.length < length) runes.push(runes.length ? (runes.at(-1)! + 1 + Math.floor(rng() * (RUNES - 1))) % RUNES : Math.floor(rng() * RUNES));
+      return runes;
+    });
+  }
+
+  get total(): number {
+    return this.rounds.reduce((sum, r) => sum + r.length, 0);
+  }
+
+  get done(): boolean {
+    return this.round >= this.rounds.length || this.timeLeft <= 0;
+  }
+
+  get score(): number {
+    return Math.round((100 * this.touched.filter(Boolean).length) / this.total);
+  }
+
+  get ruined(): boolean {
+    return this.score < RUINED_BELOW;
+  }
+
+  /** True while the player must answer. */
+  get answering(): boolean {
+    return !this.done && this.showing === null;
+  }
+
+  /** Rune lit by the sequence on show, or null. */
+  get lit(): number | null {
+    if (this.showing === null || this.showing < 0 || this.done) return null;
+    const step = this.showing / this.shown;
+    return step % 1 < LIT_SHARE ? (this.rounds[this.round][Math.floor(step)] ?? null) : null;
+  }
+
+  /** Touches a rune. Returns the rune that was right, and null when it is not the player's turn. */
+  touch(rune: number): { right: number } | null {
+    if (!this.answering) return null;
+    const sequence = this.rounds[this.round];
+    const right = sequence[this.at++];
+    this.touched.push(rune === right);
+    if (this.at >= sequence.length) {
+      this.round++;
+      this.at = 0;
+      this.showing = -ROUND_PAUSE;
+    }
+    return { right };
+  }
+
+  /** Advances by real seconds. The time limit runs only while the player answers. */
+  update(dt: number): void {
+    if (this.done) return;
+    if (this.showing === null) {
+      this.timeLeft = Math.max(0, this.timeLeft - dt);
+      this.angle += this.spin * dt;
+      return;
+    }
+    this.showing += dt;
+    if (this.showing >= this.rounds[this.round].length * this.shown) this.showing = null;
   }
 }

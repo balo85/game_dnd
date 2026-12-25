@@ -128,32 +128,42 @@ export interface ItemDef {
   cure_chance?: number;
   /** The cure also keeps poison away until the fight ends. */
   immunity?: boolean;
-  /** Added to attack and damage rolls. */
+  /** Added to attack and damage rolls with a weapon. */
   bonus?: number;
+  /** Thrown at the enemy in a fight. It never misses. */
+  throw?: { dice: string; damage_type: string };
+  /** Help that lasts for some turns of a fight. */
+  buff?: { ac?: number; to_hit?: number; turns: number };
   /** Set on crafted items that differ from the standard. */
   quality?: 'flawed' | 'masterwork';
+  /** Sold only by the merchant. The hero can own one piece of a unique item at a time. */
+  rarity?: 'rare' | 'unique';
   /** In gold coins. Things without a price cannot be traded. */
   price?: number;
   /** Pieces that share one bag slot. One when absent. */
   stack?: number;
   /** Bag slots a backpack adds. */
   slots?: number;
-  /** Classes trained to use it. Everyone when absent. */
+  /** Classes trained to use it. Weapons and armor always have it. Everyone when absent. */
   classes?: string[];
 }
 
 export type Quality = 'flawed' | 'standard' | 'masterwork';
 
+/** Major and epic items have a harder minigame, and a completed biome unlocks them. */
+export type Tier = 'minor' | 'major' | 'epic';
+/** Each trade has a shop and a minigame of its own. */
+export type Trade = 'alchemy' | 'tailoring' | 'forging' | 'enchanting';
+
 export interface RecipeDef {
   id: string;
   result_item_id: string;
   category: string;
-  minigame_type: 'alchemy' | 'tailoring' | 'forging';
+  minigame_type: Trade;
   /** Outline to sew, for tailoring. */
   pattern?: string;
   ingredients: { item_id: string; qty: number }[];
-  /** Major items have a harder minigame. */
-  tier: 'minor' | 'major';
+  tier: Tier;
   difficulty: number;
   time_limit_sec: number;
 }
@@ -193,6 +203,8 @@ export interface BiomeDef {
   level?: number;
   /** Monster that waits at the end of the trail and holds the key item. A place with a boss has no far exit. */
   boss?: string;
+  /** Recipes that become available once it is completed. */
+  unlocks_tier?: Tier;
   /** Prefix of the ground tile images. */
   tiles: string;
   particles: 'embers' | 'fireflies' | 'motes' | 'ash' | 'snow' | 'mist' | 'sand';
@@ -280,6 +292,8 @@ export interface NpcDef extends Timed {
   min_level: number;
   service?: 'inn' | 'shop' | 'craft';
   greeting_key?: string;
+  /** What an artisan makes. */
+  trade?: Trade;
   /** Item ids a merchant sells. */
   stock?: string[];
 }

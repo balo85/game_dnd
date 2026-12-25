@@ -14,8 +14,8 @@ export function readShortcuts(): URLSearchParams {
  *   5  Dawn Shrine, with the woods completed. Class as in step 4.
  *   6  Sunlit Meadows, at level 2.
  *   7  Village, in front of the merchant, at level 2 with 60 gold coins.
- *   8  Village, in front of the workbench, with ingredients for some potions.
- *   9  As step 8, with materials for every recipe.
+ *   8  Village, in front of the alchemist, with ingredients for some potions.
+ *   9  Village, with every tier open and materials for one artisan: `&trade=alchemy|tailoring|forging|enchanting`.
  *  10  Mire of Sighs. Add `&place=ID` for any later place of the world map.
  * From step 3 on, `&level=N` starts a hero with a class at that level.
  * `&hp=N` starts it wounded, `&coins=N` sets the purse, `&pet=ID` gives a tamed monster.
@@ -61,10 +61,14 @@ export function openingScene(data: GameData): 'title' | 'overworld' {
       session.coins = 60;
     }
     if (step === 8 || step === 9) {
-      const bench = currentMap(session, data).npcs.find((n) => n.service === 'craft')!;
-      Object.assign(session.position, { x: bench.x, y: bench.y + 1 });
-      Object.assign(session.inventory, { red_herb: 6, pure_water: 5, moon_mushroom: 1 });
-      if (step === 9) Object.assign(session.inventory, { wolf_pelt: 10, boar_hide: 10, leather_strip: 10, goblin_rag: 5, iron_ore: 20, flint: 4, wood: 5, whispering_wood: 4, arcane_dust: 5 });
+      const trade = params.get('trade') ?? 'alchemy';
+      const artisan = currentMap(session, data).npcs.find((n) => n.trade === trade)!;
+      Object.assign(session.position, { x: artisan.x, y: artisan.y + 1 });
+      if (step === 8) Object.assign(session.inventory, { red_herb: 6, pure_water: 5 });
+      else {
+        session.completedBiomes.push(...Object.values(data.biomes).filter((b) => b.unlocks_tier).map((b) => b.id));
+        for (const r of Object.values(data.recipes)) if (r.minigame_type === trade) for (const i of r.ingredients) session.inventory[i.item_id] = Math.max(session.inventory[i.item_id] ?? 0, i.qty * 2);
+      }
     }
     const pet = data.monsters[params.get('pet') ?? ''];
     if (pet) adopt(session, data, pet.id, pet.stats.hp);

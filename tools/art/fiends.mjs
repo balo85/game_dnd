@@ -1,5 +1,5 @@
 // Monsters of the deep biomes, 64x64, and the later forms of Malakor.
-import { Img, pal, hex, ramp, noise, hash } from './lib.mjs';
+import { bayer, fbm, Img, pal, hex, ramp, noise, hash } from './lib.mjs';
 import { malakor } from './figures.mjs';
 
 const INK = hex('#140e1c');
@@ -222,4 +222,33 @@ export function malakorHeart() {
   for (const pts of [[[60, 70], [66, 88], [58, 112], [64, 140]], [[90, 68], [84, 92], [94, 118], [88, 150]], [[75, 108], [72, 130], [79, 160]]]) pts.slice(1).forEach((p, i) => img.line(...pts[i], ...p, FIRE[3], 2));
   img.glow(75, 84, 26, FIRE, 1); img.part(m().poly([[75, 100], [61, 84], [62, 74], [69, 71], [75, 77], [81, 71], [88, 74], [89, 84]]), pal('a81c28 e85038 ffb050 fff8d0')); img.fill(m().ell(70, 78, 3), hex('#ffffff'));
   return img;
+}
+
+/** Death, scythe in hand, under a pale moon. */
+export function death() {
+  const i = new Img(256, 160), m = () => i.mask(), CLOAK = pal('08060e 14101e 262038 40385c'), BONE = pal('6c6458 a8a090 dcd8c4 fffcec'), WOODEN = pal('2c1c14 543820 80603c'), IRON = pal('3a4458 7080a0 b8c8dc f8fcff');
+  i.rect(0, 0, 256, 160, (x, y) => ramp(pal('0a0818 141030 262050 40386c'), 0.9 - y / 170 + (fbm(x / 30, y / 12, 4) - 0.5) * 0.3, x, y));
+  for (let k = 0; k < 46; k++) i.set((k * 73) % 256, (k * 37) % 90, hex(k % 3 ? '#8c88c0' : '#f0f0ff'));
+  i.glow(196, 42, 62, pal('343070 7470b0 d0d0f0'), 0.6); i.fill(m().ell(196, 42, 25), (x, y) => ramp(pal('a8a8c8 d8d8e8 fafaff'), 0.9 - fbm(x / 7, y / 7, 2) * 0.6, x, y));
+  // Hills and tombstones.
+  i.fill(m().spline([[-20, 170], [0, 132], [60, 122], [128, 134], [200, 120], [270, 134], [280, 170]]), (x, y) => ramp(pal('0c0a16 1a1628 2a243c'), 0.7 - (y - 120) / 60, x, y));
+  for (const [x, y, w] of [[30, 126, 9], [62, 132, 7], [206, 126, 9], [236, 134, 8]]) { i.part(m().ell(x, y - 12, w, w).poly([[x - w, y - 12], [x + w, y - 12], [x + w, y + 8], [x - w, y + 8]]), pal('242236 3c3a54 5c5a78'), { tex: 0.3 }); i.rect(x - 1, y - 14, 2, 9, hex('#14121e')); i.rect(x - 4, y - 11, 8, 2, hex('#14121e')); }
+  // Scythe behind the figure.
+  i.part(m().limb(86, 156, 98, 14, 2.4), WOODEN, { tex: 0.2 });
+  i.part(m().spline([[97, 14], [76, 9], [52, 18], [34, 42], [52, 30], [74, 23], [97, 25]]), IRON, { tex: 0.05 });
+  // Cloak and hood.
+  i.part(m().spline([[128, 24], [150, 34], [160, 66], [170, 110], [180, 158], [152, 154], [128, 160], [104, 154], [76, 158], [86, 110], [96, 66], [106, 34]]), CLOAK, { tex: 0.35, scale: 7 });
+  for (const [a, b] of [[112, 100], [128, 128], [146, 158]]) i.line(a, 90, b, 154, CLOAK[0], 2);
+  i.part(m().limb(108, 70, 92, 92, 10, 8), CLOAK, { tex: 0.2 }); i.part(m().limb(148, 70, 160, 96, 10, 8), CLOAK, { tex: 0.2 });
+  i.part(m().spline([[128, 10], [150, 22], [153, 48], [142, 66], [128, 70], [114, 66], [103, 48], [106, 22]]), CLOAK, { tex: 0.2 });
+  i.fill(m().ell(128, 44, 17, 21), CLOAK[0]);
+  // Skull.
+  i.part(m().ell(128, 40, 12.5, 13).poly([[120, 48], [136, 48], [134, 60], [122, 60]]), BONE, { tex: 0.08 });
+  for (const x of [122.5, 133.5]) { i.fill(m().ell(x, 41, 3.8, 4.4), hex('#0a0610')); i.fill(m().ell(x, 41.5, 1.3), hex('#70e0ff')); }
+  i.fill(m().poly([[128, 46], [130, 51], [126, 51]]), hex('#0a0610')); for (const x of [123, 126, 129, 132]) i.rect(x, 54, 1, 5, BONE[0]);
+  // One hand holds the scythe, the other asks for the toll.
+  for (const y of [88, 92, 96]) i.part(m().limb(87, y, 96, y - 1, 1.7), BONE);
+  i.part(m().ell(165, 101, 5, 4), BONE); for (const [x, y] of [[176, 97], [178, 101], [176, 105]]) i.part(m().limb(167, 101, x, y, 1.4), BONE);
+  i.fill(m().spline([[-10, 170], [20, 150], [80, 153], [130, 148], [190, 154], [240, 148], [270, 170]]), (x, y) => (bayer(x, y) < 0.55 ? hex('#6c6898') : null));
+  return i;
 }

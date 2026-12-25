@@ -23,29 +23,31 @@ describe('bag', () => {
     s.inventory = { minor_healing_potion: 11, dagger: 2 };
     expect(slotsUsed(s, data)).toBe(4);
     expect(capacity(s, data)).toBe(BASE_SLOTS + 6);
-    expect(capacity(createSession(data), data)).toBe(BASE_SLOTS);
+    expect(capacity(createSession(data), data)).toBe(16);
+    s.inventory = { red_herb: 14 };
+    expect(slotsUsed(s, data)).toBe(2);
   });
 
   it('refuses what does not fit, and changes nothing', () => {
     const s = hero();
-    s.inventory = { dagger: 18 };
+    s.inventory = { dagger: 22 };
     const bag = s.inventory;
     expect(buy(s, data, items.dagger)).toBe('full');
     expect(unequip(s, data, 'chest')).toBe('full');
-    // Without the satchel there would be 19 things for 12 slots.
+    // Without the satchel there would be 23 things for 16 slots.
     expect(unequip(s, data, 'backpack')).toBe('full');
-    expect(s).toMatchObject({ coins: 1000, inventory: { dagger: 18 }, equipment: { chest: 'chain_mail', backpack: 'adventurers_satchel' } });
+    expect(s).toMatchObject({ coins: 1000, inventory: { dagger: 22 }, equipment: { chest: 'chain_mail', backpack: 'adventurers_satchel' } });
     expect(s.inventory).toBe(bag);
   });
 
   it('wears one backpack at a time, and a bigger one adds room', () => {
     const s = hero();
-    s.inventory = { dagger: 17, adventurers_pack: 1 };
+    s.inventory = { dagger: 21, adventurers_pack: 1 };
     expect(equip(s, data, items.adventurers_pack)).toBeNull();
     expect(s.equipment.backpack).toBe('adventurers_pack');
-    expect(s.inventory).toEqual({ dagger: 17, adventurers_satchel: 1 });
+    expect(s.inventory).toEqual({ dagger: 21, adventurers_satchel: 1 });
     expect(capacity(s, data)).toBe(BASE_SLOTS + 12);
-    s.inventory.dagger = 20;
+    s.inventory.dagger = 24;
     expect(equip(s, data, items.adventurers_satchel)).toBe('full');
   });
 
@@ -96,7 +98,7 @@ describe('merchant', () => {
     for (const id of ['warrior', 'wizard', 'cleric']) {
       const s = hero(id);
       const kinds = new Set(merchant.stock!.map((i) => items[i]).filter((i) => suits(s, i)).map((i) => i.type));
-      for (const kind of ['consumable', 'weapon', 'backpack']) expect(kinds, id).toContain(kind);
+      for (const kind of ['consumable', 'weapon', 'armor', 'backpack']) expect(kinds, id).toContain(kind);
     }
   });
 
@@ -126,7 +128,8 @@ describe('village after the class choice', () => {
     const after = currentMap(s, data);
     expect(after.spawns).toEqual([]);
     expect(after.objects.some((o) => o.key.startsWith('flame'))).toBe(false);
-    expect(after.npcs.map((n) => n.service)).toEqual([undefined, 'shop', 'inn', 'craft']);
+    expect(after.npcs.map((n) => n.service)).toEqual([undefined, 'shop', 'inn', 'craft', 'craft', 'craft', 'craft']);
+    expect(after.npcs.flatMap((n) => n.trade ?? [])).toEqual(['alchemy', 'tailoring', 'forging', 'enchanting']);
     expect(biomeNow(s, data).bgm).toBe('village');
     const map = new GridMap(after);
     // Villagers never close a way: every tile open without them can still be reached around them.

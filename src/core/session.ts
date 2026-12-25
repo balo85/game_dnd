@@ -1,7 +1,7 @@
 import { classMaxHp, HEALTHY, monsterFighter, type Fighter } from '../rules/combat';
 import { generateMap, WILD_PREFIX } from '../rules/generate';
 import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, NodeDef, PatternDef, PlaceDef, RecipeDef, Timed } from '../rules/data';
-import { seededRng, type Rng } from '../rules/dice';
+import { sample, seededRng, type Rng } from '../rules/dice';
 import type { Direction } from './input';
 import { readShortcuts } from './shortcuts';
 
@@ -47,6 +47,8 @@ export interface Session {
   spentPowers: string[];
   questItems: string[];
   completedBiomes: string[];
+  /** Times a place was entered again since its key item was brought out. Missing until then. */
+  returns: Record<string, number>;
   visited: string[];
   /** Ids of map monsters already beaten. */
   defeated: string[];
@@ -71,7 +73,7 @@ export function createSession(data: GameData, rng: Rng = Math.random): Session {
   const start: Position = { biome: biome.id, ...data.maps[biome.map!].wake! };
   return {
     rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, coins: 0, pet: null, equipment: { ...cls.equipment },
-    position: { ...start }, lastSafeHub: { ...start }, generated: null, gathered: [], spentPowers: [], questItems: [], completedBiomes: [], visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
+    position: { ...start }, lastSafeHub: { ...start }, generated: null, gathered: [], spentPowers: [], questItems: [], completedBiomes: [], returns: {}, visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
     knownPlaces: [biome.id], introSeen: false, summonsSeen: false, endingSeen: false, justRespawned: false,
   };
 }
@@ -160,10 +162,35 @@ function markSafeHub(s: Session, data: GameData): void {
   s.lastSafeHub = { biome: s.position.biome, ...currentMap(s, data).wake! };
 }
 
-/** Enters a biome. A generated one gets a new map with fresh monsters, and its key item only if never found. */
+/** Share of the first monsters and gathering nodes that each new entry in a finished place takes away. */
+const FADING = 0.2;
+
+/** Share of monsters and gathering nodes left in the current place, from 1 to 0. */
+export const resourceShare = (s: Session): number => Math.max(0, 1 - FADING * (s.returns[s.position.biome] ?? 0));
+
+/** Whether the hero has found the key item of a place. Safe places have none, so they are never finished and never fade. */
+const finished = (s: Session, biome: BiomeDef): boolean => biome.quest_item !== undefined && s.questItems.includes(biome.quest_item);
+
+/** Takes monsters and gathering nodes away from a place the hero keeps coming back to. */
+function thinOut(s: Session, data: GameData): void {
+  const share = resourceShare(s);
+  if (share === 1) return;
+  const lost = <T>(list: T[]): T[] => sample(list, list.length - Math.round(list.length * share), s.rng);
+  const { map, legend } = data.biomes[s.position.biome];
+  const def = s.generated ?? data.maps[map!];
+  const nodes = def.rows.flatMap((row, y) => [...row].flatMap((c, x) => ((legend ?? def.legend)[c].node ? [`${x},${y}`] : [])));
+  s.gathered = lost(nodes);
+  if (!s.generated) return;
+  const gone = lost(s.generated.spawns);
+  s.generated = { ...s.generated, spawns: s.generated.spawns.filter((m) => !gone.includes(m)) };
+}
+
+/** Enters a biome. A generated one gets a new map, and its key item only if never found. Finished ones get emptier at every entry. */
 export function travel(s: Session, data: GameData, biomeId: string, arrival: 'start' | 'end' = 'start'): void {
   const biome = data.biomes[biomeId];
   const { quest_item: item, generator, boss } = biome;
+  if (finished(s, data.biomes[s.position.biome])) s.returns[s.position.biome] ??= 0;
+  if (s.returns[biomeId] !== undefined) s.returns[biomeId]++;
   s.defeated = s.defeated.filter((id) => !id.startsWith(WILD_PREFIX));
   const found = s.completedBiomes.includes(biomeId) || (item !== undefined && s.questItems.includes(item));
   s.spentPowers = [];
@@ -171,6 +198,7 @@ export function travel(s: Session, data: GameData, biomeId: string, arrival: 'st
   s.generated = generator ? generateMap(generator, s.rng, found ? {} : { questItem: item, boss }) : null;
   const map = s.generated ?? data.maps[biome.map!];
   s.position = { biome: biomeId, ...map[arrival] };
+  thinOut(s, data);
   if (!biome.hub) return;
   markSafeHub(s, data);
   discoverNext(s, data);
@@ -221,7 +249,7 @@ export function grantXp(s: Session, data: GameData, amount: number): boolean {
   return true;
 }
 
-/** Defeat costs nothing but the walk back: full HP at the last safe place. */
+/** Brings a defeated hero back to the last safe place, with full HP. */
 export function respawn(s: Session, data: GameData): void {
   s.hp = maxHp(s, data);
   healPet(s, data);
@@ -229,6 +257,7 @@ export function respawn(s: Session, data: GameData): void {
   s.generated = null;
   s.gathered = [];
   s.spentPowers = [];
+  thinOut(s, data);
   s.justRespawned = true;
 }
 

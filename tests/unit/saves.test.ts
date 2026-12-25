@@ -52,6 +52,15 @@ describe('save file', () => {
     expect(session.endingSeen).toBe(false);
   });
 
+  test('gear for another class moves to the bag', () => {
+    const s = explorer();
+    Object.assign(s.equipment, { weapon: 'greatsword', chest: 'plate' });
+    const { session } = roundTrip(s);
+    expect(session.equipment).toMatchObject({ weapon: data.classes.wizard.equipment.weapon });
+    expect(session.equipment.chest).toBeUndefined();
+    expect(session.inventory).toMatchObject({ greatsword: 1, plate: 1 });
+  });
+
   test('content that no longer exists is dropped', () => {
     const s = explorer();
     Object.assign(s.inventory, { old_relic: 2 });

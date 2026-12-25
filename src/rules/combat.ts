@@ -97,13 +97,13 @@ export function armorClass(cls: ClassDef, gear: ItemDef[]): number {
   return (armor ? armor.base + Math.min(dex, armor.dex_cap) : cls.base_ac + dex) + total(gear, 'ac_bonus');
 }
 
-const total = (gear: ItemDef[], key: 'ac_bonus' | 'flee_bonus' | 'spell_bonus'): number => gear.reduce((sum, i) => sum + (i[key] ?? 0), 0);
+const total = (gear: ItemDef[], key: 'ac_bonus' | 'flee_bonus' | 'spell_bonus' | 'bonus'): number => gear.reduce((sum, i) => sum + (i[key] ?? 0), 0);
 
 export function playerFighter(cls: ClassDef, gear: ItemDef[], hp: number, level = 1): Fighter {
   const weapon = gear.find((i) => i.slot === 'weapon');
   if (!weapon) throw new Error(`${cls.id} has no weapon`);
   const mod = abilityModifier(cls.stats[weapon.ability ?? 'str']);
-  const bonus = weapon.bonus ?? 0;
+  const bonus = total(gear, 'bonus');
   const talents = { ...PLAIN, conMod: abilityModifier(cls.stats.con), acBonus: total(gear, 'ac_bonus'), fleeBonus: total(gear, 'flee_bonus'), spellBonus: total(gear, 'spell_bonus') };
   for (const { level: from, effect } of cls.abilities) if (from <= level && effect.kind === 'passive') {
     talents.critFrom = effect.crit_from ?? talents.critFrom;
@@ -137,6 +137,9 @@ export function monsterFighter(m: MonsterDef, condition: EncounterCondition): Fi
 /** True when the class knows how to tame this monster. */
 export const canTame = (cls: ClassDef, m: MonsterDef): boolean => m.tamable && cls.tame_types.includes(m.type) && (!m.tame_required_class.length || m.tame_required_class.includes(cls.id));
 
+/** Things that do something during a fight. */
+export const usableInFight = (item: ItemDef): boolean => Boolean(item.heal_dice || item.cure_chance || item.throw || item.buff);
+
 /** What a cure can do for a fighter. */
 const hurt = (f: Fighter | null): f is Fighter => f !== null && f.hp > 0 && f.hp < f.maxHp;
 
@@ -160,7 +163,7 @@ export class Combat {
   /** First player turn when an option can be used again. */
   private readyAt = new Map<string, number>();
   /** Timed bonuses, each with the first turn it no longer covers. */
-  private buffs: { ac: number; toHit: number; until: number }[] = [];
+  private buffs: { ac: number; toHit: number; until: number; /** Told when a bonus to attack rolls ends. */ overKey: string }[] = [];
   private aura: { dice: string; damageType: string; turns: number } | null = null;
   private stunned = 0;
   private warded = false;
@@ -284,8 +287,16 @@ export class Combat {
     this.buffs = this.buffs.filter((b) => b.until > this.turn);
     for (const b of over) {
       this.player.ac -= b.ac;
-      events.push(b.ac ? { type: 'armor', ac: this.player.ac } : { type: 'notice', textKey: 'combat.effect.blessing_over' });
+      if (b.ac) events.push({ type: 'armor', ac: this.player.ac });
+      if (b.toHit) events.push({ type: 'notice', textKey: b.overKey });
     }
+  }
+
+  private addBuff({ ac = 0, to_hit: toHit = 0, turns }: { ac?: number; to_hit?: number; turns: number }, onKey: string, overKey: string, events: CombatEvent[]): void {
+    this.buffs.push({ ac, toHit, until: this.turn + turns, overKey });
+    this.player.ac += ac;
+    if (ac) events.push({ type: 'armor', ac: this.player.ac });
+    if (toHit) events.push({ type: 'notice', textKey: onKey });
   }
 
   private useAbility({ ability, damageType, target }: Extract<PlayerAction, { type: 'ability' }>, events: CombatEvent[]): void {
@@ -312,12 +323,8 @@ export class Combat {
       else if (effect.kind === 'armor') {
         this.player.ac = Math.max(this.player.ac, effect.base + this.player.dexMod + this.player.acBonus);
         events.push({ type: 'armor', ac: this.player.ac });
-      } else if (effect.kind === 'buff') {
-        const { ac = 0, to_hit: toHit = 0, turns } = effect;
-        this.buffs.push({ ac, toHit, until: this.turn + turns });
-        this.player.ac += ac;
-        events.push(ac ? { type: 'armor', ac: this.player.ac } : { type: 'notice', textKey: 'combat.effect.blessed' });
-      } else if (effect.kind === 'recover') {
+      } else if (effect.kind === 'buff') this.addBuff(effect, 'combat.effect.blessed', 'combat.effect.blessing_over', events);
+      else if (effect.kind === 'recover') {
         for (const a of this.kit.abilities) if (a.id !== ability.id && !a.per_visit) this.used.delete(a.id);
         this.readyAt.clear();
         events.push({ type: 'notice', textKey: 'combat.effect.recovered' });
@@ -404,9 +411,11 @@ export class Combat {
   }
 
   private useItem(item: ItemDef, target: Ally | undefined, events: CombatEvent[]): void {
-    if (!item.heal_dice && !item.cure_chance) throw new Error(`${item.id} cannot be used in combat`);
+    if (!usableInFight(item)) throw new Error(`${item.id} cannot be used in combat`);
     events.push({ type: 'item', nameKey: item.name_key });
     if (item.heal_dice) this.heal(parseDice(item.heal_dice), target, events, item.heal_multiplier);
+    if (item.throw) this.damage('enemy', item.throw.damage_type, rollDice(parseDice(item.throw.dice), this.rng), events);
+    if (item.buff) this.addBuff(item.buff, 'combat.effect.empowered', 'combat.effect.empowered_over', events);
     if (!item.cure_chance) return;
     if (this.rng() >= item.cure_chance) {
       events.push({ type: 'notice', textKey: 'combat.effect.antidote_failed' });

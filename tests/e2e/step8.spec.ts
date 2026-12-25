@@ -15,8 +15,8 @@ const result = (page: Page) => page.locator('.work-result');
 /** Slow computers need several real seconds for one second of simulated clock. */
 const TIMED = 120_000;
 
-async function arrive(page: Page): Promise<void> {
-  await page.goto('/?step=8&seed=3');
+async function arrive(page: Page, step = 8): Promise<void> {
+  await page.goto(`/?step=${step}&seed=3`);
   await expect(world(page)).toBeVisible();
   await page.waitForTimeout(500);
   await fast(page);
@@ -43,6 +43,10 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
   await expect(bench(page)).toContainText('Erba rossa 6/1 · Acqua pura 5/1');
   await page.waitForTimeout(100);
   await shot(page, info, 'recipes');
+  await bench(page).getByRole('button', { name: /Pozione curativa maggiore/ }).click();
+  await expect(page.getByRole('status').last()).toHaveText('Prima completa: Cimitero Maledetto');
+  await bench(page).getByRole('button', { name: /Antidoto/ }).click();
+  await expect(page.getByRole('status').last()).toHaveText('Ti mancano degli ingredienti');
   await start(page, /Pozione curativa minore/, 'Pozione curativa minore');
   await page.waitForTimeout(100);
   await shot(page, info, 'ingredients');
@@ -92,7 +96,7 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
 test('brew with the keyboard, then give up a potion', async ({ page }, info) => {
   test.setTimeout(TIMED);
   await page.clock.install();
-  await arrive(page);
+  await arrive(page, 9);
   const size = page.viewportSize()!;
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 568 });
   await openBench(page);
@@ -117,21 +121,19 @@ test('brew with the keyboard, then give up a potion', async ({ page }, info) => 
   await shot(page, info, 'result');
   await page.getByRole('button', { name: 'Continua' }).click();
   await page.setViewportSize(size);
-  await expect(bench(page)).toContainText('Fungo lunare 0/1');
-  await bench(page).getByRole('button', { name: /Pozione curativa maggiore/ }).click();
-  await expect(page.getByRole('status').last()).toHaveText('Ti mancano degli ingredienti');
+  await expect(bench(page)).toContainText('Fungo lunare 3/1');
 
   // Leaving before the pot is on costs nothing. Leaving later loses the ingredients.
   await start(page, /Pozione curativa minore/, 'Pozione curativa minore');
   await page.keyboard.press('Escape');
-  await expect(bench(page)).toContainText('Erba rossa 3/1');
+  await expect(bench(page)).toContainText('Erba rossa 7/1');
   await start(page, /Pozione curativa minore/, 'Pozione curativa minore');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
   await expect(dialog(page, 'Lasciare il lavoro?')).toBeVisible();
   await page.getByRole('button', { name: 'Lascia', exact: true }).click();
-  await expect(bench(page)).toContainText('Erba rossa 2/1');
+  await expect(bench(page)).toContainText('Erba rossa 6/1');
 });
 
 test('stirring too fast burns the potion', async ({ page }, info) => {

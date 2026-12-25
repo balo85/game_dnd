@@ -1,10 +1,10 @@
 import type { GameContext } from '../core/context';
 import { t } from '../core/i18n';
-import { buy, buyPrice, capacity, discard, drink, equip, sell, sellPrice, slotsUsed, suits, unequip, woundedAllies } from '../core/inventory';
+import { buy, buyPrice, capacity, discard, drink, equip, ownsUnique, sell, sellPrice, slotsUsed, suits, unequip, woundedAllies } from '../core/inventory';
 import type { Session } from '../core/session';
 import type { ItemDef, NpcDef, Slot } from '../rules/data';
 import { h } from './dom';
-import { itemFacts, itemIcon, itemName } from './item';
+import { itemFacts, itemIcon, itemName, itemUsers } from './item';
 import { ChoiceScreen, DialogScreen } from './menu';
 import type { Ally } from '../rules/combat';
 import { PageScreen, selector } from './page';
@@ -39,17 +39,20 @@ export abstract class ItemListScreen extends PageScreen {
 
   protected entry(item: ItemDef, side: string, onClick: () => void, dim = false, facts = itemFacts(item)): HTMLButtonElement {
     const el = this.button(item.name_key, onClick, `btn-ability btn-item${dim ? ' dim' : ''}`);
-    el.replaceChildren(itemIcon(this.ctx, item), h('span', '', {}, itemName(item), h('small', '', {}, facts)), h('b', '', {}, side));
+    const users = itemUsers(this.ctx, item);
+    el.replaceChildren(itemIcon(this.ctx, item), h('span', '', {}, itemName(item), h('small', '', {}, facts), ...(item.rarity ? [h('small', `rarity ${item.rarity}`, {}, t(item.rarity === 'unique' ? 'ui.item.rarity.unique' : 'ui.item.rarity.rare'))] : []), ...(users ? [h('small', suits(this.session, item) ? 'users' : 'users unsuited', {}, users)] : [])), h('b', '', {}, side));
     return el;
   }
 
-  protected refuse(key: string): void {
+  protected refuse(key: string, params: Record<string, string> = {}): void {
     this.ctx.audio.playSfx('ui_locked');
-    this.toast(t(key));
+    this.toast(t(key, params));
   }
 
   protected ask(item: ItemDef, confirm: string, body: string, params: Record<string, string | number>, onConfirm: () => void): void {
-    this.ctx.ui.push(new DialogScreen(this.ctx, { title: 'ui.item.title', params: { item: itemName(item), facts: itemFacts(item), ...params }, body, confirm, cancel: 'ui.common.cancel', onConfirm }));
+    const users = itemUsers(this.ctx, item);
+    const facts = users ? t('ui.item.worn_by', { facts: itemFacts(item), users }) : itemFacts(item);
+    this.ctx.ui.push(new DialogScreen(this.ctx, { title: 'ui.item.title', params: { item: itemName(item), facts, ...params }, body, confirm, cancel: 'ui.common.cancel', onConfirm }));
   }
 }
 
@@ -127,7 +130,7 @@ export class ShopScreen extends ItemListScreen {
 
   constructor(ctx: GameContext, session: Session, npc: NpcDef) {
     super(ctx, session, t(npc.name_key), t(npc.greeting_key!));
-    this.stock = npc.stock!.map((id) => ctx.data.items[id]).filter((i) => suits(session, i));
+    this.stock = npc.stock!.map((id) => ctx.data.items[id]).sort((a, b) => Number(!!a.rarity) - Number(!!b.rarity));
     const tab = (key: string): HTMLButtonElement => this.button(key, () => {}, 'choice');
     this.tabs = { buy: tab('ui.shop.buy'), sell: tab('ui.shop.sell') };
     const select = selector(this.tabs, (mode) => {
@@ -145,16 +148,24 @@ export class ShopScreen extends ItemListScreen {
     const { session, ctx: { data } } = this;
     const price = (coins: number): string => t('ui.bag.coins', { coins });
     const entries = this.mode === 'buy'
-      ? this.stock.map((i) => this.entry(i, price(buyPrice(session, data, i)), () => this.buy(i), buyPrice(session, data, i) > session.coins))
+      ? this.stock.map((i) => this.entry(i, ownsUnique(session, i) ? t('ui.shop.owned') : price(buyPrice(session, data, i)), () => this.buy(i), !suits(session, i) || ownsUnique(session, i) || buyPrice(session, data, i) > session.coins))
       : Object.keys(session.inventory).map((id) => data.items[id]).filter((i) => session.inventory[i.id] > 0 && sellPrice(session, data, i) !== null)
         .map((i) => this.entry(i, `x${session.inventory[i.id]} · ${price(sellPrice(session, data, i)!)}`, () => this.sell(i)));
-    this.body.replaceChildren(entries.length ? h('div', 'list', {}, ...entries) : h('p', '', {}, t('ui.shop.nothing')));
+    // Rare goods close the counter, under their own title.
+    const common = this.mode === 'buy' ? this.stock.filter((i) => !i.rarity).length : entries.length;
+    this.body.replaceChildren(
+      entries.length ? h('div', 'list', {}, ...entries.slice(0, common)) : h('p', '', {}, t('ui.shop.nothing')),
+      ...(common < entries.length ? [h('h3', '', {}, t('ui.shop.rare')), h('div', 'list', {}, ...entries.slice(common))] : []));
     this.rows = [[this.tabs.buy, this.tabs.sell], ...entries.map((b) => [b]), [this.back]];
   }
 
   private buy(item: ItemDef): void {
     const { session, ctx } = this;
     const price = buyPrice(session, ctx.data, item);
+    if (ownsUnique(session, item)) {
+      this.refuse('ui.shop.only_one');
+      return;
+    }
     if (session.coins < price) {
       this.refuse('ui.shop.poor');
       return;

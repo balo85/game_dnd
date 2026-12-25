@@ -61,6 +61,39 @@ $$\text{Modifier} = \lfloor (\text{Score} - 10) / 2 \rfloor$$
   * **Lvl 4:** *Blessing of the Hearth (Benedizione)* — +2 to all d20 attack rolls for 3 turns.
   * **Lvl 5:** *Divine Intervention (Intervento Divino)* — Once per dungeon, fully heals player and pet and strikes the foe for massive damage.
 
+### 2.4 Weapon and Armor Training
+Following the SRD, each class can use only some weapons and armor. `items.json` lists the classes of every weapon, focus and piece of armor in `classes`. Rings, boots and backpacks without a list are for everyone.
+
+| | Warrior | Wizard | Cleric |
+| :--- | :--- | :--- | :--- |
+| **Simple weapons** (dagger, staff, mace, spear, light crossbow) | yes | yes | yes |
+| **Martial weapons** (swords, axes) | yes | no | no |
+| **Sacred weapons** (silver mace, Hearth hammer) | no | no | yes |
+| **Focuses** | war rune | wands, magic staffs | talismans, magic staffs |
+| **Robes** | no | yes | no |
+| **Light and medium armor** | yes | no | yes |
+| **Heavy armor** (chain mail, splint, plate) | yes | no | no |
+
+The merchant and the four crafting shops show *Usabile da* with the classes of each item, and dim what the hero cannot use. It can still be bought or made, as a way to earn money.
+
+### 2.5 Rare and Unique Goods
+Some goods come **only from the merchant**: no recipe makes them and no monster drops them. In `items.json` they have `rarity`, and the shop lists them last, under *Merce rara, solo da Ottavio*.
+
+| Item | `rarity` | Effect | Classes | Price |
+| :--- | :--- | :--- | :--- | ---: |
+| *Elmo d'acciaio* | `rare` | AC +2 | Warrior, Cleric | 60 |
+| *Cappuccio del veggente* | `rare` | AC +1, spells +1 | Wizard, Cleric | 90 |
+| *Stivali elfici* | `rare` | AC +1, +5 to flee | all | 70 |
+| *Stocco d'argento* | `rare` | 1d8 radiant with Dexterity, +1 | Warrior, Cleric | 50 |
+| *Zanna d'Inverno* | `unique` | 2d8 ice, +2 | Warrior | 350 |
+| *Sfera della Luna* | `unique` | spells +3, AC +1 | Wizard | 350 |
+| *Reliquiario dell'Alba* | `unique` | 1d8 radiant, spells +3, AC +1 | Cleric | 350 |
+| *Moneta del Fato* | `unique` | AC +2, attacks +1, spells +1, +3 to flee | all | 400 |
+
+* **Rare** goods can be bought any number of times.
+* **Unique** goods exist in one piece. While the hero owns one, worn or in the bag, the merchant shows *Tuo* and does not sell another. If it is sold, thrown away or taken by Death, it goes back to the merchant at full price.
+* The *Stivali di cuoio*, the *Zaino da avventuriero* and the *Borsa conservante* are also sold only by the merchant, as ordinary goods.
+
 ---
 
 ## 3. Monster Architecture & JSON Schema
@@ -118,8 +151,26 @@ Every monster is defined as a standalone entry in `monsters.json` (or individual
 * `phases` on a monster: the forms of a boss.
 * `tamable` works together with the `tame_types` of the class. `tame_required_class` narrows it further.
 
-### Balance of Biomes 4 to 10
-The SRD numbers are for a party of four, so HP and damage are lower for a lone hero. XP follows the SRD challenge ratings. Each biome has a `level` for the hero who first enters it: 3, 3, 4, 5, 6, 7 and 8. At that level a hero with a pet and a few potions wins three fights in a row at least 60% of the time, and so does the fight against Malakor.
+### Solo Balance
+The SRD 5.2.1 chapter *Combat Encounter Difficulty* (page 230 of the Italian document) gives an XP budget **per character** and multiplies it by the size of the party, usually four. The game has one hero, so the budget of a fight is the value for a single character:
+
+| Hero level | Easy | Medium | Hard |
+| :--- | ---: | ---: | ---: |
+| 1 | 50 | 75 | 100 |
+| 2 | 100 | 150 | 200 |
+| 3 | 150 | 225 | 400 |
+| 4 | 250 | 375 | 500 |
+| 5 | 500 | 750 | 1100 |
+| 6 | 600 | 1000 | 1400 |
+| 7 | 750 | 1300 | 1700 |
+| 8 | 1000 | 1700 | 2100 |
+
+Rules for `monsters.json` and `biomes.json`:
+* Every biome with monsters has a `level`: the level of the hero who first enters it (1, 2, 3, 3, 4, 5, 6, 7 and 8 from the woods to the citadel).
+* `xp_reward` is the SRD XP of the challenge rating the monster has **in this game**. No monster costs more than the **hard** budget of its biome, and the average of a biome stays within the **medium** budget. A monster whose SRD rating is higher appears in a weaker form, with fewer HP and less damage.
+* Malakor is a hard fight for level 8.
+* Balance never relies on a pet, on crafted gear or on farming. Each class, alone, with its starting gear and a few potions, wins one ordinary fight at least 85% of the time and three in a row about 60% of the time or more. Malakor falls at least half of the time to a lone hero with gear bought from the merchant.
+* Each generated map holds 10 monsters. Beating the visible ones and a couple hidden in the grass is enough to reach the level of the next biome, because completed biomes empty out.
 
 *Arcane Bolt* and *Radiant Smite* roll their dice twice from level 5, as SRD cantrips do.
 

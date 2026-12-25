@@ -51,13 +51,13 @@ describe('meadow monsters', () => {
 
   it('gives the wasp sting its venom on top of the damage', () => {
     const die = (value: number, sides: number): number => (value - 0.5) / sides;
-    const rolls = [die(1, 20), die(20, 20), 0, die(18, 20), die(3, 6), die(2, 4), die(4, 4)];
+    const rolls = [die(1, 20), die(20, 20), 0, die(18, 20), die(3, 4), die(3, 4)];
     const cls = data.classes.warrior;
     const c = new Combat(playerFighter(cls, gearOf(hero(seededRng(1)), data), 20, 2), monsterFighter(data.monsters.giant_wasp, HEALTHY), () => rolls.shift()!, classKit(cls, 2));
-    expect(c.start().find((e) => e.type === 'damage')).toMatchObject({ amount: 11, hp: 9, extra: { rolls: [2, 4] } });
+    expect(c.start().find((e) => e.type === 'damage')).toMatchObject({ amount: 7, hp: 13, extra: { rolls: [3] } });
   });
 
-  it.each([['warrior', 0.7], ['wizard', 0.35], ['cleric', 0.45]])('lets a level 2 %s survive three fights often enough', (id, least) => {
+  it.each([['warrior', 0.9], ['wizard', 0.6], ['cleric', 0.75]])('lets a level 2 %s survive three fights often enough', (id, least) => {
     const rng = seededRng(11);
     const cls = data.classes[id];
     const runs = 800;

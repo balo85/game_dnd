@@ -28,7 +28,7 @@
 ---
 
 ## 4. Act Structure & 10-Biome Progression
-The world consists of **10 distinct playable biomes** (including the starting village and the final castle, **excluding** intermediate safe hubs/villages and shrines). Except for the scripted prologue village, every biome is a **procedurally generated map** each time the player enters. To progress, the player must locate a **Key Quest Item** (*Oggetto Chiave*) hidden inside the biome and reach the **Exit Portal/Path**. Once a biome's quest item is collected, it will not respawn on subsequent visits, though monsters and gathering nodes always regenerate.
+The world consists of **10 distinct playable biomes** (including the starting village and the final castle, **excluding** intermediate safe hubs/villages and shrines). Except for the scripted prologue village, every biome is a **procedurally generated map** each time the player enters. To progress, the player must locate a **Key Quest Item** (*Oggetto Chiave*) hidden inside the biome and reach the **Exit Portal/Path**. Once a biome's quest item is collected, it will not respawn on subsequent visits, and from then on each new visit finds 20% fewer monsters and gathering nodes, until the biome is empty.
 
 1. **Biome 1: Oakhaven Outskirts (*Dintorni di Poggioquercia*)** — Starting village under siege (Prologue / Level 0–1).
 2. **Biome 2: The Whispering Woods (*Bosco dei Sussurri*)** — Dense canopy, tall grass, wolves, goblins, wild boars. *Quest Item:* **Sunwood Emblem**.
@@ -54,6 +54,6 @@ Intermediate villages and shrines do **not** count toward the 10 biome total.
   * *Santuario dell'Ultima Luce*, in front of the citadel.
 * **Villages (*Villaggi*):** Full safe zones containing:
   * **Inn (*Locanda*):** Restore HP/MP and set respawn point.
-  * **Merchant (*Mercante*):** Buy/sell equipment, consumables, and larger backpacks.
-  * **Crafting Station (*Banco da Lavoro / Fucina*):** Access touch-based crafting minigames.
+  * **Merchant (*Mercante*):** Buy/sell equipment, consumables, and larger backpacks. He alone sells rare and unique goods.
+  * **Crafting Shops (*Botteghe*):** Four artisans, each with one minigame: the **Alchemist** (*Alchimista*), the **Tanner** (*Conciatore di pelli*), the **Blacksmith** (*Fabbro*) and the **Magic Emporium** (*Emporio magico*).
   * **World Map Fast Travel:** Players can return to any discovered village, shrine, or previous biome at any time.

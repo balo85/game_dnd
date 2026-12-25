@@ -36,3 +36,9 @@ export function rollDice(spec: DiceSpec, rng: Rng, times = 1): Roll {
 export function abilityModifier(score: number): number {
   return Math.floor((score - 10) / 2);
 }
+
+/** Picks different entries of a list at random. */
+export function sample<T>(list: readonly T[], count: number, rng: Rng): T[] {
+  const left = [...list];
+  return Array.from({ length: Math.min(count, left.length) }, () => left.splice(Math.floor(rng() * left.length), 1)[0]);
+}
