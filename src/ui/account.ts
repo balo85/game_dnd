@@ -112,7 +112,7 @@ export class AccountScreen extends OnlinePage {
   }
 }
 
-export const PRIVACY_PARTS = ['owner', 'data', 'purpose', 'where', 'keep', 'device', 'age', 'rights'];
+export const PRIVACY_PARTS = ['owner', 'data', 'purpose', 'stats', 'where', 'keep', 'device', 'age', 'rights'];
 
 /** What the game stores about a player with an account. */
 export class PrivacyScreen extends PageScreen {

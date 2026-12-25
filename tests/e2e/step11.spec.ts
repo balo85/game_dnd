@@ -101,6 +101,7 @@ test('the account can be deleted, and the privacy notice can be read', async ({ 
   await button(page, 'Account').click();
   await button(page, 'Informativa privacy').click();
   await expect(page_(page, 'Informativa privacy')).toContainText('10 anni');
+  await expect(page_(page, 'Informativa privacy')).toContainText('Cloudflare Web Analytics');
   await shot(page, info, 'privacy');
   await page.keyboard.press('Escape');
   await button(page, "Elimina l'account").click();
