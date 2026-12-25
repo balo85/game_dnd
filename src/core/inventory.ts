@@ -52,8 +52,12 @@ export function sellPrice(s: Session, data: GameData, item: ItemDef): number | n
   return Math.max(1, Math.floor(item.price * RESALE * (1 + charisma(s, data))));
 }
 
+/** Whether the hero has the only piece of a unique item. Sold, thrown away or taken by Death, it goes back to the merchant. */
+export const ownsUnique = (s: Session, item: ItemDef): boolean => item.rarity === 'unique' && (s.inventory[item.id] > 0 || Object.values(s.equipment).includes(item.id));
+
 /** Buys one piece. Returns what prevents it, or null. */
-export function buy(s: Session, data: GameData, item: ItemDef): 'poor' | 'full' | null {
+export function buy(s: Session, data: GameData, item: ItemDef): 'owned' | 'poor' | 'full' | null {
+  if (ownsUnique(s, item)) return 'owned';
   const price = buyPrice(s, data, item);
   if (s.coins < price) return 'poor';
   if (!fits(s, data, () => change(s, item.id, 1))) return 'full';

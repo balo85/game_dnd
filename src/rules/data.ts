@@ -136,6 +136,8 @@ export interface ItemDef {
   buff?: { ac?: number; to_hit?: number; turns: number };
   /** Set on crafted items that differ from the standard. */
   quality?: 'flawed' | 'masterwork';
+  /** Sold only by the merchant. The hero can own one piece of a unique item at a time. */
+  rarity?: 'rare' | 'unique';
   /** In gold coins. Things without a price cannot be traded. */
   price?: number;
   /** Pieces that share one bag slot. One when absent. */

@@ -54,6 +54,6 @@ Intermediate villages and shrines do **not** count toward the 10 biome total.
   * *Santuario dell'Ultima Luce*, in front of the citadel.
 * **Villages (*Villaggi*):** Full safe zones containing:
   * **Inn (*Locanda*):** Restore HP/MP and set respawn point.
-  * **Merchant (*Mercante*):** Buy/sell equipment, consumables, and larger backpacks.
+  * **Merchant (*Mercante*):** Buy/sell equipment, consumables, and larger backpacks. He alone sells rare and unique goods.
   * **Crafting Shops (*Botteghe*):** Four artisans, each with one minigame: the **Alchemist** (*Alchimista*), the **Tanner** (*Conciatore di pelli*), the **Blacksmith** (*Fabbro*) and the **Magic Emporium** (*Emporio magico*).
   * **World Map Fast Travel:** Players can return to any discovered village, shrine, or previous biome at any time.

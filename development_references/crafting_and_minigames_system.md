@@ -75,15 +75,28 @@ All minigames must support **Pointer/Touch events** (`touchstart`, `touchmove`, 
 * **Difficulty by item tier:** the ring closes **slowly** for **minor** items (2 seconds), **fast** for **major** items (1.1 seconds) and **faster** for **epic** items (0.9 seconds, with more blows). The spots stay still and the rhythm is even in all tiers. The good distance between the two circles looks the same.
 
 ### 3.4 Enchanting (*Incantamento*)
+* **Shop:** the Magic Emporium (*Selvaggia dell'emporio*), for the Arcane / Clerical Tools.
 * **Action:** **Watch & Repeat**
 * **Mechanic:**
-  1. Player drops the materials onto the magic circle by dragging them, as in Alchemy.
-  2. Six runes stand around the circle. Some of them light up one after the other.
-  3. Player touches the runes in the same order. A right rune glows. A wrong one costs its points, the right one flashes, and the sequence goes on.
-  4. Each item takes three sequences, each one rune longer than the one before. The timer runs only while the player answers.
-* **Difficulty by item tier:** **minor** items start from 3 runes, shown slowly. **Major** items start from 4 runes, shown faster. For **epic** items the circle also **turns** slowly, so the runes must be told apart by shape and color, not by place.
-* **Score:** share of runes touched in the right order.
-* **Desktop / D-pad:** the directions move between the runes and confirm touches one. The mouse works like a finger.
+  1. Player drops the materials onto the magic circle by dragging them, as in Alchemy. The circle lights up as it fills.
+  2. *Comincia* starts the work. Leaving before it costs nothing, leaving later loses the materials.
+  3. Six runes stand around the circle: sun, water, leaf, moon, lightning and eye. Each has its own shape and color.
+  4. *Guarda bene...*: some runes light up one after the other. The same rune never lights up twice in a row, and touches do not count yet.
+  5. The player then touches the runes in the same order. A right rune glows. A wrong one shakes, the right one flashes, and the sequence goes on from there.
+  6. Each item takes **three sequences**, each one rune longer than the one before.
+* **Timer:** it runs only while the player answers, never while the runes are on show.
+* **Difficulty by item tier:**
+
+| Tier | Runes in the three sequences | Time for each rune | Circle | Time to answer |
+| :--- | :--- | ---: | :--- | ---: |
+| `minor` | 3, 4, 5 | 0.8 s | still | 20 s |
+| `major` | 4, 5, 6 | 0.55 s | still | 20 s |
+| `epic` | 4, 5, 6 | 0.5 s | turns while the player answers | 22 s |
+
+* **Epic items:** the runes keep moving, so the player must remember their shape and color, not their place.
+* **Score:** share of runes touched in the right order, out of all the runes of the three sequences. The quality tiers below apply.
+* **Dissolved (*L'incanto si è dissolto*):** with a score below 20%, for example when time runs out with almost no answer, the materials are lost.
+* **Desktop / D-pad:** the directions move to the nearest rune on that side and confirm touches it. The mouse works like a finger.
 
 ### 3.5 Quality Tiers
 Based on minigame score (0–100%):

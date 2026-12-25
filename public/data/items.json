@@ -73,5 +73,13 @@
   {"id": "hearth_ring", "name_key": "item.hearth_ring.name", "type": "accessory", "slot": "ring", "ac_bonus": 2, "spell_bonus": 1, "bonus": 1, "price": 200, "sprite": "hearth_ring"},
   {"id": "frost_pelt", "name_key": "item.frost_pelt.name", "type": "material", "stack": 10, "price": 8, "sprite": "frost_pelt"},
   {"id": "troll_hide", "name_key": "item.troll_hide.name", "type": "material", "stack": 10, "price": 12, "sprite": "troll_hide"},
-  {"id": "ember_core", "name_key": "item.ember_core.name", "type": "material", "stack": 10, "price": 12, "sprite": "ember_core"}
+  {"id": "ember_core", "name_key": "item.ember_core.name", "type": "material", "stack": 10, "price": 12, "sprite": "ember_core"},
+  {"id": "steel_helm", "name_key": "item.steel_helm.name", "type": "armor", "slot": "head", "ac_bonus": 2, "classes": ["warrior", "cleric"], "price": 60, "rarity": "rare", "sprite": "steel_helm"},
+  {"id": "seer_hood", "name_key": "item.seer_hood.name", "type": "armor", "slot": "head", "ac_bonus": 1, "spell_bonus": 1, "classes": ["wizard", "cleric"], "price": 90, "rarity": "rare", "sprite": "seer_hood"},
+  {"id": "elven_boots", "name_key": "item.elven_boots.name", "type": "armor", "slot": "boots", "ac_bonus": 1, "flee_bonus": 5, "classes": ["warrior", "wizard", "cleric"], "price": 70, "rarity": "rare", "sprite": "elven_boots"},
+  {"id": "silver_rapier", "name_key": "item.silver_rapier.name", "type": "weapon", "slot": "weapon", "ability": "dex", "damage_dice": "1d8", "damage_type": "radiant", "bonus": 1, "classes": ["warrior", "cleric"], "price": 50, "rarity": "rare", "sprite": "silver_rapier"},
+  {"id": "winter_fang", "name_key": "item.winter_fang.name", "type": "weapon", "slot": "weapon", "ability": "str", "damage_dice": "2d8", "damage_type": "ice", "bonus": 2, "classes": ["warrior"], "price": 350, "rarity": "unique", "sprite": "winter_fang"},
+  {"id": "moon_orb", "name_key": "item.moon_orb.name", "type": "focus", "slot": "weapon", "ability": "str", "damage_dice": "1d4", "damage_type": "ice", "ac_bonus": 1, "spell_bonus": 3, "classes": ["wizard"], "price": 350, "rarity": "unique", "sprite": "moon_orb"},
+  {"id": "dawn_reliquary", "name_key": "item.dawn_reliquary.name", "type": "focus", "slot": "weapon", "ability": "str", "damage_dice": "1d8", "damage_type": "radiant", "ac_bonus": 1, "spell_bonus": 3, "classes": ["cleric"], "price": 350, "rarity": "unique", "sprite": "dawn_reliquary"},
+  {"id": "fate_coin", "name_key": "item.fate_coin.name", "type": "accessory", "slot": "ring", "ac_bonus": 2, "flee_bonus": 3, "bonus": 1, "spell_bonus": 1, "price": 400, "rarity": "unique", "sprite": "fate_coin"}
 ]

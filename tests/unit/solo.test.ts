@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { payDeath, suits } from '../../src/core/inventory';
+import { buy, equip, payDeath, sell, suits, unequip } from '../../src/core/inventory';
+import { readSave, SAVE_VERSION, sessionText } from '../../src/core/save-file';
 import { completeBiome, createSession, currentMap, gearOf, resourceShare, respawn, travel, type Session } from '../../src/core/session';
 import { classKit, Combat, HEALTHY, monsterFighter, playerFighter } from '../../src/rules/combat';
 import { seededRng } from '../../src/rules/dice';
@@ -130,6 +131,17 @@ describe('the tribute to Death', () => {
     expect(s).toMatchObject({ equipment: worn, coins: 33, questItems: ['sunwood_emblem'] });
   });
 
+  it('picks single pieces, so a stack is thinned instead of lost whole', () => {
+    const left = Array.from({ length: 200 }, (_, seed) => {
+      const s = heroAt(seededRng(seed), 'warrior', 2);
+      s.inventory = { red_herb: 10, pure_water: 10 };
+      payDeath(s);
+      return s.inventory.red_herb ?? 0;
+    });
+    expect(new Set(left).size).toBeGreaterThan(4);
+    expect(left.reduce((a, b) => a + b, 0) / left.length).toBeCloseTo(4, 0);
+  });
+
   it('takes nothing from an empty bag, nor a single thing', () => {
     const s = createSession(data, seededRng(1));
     s.inventory = {};
@@ -179,15 +191,62 @@ describe('fading resources', () => {
     expect(currentMap(s, data).exits.length).toBe(2);
   });
 
-  it('start in the village with the first journey, and waking up there counts as a return', () => {
+  it('never touch the village, however often the hero comes back or falls', () => {
     const s = heroAt(seededRng(6), 'warrior', 1);
     const full = nodes(s);
+    expect(full).toBeGreaterThan(0);
+    for (let i = 0; i < 7; i++) {
+      travel(s, data, 'whispering_woods');
+      if (i % 2) respawn(s, data);
+      else travel(s, data, 'village_outskirts');
+      expect([s.position.biome, nodes(s), resourceShare(s)]).toEqual(['village_outskirts', full, 1]);
+    }
+  });
+
+  it('are kept in a saved game, and loading does not count as an entry', () => {
+    const s = heroAt(seededRng(6), 'warrior', 1);
     travel(s, data, 'whispering_woods');
-    travel(s, data, 'village_outskirts');
-    expect(nodes(s)).toBe(Math.round(full * 0.8));
+    s.questItems.push('sunwood_emblem');
+    completeBiome(s, data);
+    travel(s, data, 'dawn_shrine');
     travel(s, data, 'whispering_woods');
-    expect(monsters(s)).toBe(10);
-    respawn(s, data);
-    expect(nodes(s)).toBe(Math.round(full * 0.6));
+    const load = (state: object) => readSave(JSON.stringify({ session: state }), SAVE_VERSION, data)!.session;
+    const state = JSON.parse(sessionText(s));
+    expect([monsters(load(state)), resourceShare(load(state))]).toEqual([8, 0.8]);
+    // A game saved before the count existed starts it at the next entry.
+    const { returns: _, ...old } = state;
+    const loaded = load(old);
+    expect(resourceShare(loaded)).toBe(1);
+    travel(loaded, data, 'dawn_shrine');
+    travel(loaded, data, 'whispering_woods');
+    expect(monsters(loaded)).toBe(8);
+  });
+});
+
+describe('rare goods', () => {
+  const { stock } = Object.values(data.maps.oakhaven.npcs).find((n) => n.service === 'shop')!;
+  const rare = Object.values(data.items).filter((i) => i.rarity);
+
+  it('come only from the merchant, and have something for every class', () => {
+    const made = Object.values(data.recipes).map((r) => r.result_item_id);
+    const dropped = Object.values(data.monsters).flatMap((m) => m.loot_table.map((d) => d.item_id));
+    for (const i of rare) {
+      expect(stock, i.id).toContain(i.id);
+      expect([...made, ...dropped], i.id).not.toContain(i.id);
+    }
+    for (const cls of CLASSES) for (const rarity of ['rare', 'unique'])
+      expect(rare.filter((i) => i.rarity === rarity && suits(heroAt(seededRng(1), cls, 1), i)).length, `${cls} ${rarity}`).toBeGreaterThanOrEqual(2);
+  });
+
+  it('a unique piece is sold once, and comes back when the hero loses it', () => {
+    const s = heroAt(seededRng(1), 'warrior', 1);
+    const { fate_coin: coin, steel_helm: helm } = data.items;
+    s.coins = 5000;
+    expect([buy(s, data, helm), buy(s, data, helm), buy(s, data, coin), buy(s, data, coin)]).toEqual([null, null, null, 'owned']);
+    equip(s, data, coin);
+    expect(buy(s, data, coin)).toBe('owned');
+    unequip(s, data, 'ring');
+    sell(s, data, coin);
+    expect(buy(s, data, coin)).toBeNull();
   });
 });

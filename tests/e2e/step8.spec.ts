@@ -1,9 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { chooseClass, completeBiome, createSession, grantXp, travel } from '../../src/core/session';
-import { seededRng } from '../../src/rules/dice';
 import { bench, openBench, position, press, shot, stopTime, walkTo, watchProblems, world } from './helpers';
-import { data, fast } from './journey';
+import { fast } from './journey';
 
 watchProblems();
 
@@ -184,8 +182,7 @@ test('break a crate and pick flowers', async ({ page }, info) => {
   await page.waitForTimeout(300);
   expect(await position(page)).toEqual({ x: 9, y: 12 });
 
-  const flower = flowers()[0];
-  await walkTo(page, { x: flower.x, y: flower.y - 1 }, grid);
+  await walkTo(page, { x: 9, y: 21 }, grid);
   await press(page, 'down');
   await expect(page.locator('.notices')).toContainText('Erba rossa');
   await page.keyboard.press('i');
@@ -194,19 +191,6 @@ test('break a crate and pick flowers', async ({ page }, info) => {
   await dialog(page, 'Erba rossa').getByRole('button', { name: 'Butta tutto', exact: true }).click();
   await expect(dialog(page, 'Zaino')).not.toContainText('Erba rossa');
 });
-
-/** Red flowers left in the village that `?step=8&seed=3` opens. */
-function flowers(): { x: number; y: number }[] {
-  const s = createSession(data, seededRng(3));
-  grantXp(s, data, data.levels[1]);
-  chooseClass(s, data, 'warrior');
-  grantXp(s, data, data.levels[2] - s.xp);
-  travel(s, data, 'whispering_woods');
-  s.questItems.push('sunwood_emblem');
-  completeBiome(s, data);
-  for (const place of ['dawn_shrine', 'sunlit_meadows', 'village_outskirts']) travel(s, data, place);
-  return village.rows.flatMap((row, y) => [...row].flatMap((c, x) => (c === 'h' && !s.gathered.includes(`${x},${y}`) ? [{ x, y }] : [])));
-}
 
 /** Left edge of the camera, which follows the hero inside the map. */
 async function cameraX(page: Page): Promise<number> {

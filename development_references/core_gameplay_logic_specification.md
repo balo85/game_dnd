@@ -31,8 +31,13 @@ This document outlines the technical systems required to implement the browser-b
   * A biome is always full until the player carries its Key Quest Item out of it. Defeats and exits without the item change nothing.
   * After that, each new entry removes another **20%** of the original monsters and gathering nodes: 80%, 60%, 40%, 20%, then nothing from the fifth entry on. With 10 monsters and 20 nodes: 8 and 16, 6 and 12, 4 and 8, 2 and 4, 0 and 0.
   * On those entries the tall grass hides no monsters and no herbs, so the visible ones are all there is.
-  * In the starting village, which has no Key Quest Item, the count starts the first time the player leaves it with a class.
-  * The session keeps one counter per biome (`returns`). A defeat does not reset it, and waking up in the village counts as an entry there.
+  * **The starting village never empties.** It is the safe place the journey starts from, so its materials are all back at every entry, also after a defeat. The rule holds for every place without a Key Quest Item, shrines included.
+  * On arrival, a notice says how much is left (*Questo luogo si svuota: resta il 80% delle risorse*) or that the place is empty.
+  * The session keeps one counter per biome (`returns`): 0 when the player leaves with the Key Quest Item, plus 1 at every later entry. A defeat does not reset it.
+* **Fading and saved games:**
+  * The counter and the current map are part of the save. Loading a game opens the same map with the same monsters and materials, and does not count as an entry.
+  * Leaving a save and loading it again never refills a place.
+  * In a save made before the counter existed, completed places start from 0, so the next entry finds 80%.
 
 ---
 
@@ -89,10 +94,12 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
 * **Player Defeat (`HP <= 0`):**
   * The screen fades out with a brief defeat message.
   * A small static screen shows a drawing of **Death** (*la Morte*), who says that the player's hour has not come yet, but that the way back to the world has a price.
-  * **Tribute:** Death takes **60%** of the pieces in the bag, chosen at random and rounded down. Every piece counts, so 10 herbs are 10 pieces. The screen lists what was taken.
+  * **Tribute:** Death takes **60%** of the pieces in the bag, rounded down. The screen lists what was taken, and *Torna nel mondo* closes it.
+  * **Single pieces at random:** each piece is drawn on its own, whatever its slot or stack. A stack is usually thinned, not lost whole: 10 herbs can become 6. With 14 herbs, 5 potions and 1 dagger, Death takes 12 of the 20 pieces. With a single piece in the bag, it takes nothing.
   * Worn gear always stays, at 100%. Coins and Key Quest Items are not in the bag, so they stay too.
   * Player is transported back to the **Inn/Shrine** of the last visited safe hub (`player.last_safe_hub`).
   * Player HP and spell slots are restored to 100%.
+  * The arrival in the safe hub triggers the auto-save, when it is on. The saved game then already includes the tribute.
   * No permanent loss of character progression (worn gear, level and XP remain intact).
 
 ---
@@ -103,9 +110,12 @@ Accessible anytime from the mobile HUD menu:
 * **Inventory (*Inventario*):**
   * **Slot Limit:** Starts with a fixed base capacity of **16 slots**. Worn gear does not count.
   * **Stacks:** Materials (herbs, hides, water, ore) and consumables share a slot in groups of **10**. 14 red herbs take 2 slots. Weapons, armor and backpacks take one slot each.
+  * **Quality:** Flawed, standard and masterwork pieces of the same item are separate stacks.
+  * **Full Bag:** Loot that does not fit is left behind, and a purchase or a recipe that does not fit is refused. Taking off a backpack is refused if the rest would not fit.
   * **Backpacks (*Zaini*):** Player can equip **max 1 backpack** at a time. Different backpack tiers expand total inventory slots (e.g., *Small Pouch*: +6, *Adventurer's Pack*: +12, *Bag of Holding*: +24).
   * **Equipment Slots:** Weapon, Head, Chest, Boots, Ring, Backpack.
-  * **Class Limits:** A class can wear only the weapons and armor it is trained for, see `classes_and_monsters_specification.md`. The bag, the merchant and the crafting shops say who can use each item.
+  * **Class Limits:** A class can wear only the weapons and armor it is trained for, see `classes_and_monsters_specification.md`. The bag, the merchant and the crafting shops say who can use each item. Unsuitable gear can still be carried, bought, made and sold, as a way to earn money.
+  * **Loading an Older Save:** Worn gear that the class can no longer use moves to the bag, and the weapon goes back to the starting one of the class.
 * **Ability Tree (*Albero delle Capacità*):** Visualizes unlocked and upcoming class powers with descriptions and level requirements.
 
 ---

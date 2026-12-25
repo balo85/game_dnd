@@ -29,11 +29,13 @@ export function itemFacts(item: ItemDef): string {
     const { ac, to_hit: hit, turns } = item.buff;
     return t('ui.item.buff', { facts: [...(ac ? [t('ui.item.ac_bonus', { bonus: signedMod(ac) })] : []), ...(hit ? [t('ui.item.to_hit', { bonus: signedMod(hit) })] : [])].join(', '), turns });
   }
-  if (item.damage_dice && item.spell_bonus !== undefined) return t('ui.item.focus', { dice: item.damage_dice!, bonus: signedMod(item.spell_bonus) });
-  const extras = item.damage_dice ? [] : ([['ac_bonus', 'ui.item.ac_bonus'], ['spell_bonus', 'ui.item.spell_bonus'], ['bonus', 'ui.item.attack_bonus']] as const)
+  if (item.damage_dice && item.spell_bonus !== undefined) {
+    const facts = t('ui.item.focus', { dice: item.damage_dice, bonus: signedMod(item.spell_bonus) });
+    return item.ac_bonus ? `${facts}, ${t('ui.item.ac_bonus', { bonus: signedMod(item.ac_bonus) })}` : facts;
+  }
+  const extras = item.damage_dice ? [] : ([['ac_bonus', 'ui.item.ac_bonus'], ['spell_bonus', 'ui.item.spell_bonus'], ['bonus', 'ui.item.attack_bonus'], ['flee_bonus', 'ui.item.flee']] as const)
     .flatMap(([field, key]) => (item[field] === undefined ? [] : [t(key, { bonus: signedMod(item[field]) })]));
   if (extras.length) return extras.join(', ');
-  if (item.flee_bonus !== undefined) return t('ui.item.flee', { bonus: signedMod(item.flee_bonus) });
   if (item.damage_dice) {
     const facts = t('ui.item.damage', { dice: item.damage_dice, ability: t(`stat.${item.ability ?? 'str'}`) });
     return item.bonus ? t('ui.item.bonus', { facts, bonus: signedMod(item.bonus) }) : facts;

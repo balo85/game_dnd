@@ -61,7 +61,8 @@ This document defines the mandatory implementation sequence for building the gam
 * Tune every fight for a lone hero, with the SRD 5.2.1 XP budget for one character (`classes_and_monsters_specification.md`).
 * Limit weapons and armor by class, and show who can use each item in the shops (`classes_and_monsters_specification.md`).
 * Split crafting into four shops with eight recipes each and add the Arcane / Clerical Tools minigame (`crafting_and_minigames_system.md`).
-* Give the bag 16 slots, add Death and its tribute, and fade the resources of completed biomes (`core_gameplay_logic_specification.md`).
+* Give the bag 16 slots, add Death and its tribute, and fade the resources of completed biomes, never of the village (`core_gameplay_logic_specification.md`).
+* Add rare and unique goods that only the merchant sells (`classes_and_monsters_specification.md`).
 
 ### Step 11: Release Environment & Auth (Sign-In / Sign-Up)
 * Define and configure the browser/mobile release environment (build pipeline, PWA manifest, hosting, error handling).

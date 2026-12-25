@@ -168,10 +168,8 @@ const FADING = 0.2;
 /** Share of monsters and gathering nodes left in the current place, from 1 to 0. */
 export const resourceShare = (s: Session): number => Math.max(0, 1 - FADING * (s.returns[s.position.biome] ?? 0));
 
-/** Whether the hero has nothing left to do in a place: its key item is found or, in the village, a class is chosen. */
-function finished(s: Session, biome: BiomeDef): boolean {
-  return biome.quest_item ? s.questItems.includes(biome.quest_item) : hasClass(s);
-}
+/** Whether the hero has found the key item of a place. Safe places have none, so they are never finished and never fade. */
+const finished = (s: Session, biome: BiomeDef): boolean => biome.quest_item !== undefined && s.questItems.includes(biome.quest_item);
 
 /** Takes monsters and gathering nodes away from a place the hero keeps coming back to. */
 function thinOut(s: Session, data: GameData): void {
@@ -251,12 +249,11 @@ export function grantXp(s: Session, data: GameData, amount: number): boolean {
   return true;
 }
 
-/** Brings a defeated hero back to the last safe place, with full HP. It counts as an entry in that place. */
+/** Brings a defeated hero back to the last safe place, with full HP. */
 export function respawn(s: Session, data: GameData): void {
   s.hp = maxHp(s, data);
   healPet(s, data);
   s.position = { ...s.lastSafeHub };
-  if (s.returns[s.position.biome] !== undefined) s.returns[s.position.biome]++;
   s.generated = null;
   s.gathered = [];
   s.spentPowers = [];

@@ -1,5 +1,7 @@
+import type { Slot } from '../rules/data';
 import type { Rng } from '../rules/dice';
 import { GridMap } from '../rules/world';
+import { suits } from './inventory';
 import { createSession, currentMap, maxHp, type GameData, type Position, type Session } from './session';
 import type { Settings } from './settings';
 
@@ -33,6 +35,13 @@ export function readSave(text: string, version: number, data: GameData, rng: Rng
     if (!data.classes[s.classId] || !data.biomes[s.position.biome] || !data.biomes[s.lastSafeHub.biome]?.map || data.levels[s.level] === undefined) return null;
     s.inventory = Object.fromEntries(Object.entries(s.inventory).filter(([id]) => data.items[id]));
     s.equipment = Object.fromEntries(Object.entries(s.equipment).filter(([, id]) => data.items[id])) as Session['equipment'];
+    // Each class has its own gear: what does not suit the hero goes from the body to the bag.
+    for (const [slot, id] of Object.entries(s.equipment) as [Slot, string][]) if (!suits(s, data.items[id])) {
+      delete s.equipment[slot];
+      s.inventory[id] = (s.inventory[id] ?? 0) + 1;
+    }
+    // Completed places without a count start to fade at the next entry.
+    s.returns = { ...Object.fromEntries(s.completedBiomes.map((id) => [id, 0])), ...s.returns };
     s.equipment.weapon ??= data.classes[s.classId].equipment.weapon;
     if (s.pet && !data.monsters[s.pet.monster]) s.pet = null;
     s.hp = Math.min(Math.max(1, s.hp), maxHp(s, data));

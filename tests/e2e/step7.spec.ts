@@ -40,6 +40,11 @@ test('buy, wear, drink and sell', async ({ page }, info) => {
   await expect(shop(page).getByRole('button', { name: /Veste da apprendista/ })).toHaveClass(/dim/);
   await expect(shop(page).getByRole('button', { name: /Pugnale/ })).toContainText('Usabile da: tutte le classi');
 
+  await shop(page).getByRole('button', { name: /Moneta del Fato/ }).scrollIntoViewIfNeeded();
+  await expect(shop(page)).toContainText('Merce rara, solo da Ottavio');
+  await expect(shop(page).getByRole('button', { name: /Moneta del Fato/ })).toContainText('Pezzo unico');
+  await shot(page, info, 'rare');
+
   // The keyboard and the D-pad go through the same list.
   await shop(page).getByRole('button', { name: 'Vendi' }).click();
   await page.keyboard.press('ArrowDown');
@@ -78,6 +83,17 @@ test('buy, wear, drink and sell', async ({ page }, info) => {
   await shot(page, info, 'pause');
   await page.getByRole('button', { name: 'Scheda' }).click();
   await expect(dialog(page, 'Scheda del personaggio')).toContainText('CA 17');
+});
+
+test('a unique piece can be bought once', async ({ page }) => {
+  await arrive(page, '&coins=900');
+  await page.keyboard.press('Enter');
+  const coin = shop(page).getByRole('button', { name: /Moneta del Fato/ });
+  await coin.click();
+  await confirm(page, 'Moneta del Fato', 'Compra');
+  await expect(coin).toContainText('Tuo');
+  await coin.click();
+  await expect(page.getByRole('status').last()).toHaveText("È un pezzo unico, e ce l'hai già");
 });
 
 test('sleep at the inn', async ({ page }, info) => {

@@ -342,6 +342,8 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 @keyframes blow { 25% { transform: rotate(-6deg); } }
 [data-state='poor'] .work-hint { color: #ff8a78; }
 
+.btn-item small.rarity { color: #8fd0ff; }
+.btn-item small.rarity.unique { color: var(--gold); }
 .btn-item small.users { color: #a8f070; }
 .btn-item small.users.unsuited { color: #ff8a78; }
 .page .gate { color: var(--gold); }

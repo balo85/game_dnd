@@ -74,7 +74,25 @@ Following the SRD, each class can use only some weapons and armor. `items.json` 
 | **Light and medium armor** | yes | no | yes |
 | **Heavy armor** (chain mail, splint, plate) | yes | no | no |
 
-The merchant and the four crafting shops show *Usabile da* with the classes of each item, and dim what the hero cannot use. It can still be bought or made, for example to sell it.
+The merchant and the four crafting shops show *Usabile da* with the classes of each item, and dim what the hero cannot use. It can still be bought or made, as a way to earn money.
+
+### 2.5 Rare and Unique Goods
+Some goods come **only from the merchant**: no recipe makes them and no monster drops them. In `items.json` they have `rarity`, and the shop lists them last, under *Merce rara, solo da Ottavio*.
+
+| Item | `rarity` | Effect | Classes | Price |
+| :--- | :--- | :--- | :--- | ---: |
+| *Elmo d'acciaio* | `rare` | AC +2 | Warrior, Cleric | 60 |
+| *Cappuccio del veggente* | `rare` | AC +1, spells +1 | Wizard, Cleric | 90 |
+| *Stivali elfici* | `rare` | AC +1, +5 to flee | all | 70 |
+| *Stocco d'argento* | `rare` | 1d8 radiant with Dexterity, +1 | Warrior, Cleric | 50 |
+| *Zanna d'Inverno* | `unique` | 2d8 ice, +2 | Warrior | 350 |
+| *Sfera della Luna* | `unique` | spells +3, AC +1 | Wizard | 350 |
+| *Reliquiario dell'Alba* | `unique` | 1d8 radiant, spells +3, AC +1 | Cleric | 350 |
+| *Moneta del Fato* | `unique` | AC +2, attacks +1, spells +1, +3 to flee | all | 400 |
+
+* **Rare** goods can be bought any number of times.
+* **Unique** goods exist in one piece. While the hero owns one, worn or in the bag, the merchant shows *Tuo* and does not sell another. If it is sold, thrown away or taken by Death, it goes back to the merchant at full price.
+* The *Stivali di cuoio*, the *Zaino da avventuriero* and the *Borsa conservante* are also sold only by the merchant, as ordinary goods.
 
 ---
 
