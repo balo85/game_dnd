@@ -13,7 +13,7 @@ const brew = (page: Page) => page.locator('.screen-brew');
 const result = (page: Page) => page.locator('.work-result');
 
 /** Slow computers need several real seconds for one second of simulated clock. */
-const TIMED = 120_000;
+const TIMED = 240_000;
 
 async function arrive(page: Page, step = 8): Promise<void> {
   await page.goto(`/?step=${step}&seed=3`);

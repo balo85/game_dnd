@@ -36,8 +36,6 @@ test('guest plays the prologue to the end', async ({ page }, info) => {
     seen.push(text);
     await confirm();
     await expect(page.locator('.story-box.complete')).toBeVisible();
-    await page.waitForTimeout(850);
-    await shot(page, info, `1${String(i).padStart(2, '0')}-slide`);
     await confirm();
     if (i < 10) await expect.poll(() => storyText(page)).not.toBe(text);
   }
