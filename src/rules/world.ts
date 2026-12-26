@@ -43,6 +43,15 @@ export class GridMap {
     return this.def.examine.find((e) => within(e, x, y))?.text_key;
   }
 
+  placeAt(x: number, y: number): 'trophies' | 'graves' | undefined {
+    return this.def.places?.find((p) => within(p, x, y))?.opens;
+  }
+
+  /** Tiles of the village where gravestones stand, in reading order. */
+  get plots(): { x: number; y: number }[] {
+    return (this.def.places ?? []).filter((p) => p.opens === 'graves').flatMap((p) => Array.from({ length: p.w * p.h }, (_, i) => ({ x: p.x + (i % p.w), y: p.y + Math.floor(i / p.w) })));
+  }
+
   restsAt(x: number, y: number): boolean {
     return this.def.rest !== undefined && within(this.def.rest, x, y);
   }

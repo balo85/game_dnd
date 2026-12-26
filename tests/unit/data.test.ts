@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { AbilityDef, BiomeDef, ItemDef, MapDef } from '../../src/rules/data';
 import { RUNES } from '../../src/rules/minigames';
 import type { AssetManifest, StoryData } from '../../src/core/context';
+import { EPITAPHS, PET_NAMES } from '../../src/core/memorial';
 import { PROBLEMS } from '../../src/core/cloud';
 import { PRIVACY_PARTS } from '../../src/ui/account';
 
@@ -80,6 +81,8 @@ describe('game data', () => {
     for (const side of ['player', 'enemy']) used.add(`combat.initiative.${side}`);
     for (const mode of ['in', 'up']) for (const part of ['title', 'send', 'other']) used.add(`ui.sign_${mode}.${part}`);
     for (const part of PRIVACY_PARTS) for (const p of ['title', 'text']) used.add(`ui.privacy.${part}.${p}`);
+    for (let n = 1; n <= PET_NAMES; n++) used.add(`ui.graves.name.${n}`);
+    for (let n = 1; n <= EPITAPHS; n++) used.add(`ui.graves.epitaph.${n}`);
     for (const mode of ['save', 'load']) used.add(`ui.saves.${mode}_title`);
     for (const code of PROBLEMS) used.add(`error.cloud.${code}`);
     for (const k of textKeys([tables, maps, extra])) used.add(k);

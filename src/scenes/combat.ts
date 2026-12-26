@@ -1,5 +1,6 @@
 import { t } from '../core/i18n';
 import { COIN, collect, payDeath } from '../core/inventory';
+import { bury, meet } from '../core/memorial';
 import { adopt, biomeNow, completeBiome, currentSession, gearOf, grantXp, hasClass, maxHp, nextLevelXp, petFighter, respawn, travel, type Session } from '../core/session';
 import { classKit, Combat, healed, HEALTHY, monsterFighter, playerFighter, RESISTANCE_MULTIPLIER, type CombatEvent, type Fighter, type Side } from '../rules/combat';
 import { rollLoot, type Drop } from '../rules/crafting';
@@ -50,7 +51,7 @@ export class CombatScene extends BackdropScene {
     this.cls = data.classes[this.session.classId];
     this.monster = data.monsters[this.request.monster];
     const biome = biomeNow(this.session, data);
-    if (!this.session.unlockedBestiary.includes(this.monster.id)) this.session.unlockedBestiary.push(this.monster.id);
+    meet(this.session, this.monster);
 
     this.add.image(0, 0, biome.battle_background!).setOrigin(0);
     this.emitter(biome.particles).setFrequency(140);
@@ -247,11 +248,11 @@ export class CombatScene extends BackdropScene {
     if (def.text_key) await this.screen.prompt(t(def.text_key));
   }
 
-  /** A fallen pet never comes back. */
+  /** A fallen pet never comes back. The village remembers it. */
   private async losePet(): Promise<void> {
     this.ctx.audio.playSfx('defeat');
     this.tweens.add({ targets: this.sprites.pet, y: STAND.pet.y + 60, alpha: 0, duration: 600, ease: 'Quad.in' });
-    this.session.pet = null;
+    bury(this.session, this.monster.id);
     await this.screen.prompt(t('combat.pet_lost', { name: this.nameOf('pet') }));
     this.screen.dropPet();
   }

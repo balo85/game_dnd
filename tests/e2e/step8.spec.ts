@@ -172,7 +172,7 @@ test('break a crate and pick flowers', async ({ page }, info) => {
   expect(hero).toEqual({ x: 10, y: 12 });
   const unit = stage.width / 360;
   const at = { x: stage.x + (10 * 32 - 32 + 16 - await cameraX(page)) * unit, y: stage.y + stage.height / 2 };
-  for (let i = 0; i < 4 && !(await page.locator('.notices p').count()); i++) {
+  for (let i = 0; i < 4 && !(await page.locator('.notices p', { hasText: 'Legno' }).count()); i++) {
     await page.mouse.click(at.x, at.y);
     await page.waitForTimeout(120);
   }

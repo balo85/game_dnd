@@ -116,7 +116,8 @@ export function house(dst, amb, { x, base, w, h, roof, rh, seed, gable = false, 
   dst.blit(img, x - ox, base - by);
 }
 
-export function temple(dst, amb, x, base, burnt) {
+/** `burnt` breaks the bell tower, `portal` leaves the doors open on the violet light. */
+export function temple(dst, amb, x, base, burnt, portal = burnt) {
   const img = new Img(150, 190);
   const em = [];
   const st = (t, px, py) => ramp(STONE, t + (noise(px / 4, py / 3, 3) - 0.5) * 0.25, px, py, 0.6);
@@ -137,7 +138,7 @@ export function temple(dst, amb, x, base, burnt) {
     img.rect(cx - 2, 113, 15, 4, STONE[4]); img.rect(cx - 2, 168, 15, 4, STONE[3]);
   }
   img.rect(62, 128, 26, 46, WOOD[0]); img.fill(img.mask().ell(75, 129, 13, 9), WOOD[0]);
-  if (burnt) em.push(() => { img.rect(65, 128, 20, 46, (px, py) => ramp(pal('1a0c2c 3a1458 7a2a9a'), (py - 128) / 60 + noise(px / 4, py / 4) * 0.4, px, py)); });
+  if (portal) em.push(() => { img.rect(65, 128, 20, 46, (px, py) => ramp(pal('1a0c2c 3a1458 7a2a9a'), (py - 128) / 60 + noise(px / 4, py / 4) * 0.4, px, py)); });
   else {
     img.rect(64, 126, 22, 48, (px) => (px === 74 || px === 75 ? WOOD[0] : (px % 5 === 0 ? WOOD[1] : WOOD[2])));
     img.rect(71, 150, 2, 3, LIT[2]); img.rect(77, 150, 2, 3, LIT[2]);

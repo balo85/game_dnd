@@ -1,3 +1,4 @@
+import { bury, meet, relics } from './memorial';
 import { adopt, chooseClass, completeBiome, currentMap, grantXp, startSession, travel, type GameData, type Session } from './session';
 
 /** Development shortcuts in the page address. Production builds ignore them. */
@@ -18,7 +19,8 @@ export function readShortcuts(): URLSearchParams {
  *   9  Village, with every tier open and materials for one artisan: `&trade=alchemy|tailoring|forging|enchanting`.
  *  10  Mire of Sighs. Add `&place=ID` for any later place of the world map.
  * From step 3 on, `&level=N` starts a hero with a class at that level.
- * `&hp=N` starts it wounded, `&coins=N` sets the purse, `&pet=ID` gives a tamed monster.
+ * In the village, `&done=N` completes the first N biomes and `&graves=N` buries as many pets.
+ * `&met=ID` opens a page of the bestiary, `&hp=N` starts it wounded, `&coins=N` sets the purse, `&pet=ID` gives a tamed monster.
  */
 export function openingScene(data: GameData): 'title' | 'overworld' {
   const params = readShortcuts();
@@ -39,6 +41,8 @@ export function openingScene(data: GameData): 'title' | 'overworld' {
       const level = Number(params.get('level') ?? (step === 10 ? levelFor(data, place) : step >= 6 ? 2 : 1));
       if (data.levels[level] > session.xp) grantXp(session, data, data.levels[level] - session.xp);
     }
+    const met = data.monsters[params.get('met') ?? ''];
+    if (met) meet(session, met);
     const hp = Number(params.get('hp'));
     if (hp > 0) session.hp = Math.min(hp, session.hp);
     if (step >= 4) travel(session, data, 'whispering_woods');
@@ -59,6 +63,14 @@ export function openingScene(data: GameData): 'title' | 'overworld' {
       const merchant = currentMap(session, data).npcs.find((n) => n.service === 'shop')!;
       Object.assign(session.position, { x: merchant.x, y: merchant.y + 1, facing: 'up' });
       session.coins = 60;
+      for (const { biome, item } of relics(data).slice(0, Number(params.get('done')))) {
+        if (!session.completedBiomes.includes(biome)) session.completedBiomes.push(biome);
+        if (!session.questItems.includes(item.id)) session.questItems.push(item.id);
+      }
+      for (let n = Number(params.get('graves')); n > 0; n--) {
+        adopt(session, data, 'wolf', 1);
+        bury(session, 'goblin_scavenger');
+      }
     }
     if (step === 8 || step === 9) {
       const trade = params.get('trade') ?? 'alchemy';

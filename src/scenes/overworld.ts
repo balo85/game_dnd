@@ -1,6 +1,7 @@
 import type { Direction } from '../core/input';
 import { collect } from '../core/inventory';
-import { biomeNow, chooseClass, completeBiome, currentMap, currentSession, exitLocked, gameCompleted, hasClass, neighbour, resourceShare, rest, travel, type Session } from '../core/session';
+import type { Grave } from '../core/memorial';
+import { biomeNow, chooseClass, completeBiome, currentMap, currentSession, exitLocked, gameCompleted, hasClass, neighbour, newRepairs, resourceShare, rest, travel, type Session } from '../core/session';
 import type { BiomeDef, ExitDef, Line, MapDef, NpcDef } from '../rules/data';
 import { hitsToBreak, rollLoot, type Drop } from '../rules/crafting';
 import { abilityModifier } from '../rules/dice';
@@ -8,6 +9,8 @@ import { GridMap, rollGrassEncounter, STEP } from '../rules/world';
 import { ShopScreen } from '../ui/bag';
 import { CraftScreen } from '../ui/craft';
 import { itemCount } from '../ui/item';
+import { GravesScreen } from '../ui/graves';
+import { TrophiesScreen } from '../ui/trophies';
 import { ClassSelectScreen } from '../ui/class-select';
 import { t } from '../core/i18n';
 import { DialogScreen } from '../ui/menu';
@@ -45,6 +48,8 @@ export class OverworldScene extends GameScene {
   private grace = GRACE_STEPS;
   private clock = 0;
   private treasure: Phaser.GameObjects.Container | null = null;
+  /** Gravestones on the map, by "x,y". */
+  private stones = new Map<string, Grave>();
   /** Pictures of the gathering nodes, by "x,y". */
   private nodes = new Map<string, Phaser.GameObjects.Image[]>();
   /** Blows already given to a node, by "x,y". */
@@ -68,6 +73,7 @@ export class OverworldScene extends GameScene {
     this.clock = 0;
     this.nodes.clear();
     this.blows.clear();
+    this.stones.clear();
 
     this.drawMap();
     this.spawnHero();
@@ -125,6 +131,9 @@ export class OverworldScene extends GameScene {
     const left = Math.round(resourceShare(s) * 100);
     if (this.arriving && left < 100) this.hud.notify(t(left ? 'world.fading' : 'world.empty', { percent: left }));
     this.arriving = false;
+    const works = newRepairs(s, this.map.def);
+    // A notice is one line, so several works are only counted.
+    if (works.length) this.hud.notify(works.length > 1 ? t('world.repaired_many', { count: works.length }) : t('world.repaired', { work: t(works[0]) }));
     if (!s.introSeen) {
       s.introSeen = true;
       this.ctx.ui.push(new MessageScreen(this.ctx, ['world.intro.1', 'world.intro.2', 'world.intro.3'].map((text_key) => ({ text_key })), () => this.greet()));
@@ -372,6 +381,11 @@ export class OverworldScene extends GameScene {
       this.askToRest();
       return;
     }
+    const place = this.map.placeAt(x + dx, y + dy);
+    if (place) {
+      this.ctx.ui.push(place === 'graves' ? new GravesScreen(this.ctx, this.session, this.stones.get(`${x + dx},${y + dy}`)) : new TrophiesScreen(this.ctx, this.session));
+      return;
+    }
     // Only solid things have a description: an open gate has none.
     const text_key = this.map.blocked(x + dx, y + dy) ? this.map.examineAt(x + dx, y + dy) : undefined;
     if (text_key) this.ctx.ui.push(new MessageScreen(this.ctx, [{ text_key }]));
@@ -511,6 +525,18 @@ export class OverworldScene extends GameScene {
     return this.add.container(at.x, at.y, [glow, icon]).setDepth(ENTITY_DEPTH + at.y - 1);
   }
 
+  /** The newest graves get a stone. The other plots keep their flowers. */
+  private drawGraves(): void {
+    const { plots, def: { tile_size: size } } = this.map;
+    const graves = this.session.graves.slice(-plots.length);
+    plots.forEach(({ x, y }, i) => {
+      const grave = graves[i];
+      if (grave) this.stones.set(`${x},${y}`, grave);
+      const key = grave ? ['graveyard_tombstone', 'graveyard_cross'][(grave.name + grave.epitaph) % 2] : 'grave_plot';
+      this.add.image((x + 0.5) * size, (y + 1) * size, key).setOrigin(0.5, 1).setDepth(grave ? ENTITY_DEPTH + (y + 1) * size - 4 : 2);
+    });
+  }
+
   private drawMap(): void {
     const { map } = this;
     const { tile_size: size, objects } = map.def;
@@ -542,6 +568,7 @@ export class OverworldScene extends GameScene {
       const glow = this.add.image((x + w / 2) * size, (y - 1) * size, 'glow_warm').setBlendMode('ADD').setAlpha(0.5).setDepth(ENTITY_DEPTH + y * size);
       if (!this.calm) this.tweens.add({ targets: glow, alpha: 0.25, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     }
+    this.drawGraves();
     for (const o of objects) {
       const s = this.add.sprite(o.x * size, o.y * size, o.key).setOrigin(0.5, 1).setDepth(ENTITY_DEPTH + o.y * size - 4);
       // Flames sit on roofs, in front of the building below them.

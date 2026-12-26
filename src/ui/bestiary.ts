@@ -1,7 +1,9 @@
 import type { GameContext } from '../core/context';
 import { t } from '../core/i18n';
+import { metAt } from '../core/memorial';
 import { knownWeaknesses, type Session } from '../core/session';
 import type { MonsterDef } from '../rules/data';
+import { CardScreen } from './card';
 import { h } from './dom';
 import { fact, PageScreen } from './page';
 
@@ -43,9 +45,13 @@ class MonsterScreen extends PageScreen {
       h('div', 'plate-line', {}, h('span', '', {}, t(`monster_type.${m.type}`)), h('span', '', {}, t('ui.hud.max_hp', { max: m.stats.hp })), h('span', '', {}, t('ui.hud.ac', { ac: m.stats.ac }))))));
     this.body.append(
       fact('ui.bestiary.weaknesses', weaknesses.join(', ')),
+      fact('ui.bestiary.met', t(ctx.data.biomes[metAt(session, m)].name_key)),
       fact('ui.bestiary.habitat', t(m.bestiary.habitat_key)),
       fact('ui.bestiary.social', t(m.bestiary.social_key)),
       h('blockquote', '', {}, h('b', '', {}, t('ui.bestiary.note')), h('p', '', {}, t(m.bestiary.monk_note_key))));
-    this.rows = [[this.back]];
+    const share = this.button('ui.card.open', () => ctx.ui.push(new CardScreen(ctx, session, m)));
+    this.panel.insertBefore(share, this.back);
+    this.rows = [[share], [this.back]];
+    this.focused = this.back;
   }
 }

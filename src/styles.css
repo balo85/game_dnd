@@ -145,6 +145,17 @@ canvas { display: block; width: 100% !important; height: 100% !important; }
 .monster-grid .btn { flex-direction: column; justify-content: flex-start; gap: calc(var(--u) * 2); padding: calc(var(--u) * 5) calc(var(--u) * 3); font-size: calc(var(--u) * 17); line-height: 1; }
 .monster-grid .btn:focus::before { content: none; }
 .monster.unknown { display: grid; place-items: center; font-size: calc(var(--u) * 44); color: #6a628c; }
+.relic { flex: none; width: calc(var(--u) * 48); height: calc(var(--u) * 48); object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 calc(var(--u) * 4) #ffc05090); }
+.relic.blurred { filter: blur(calc(var(--u) * 4)) grayscale(0.8) brightness(0.8); }
+.trophies .btn-locked { overflow: hidden; }
+.grave { display: flex; gap: calc(var(--u) * 6); align-items: flex-start; margin: calc(var(--u) * 3); padding: calc(var(--u) * 7); background: #8e93a4; color: #1c1e2a; border: calc(var(--u) * 2) solid #4c5064; border-radius: calc(var(--u) * 18) calc(var(--u) * 18) 0 0; }
+.grave > div { min-width: 0; }
+.grave .monster { filter: grayscale(1) contrast(0.9); }
+.page .grave h3 { margin: 0; color: #1c1e2a; }
+.grave p { overflow-wrap: anywhere; }
+.grave .signed { display: block; text-align: right; }
+.card-page .page-body { display: grid; place-items: center; overflow: hidden; }
+.card { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
 .page blockquote { margin: 0; padding: calc(var(--u) * 6) calc(var(--u) * 8) calc(var(--u) * 2); background: #e8d8b4; color: #3a2214; }
 .page blockquote b { color: #8a2a2c; }
 .world-map { position: relative; width: 93%; margin: 0 auto; aspect-ratio: 320 / 200; }

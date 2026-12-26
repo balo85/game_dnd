@@ -121,8 +121,8 @@ To maintain crisp full-color pixel art across mobile and desktop screens without
 ## 5. Data Configuration Standards (JSON)
 All game configuration must be decoupled from logic:
 * **`classes.json`:** Base stats, hit die, starting equipment IDs, tamable monster types, and level-up ability trees.
-* **`monsters.json`:** Stats, attacks, weaknesses, loot tables, sprite path, and bestiary i18n keys.
-* **`items.json`:** Equipment slot (`weapon`, `head`, `chest`, `boots`, `ring`, `backpack`), stat modifiers, consumables, crafting materials, and quest items. `classes` lists who can use a weapon or a piece of armor, and it is mandatory on both. `rarity` (`rare`, `unique`) marks goods that only the merchant sells.
+* **`monsters.json`:** Stats, attacks, weaknesses, loot tables, sprite path, and bestiary i18n keys. `foe_key` is the name with its article, for use inside a sentence.
+* **`items.json`:** Equipment slot (`weapon`, `head`, `chest`, `boots`, `ring`, `backpack`), stat modifiers, consumables, crafting materials, and quest items. `classes` lists who can use a weapon or a piece of armor, and it is mandatory on both. `rarity` (`rare`, `unique`) marks goods that only the merchant sells. `trophy` holds the story and the monk's note of a Key Quest Item.
 * **`recipes.json`:** Required materials, crafting minigame type, tier (`minor`, `major`, `epic`), difficulty, and output item ID.
 * **`biomes.json`:** Definitions for all **10 biomes** (map size, tile probabilities, monster spawn pool, quest item ID, safe hub ID, **BGM track path**, and `unlocks_tier` for the recipes it opens once completed).
 

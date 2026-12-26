@@ -34,8 +34,8 @@ export function needsUpdate(text: string, version: number, data: GameData): bool
     const { items, biomes, monsters, classes } = data;
     const known = (table: object, ids: (string | undefined)[]): boolean => ids.every((id) => id === undefined || id in table);
     return !(known(items, [...Object.keys(s.inventory ?? {}), ...Object.values(s.equipment ?? {}), ...(s.questItems ?? [])])
-      && known(biomes, [s.position?.biome, s.lastSafeHub?.biome, ...(s.visited ?? []), ...(s.knownPlaces ?? [])])
-      && known(monsters, [s.pet?.monster, ...(s.unlockedBestiary ?? [])]) && known(classes, [s.classId]) && data.levels[s.level ?? 0] !== undefined);
+      && known(biomes, [s.position?.biome, s.lastSafeHub?.biome, ...(s.visited ?? []), ...(s.knownPlaces ?? []), ...(s.graves ?? []).map((g) => g.biome)])
+      && known(monsters, [s.pet?.monster, ...(s.graves ?? []).flatMap((g) => [g.monster, g.foe]), ...(s.unlockedBestiary ?? [])]) && known(classes, [s.classId]) && data.levels[s.level ?? 0] !== undefined);
   } catch {
     return false;
   }
@@ -63,6 +63,7 @@ export function readSave(text: string, version: number, data: GameData, rng: Rng
     s.returns = { ...Object.fromEntries(s.completedBiomes.map((id) => [id, 0])), ...s.returns };
     s.equipment.weapon ??= data.classes[s.classId].equipment.weapon;
     if (s.pet && !data.monsters[s.pet.monster]) s.pet = null;
+    s.graves = s.graves.filter((g) => data.monsters[g.monster] && data.monsters[g.foe] && data.biomes[g.biome]);
     s.hp = Math.min(Math.max(1, s.hp), maxHp(s, data));
     if (!stands(s, data)) {
       s.position = { ...s.lastSafeHub } satisfies Position;

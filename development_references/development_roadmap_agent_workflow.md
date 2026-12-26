@@ -78,5 +78,10 @@ This document defines the mandatory implementation sequence for building the gam
 * Make the game installable and playable offline, with updates that wait for the player (`release_hosting_and_auth_analysis.md`).
 * Save on the device first and align with the account later. Guests can save too, and move their games to an account (`core_gameplay_logic_specification.md`, section 1).
 
+### Village Life and Shared Cards (requested 2026-12-26)
+* Share a monster card from the Bestiary as a picture (`classes_and_monsters_specification.md`).
+* Add the Hall of Trophies and the cemetery of the fallen pets to the village (`core_gameplay_logic_specification.md`, section 4.2).
+* Repair the village one step for each completed biome (`core_gameplay_logic_specification.md`, section 4.2).
+
 ### Step 12: Finalization & Polish
 * Complete any remaining edge cases, balance passes, translation/i18n checks, audio polish, UI responsiveness audits on mobile and desktop, and final QA sign-off.
