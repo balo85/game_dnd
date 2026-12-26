@@ -59,7 +59,9 @@ async function drawCard(ctx: GameContext, m: MonsterDef, biome: string): Promise
   g.font = '56px "Jersey 15"';
   wrap(g, t(m.bestiary.monk_note_key)).forEach((line, i) => write(line, 930 + i * 58, 56, INK));
   write(t('app.title'), 1254, 40, RED);
-  return new Promise((resolve, reject) => { canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The card could not be drawn'))), 'image/png'); });
+  // `toBlob` waits for the browser to be idle, which can take seconds on a slow device while the game is drawn.
+  const [, base64] = canvas.toDataURL('image/png').split(',');
+  return new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type: 'image/png' });
 }
 
 /** Preview of the card of a monster, to share with an app of the phone or to save. */

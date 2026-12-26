@@ -91,6 +91,8 @@ async function openCard(page: Page): Promise<void> {
   await dialog(page, 'Bestiario').getByRole('button', { name: 'Lupo' }).click();
   await expect(dialog(page, 'Lupo')).toContainText('Primo incontro');
   await dialog(page, 'Lupo').getByRole('button', { name: 'Condividi scheda' }).click();
+  // The status tells what happened to a card that does not appear.
+  await expect(page.locator('.card-page .form-status')).toContainText('WhatsApp');
   await expect(page.getByAltText('Scheda di Lupo')).toBeVisible();
 }
 
