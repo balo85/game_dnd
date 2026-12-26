@@ -5,6 +5,23 @@ import { FormPage, OnlinePage } from './form';
 import { DialogScreen } from './menu';
 import { PageScreen } from './page';
 
+/** Offers to move the games saved without an account into the one just opened, then goes on. */
+function welcome(ctx: GameContext, done: () => void): void {
+  const { saves, ui } = ctx;
+  if (!saves.guestGames) {
+    done();
+    return;
+  }
+  ui.push(new DialogScreen(ctx, {
+    title: 'ui.adopt.title', body: 'ui.adopt.body', confirm: 'ui.adopt.confirm', cancel: 'ui.adopt.cancel', onCancel: done,
+    // The list of saved games shows the ones that found no room.
+    onConfirm: () => void saves.adoptGuestGames().catch((e: unknown) => console.warn('Games not moved', e)).then(() => {
+      void saves.sync();
+      done();
+    }),
+  }));
+}
+
 /** Sign-in or sign-up, with Google or with an email address. */
 export class SignInScreen extends FormPage {
   private email: HTMLInputElement;
@@ -59,7 +76,7 @@ export class SignInScreen extends FormPage {
   private enter(): void {
     const { ui, saves } = this.ctx;
     ui.close(this);
-    if (saves.user?.verified) this.onDone();
+    if (saves.user?.verified) welcome(this.ctx, this.onDone);
     else ui.push(new AccountScreen(this.ctx, this.onDone));
   }
 }
@@ -79,10 +96,10 @@ export class AccountScreen extends OnlinePage {
     const { ctx } = this;
     const { user } = ctx.saves;
     if (!user) return;
-    const out = this.button('ui.account.sign_out', () => void this.request(async () => (await ctx.saves.connect()).signOut(), () => ctx.ui.close(this)));
+    const out = this.button('ui.account.sign_out', () => void this.request(() => ctx.saves.signOut(), () => ctx.ui.close(this)));
     const remove = this.button('ui.account.delete', () => ctx.ui.push(new DialogScreen(ctx, {
       title: 'ui.account.delete_title', body: 'ui.account.delete_body', confirm: 'ui.account.delete_confirm', cancel: 'ui.common.cancel',
-      onConfirm: () => void this.request(async () => (await ctx.saves.connect()).deleteAccount(), () => ctx.ui.close(this)),
+      onConfirm: () => void this.request(() => ctx.saves.deleteAccount(), () => ctx.ui.close(this)),
     })));
     const privacy = this.button('ui.privacy.title', () => ctx.ui.push(new PrivacyScreen(ctx)));
     const checks = user.verified ? [] : [
@@ -102,11 +119,12 @@ export class AccountScreen extends OnlinePage {
       if (!saves.user?.verified) this.say(t('ui.account.still_unverified'), 'error');
       else if (this.onVerified) {
         ui.close(this);
-        this.onVerified();
+        welcome(this.ctx, this.onVerified);
       } else {
         this.focused = null;
         this.render();
         this.onFocus();
+        welcome(this.ctx, () => {});
       }
     });
   }

@@ -14,7 +14,7 @@ export class FakeCloud implements Cloud {
 
   get user(): CloudUser | null {
     const { signedIn, accounts } = this.read();
-    return signedIn === null ? null : { email: signedIn, verified: accounts[signedIn].verified };
+    return signedIn === null ? null : { id: signedIn, email: signedIn, verified: accounts[signedIn].verified };
   }
 
   async signInWithGoogle(): Promise<void> {
@@ -65,7 +65,9 @@ export class FakeCloud implements Cloud {
   }
 
   async list(): Promise<SaveSlot[]> {
-    return Object.values(this.slots(this.read()));
+    const store = this.read();
+    if (store.offline) throw new CloudError('offline');
+    return Object.values(this.slots(store));
   }
 
   async save(slot: SlotId, content: SaveContent, seen: number | null): Promise<SaveSlot> {

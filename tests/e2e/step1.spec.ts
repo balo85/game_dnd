@@ -21,7 +21,7 @@ test('guest plays the prologue to the end', async ({ page }, info) => {
   await page.waitForTimeout(900);
   await shot(page, info, '00-title');
   await confirm();
-  await expect(page.getByRole('dialog', { name: 'Partita da Ospite' })).toContainText('non vengono salvati');
+  await expect(page.getByRole('dialog', { name: 'Partita da Ospite' })).toContainText('restano su questo dispositivo');
   await shot(page, info, '01-guest');
   await confirm();
   await expect(page.locator('.screen-story')).toBeVisible();

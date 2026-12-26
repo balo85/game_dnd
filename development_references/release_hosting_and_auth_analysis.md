@@ -19,7 +19,7 @@ Supabase resta la seconda scelta, se in futuro i dati degli account dovessero re
 - Pubblicare il gioco gratuitamente, con pochi utenti e poco traffico nella fase di test.
 - Permettere registrazione e salvataggio delle partite in modo sicuro.
 - Permettere l'accesso con l'account Google già connesso nel browser.
-- Mantenere la modalità ospite, senza salvataggio.
+- Mantenere la modalità ospite, con i salvataggi solo sul dispositivo.
 
 L'hosting Linux su Aruba è disponibile, ma non è un vincolo.
 
@@ -74,6 +74,7 @@ Il gioco può partire dall'indirizzo gratuito `*.pages.dev`. Un dominio proprio 
 
 - **Isolamento del servizio:** il gioco conosce solo l'interfaccia `Cloud` in `src/core/cloud.ts`. `src/core/firebase.ts` la realizza con Firebase e si scarica in un file separato, senza rallentare l'avvio.
 - **Formato di salvataggio:** `src/core/save-file.ts` scrive e legge la partita con un numero di versione. Un campo aggiunto in seguito prende il valore iniziale nei salvataggi vecchi.
+- **Partite sul dispositivo:** `src/core/local-saves.ts` conserva le partite in IndexedDB. `src/core/saves.ts` le allinea con quelle online. Le regole Firestore sono le stesse con o senza rete.
 - **Mappa generata:** è salvata con la partita.
 - **Auto-save e due dispositivi:** le regole sono in `core_gameplay_logic_specification.md`, sezione 1.
 - **Verifica dell'email:** chi si registra con email e password deve aprire il link ricevuto prima di poter salvare.
@@ -229,6 +230,15 @@ L'ambiente `production` di GitHub è utilizzabile solo da `master` e contiene:
 
 - `CLOUDFLARE_API_TOKEN`: secret con un token dell'account Cloudflare limitato a Pages. Se scade va creato di nuovo.
 - `CLOUDFLARE_ACCOUNT_ID`: variabile con l'ID dell'account Cloudflare.
+
+### Gioco offline e aggiornamenti
+
+La build scrive `sw.js`, il service worker che conserva una versione completa del gioco sul dispositivo. Il modello è in `tools/pwa/sw.js`, il plugin di Vite in `tools/pwa/plugin.mjs`.
+
+- **Primo scarico:** circa 15 MB. Ogni browser scarica un solo formato della musica.
+- **Aggiornamento:** pubblicare basta. Il gioco scarica solo i file cambiati e controlla che siano tutti della stessa versione. Se lo scarico si interrompe, resta in uso la versione precedente.
+- **File nuovi:** entrano da soli nell'elenco, perché il plugin legge la cartella della build.
+- **Sviluppo:** `npm run dev` non usa il service worker. Per provarlo, usare `npm run build` e `npm run preview`.
 
 ### Statistiche delle visite
 

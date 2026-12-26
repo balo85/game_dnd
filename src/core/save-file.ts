@@ -8,6 +8,9 @@ import type { Settings } from './settings';
 /** Raise it when an older game can no longer read what this one writes. */
 export const SAVE_VERSION = 1;
 
+/** When this version of the game was built. It tells a device with an older one that it has to update. */
+export const BUILD = __BUILD_TIME__;
+
 /** Settings that follow the player. Touch controls stay out, because they depend on the device. */
 type SavedSettings = Omit<Settings, 'touch'>;
 export interface LoadedGame { session: Session; settings: Partial<SavedSettings> }
@@ -19,7 +22,23 @@ export function sessionText(s: Session): string {
 }
 
 export function writeSave(session: string, { touch: _, ...settings }: Readonly<Settings>): string {
-  return `{"session":${session},"settings":${JSON.stringify(settings)}}`;
+  return `{"session":${session},"settings":${JSON.stringify(settings)},"build":${BUILD}}`;
+}
+
+/** Whether a save needs a newer version of the game: opening it with this one would throw away content that it does not know. */
+export function needsUpdate(text: string, version: number, data: GameData): boolean {
+  if (version > SAVE_VERSION) return true;
+  try {
+    const { session: s, build = 0 } = JSON.parse(text) as { session: Partial<Session>; build?: number };
+    if (build <= BUILD) return false;
+    const { items, biomes, monsters, classes } = data;
+    const known = (table: object, ids: (string | undefined)[]): boolean => ids.every((id) => id === undefined || id in table);
+    return !(known(items, [...Object.keys(s.inventory ?? {}), ...Object.values(s.equipment ?? {}), ...(s.questItems ?? [])])
+      && known(biomes, [s.position?.biome, s.lastSafeHub?.biome, ...(s.visited ?? []), ...(s.knownPlaces ?? [])])
+      && known(monsters, [s.pet?.monster, ...(s.unlockedBestiary ?? [])]) && known(classes, [s.classId]) && data.levels[s.level ?? 0] !== undefined);
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -27,7 +46,7 @@ export function writeSave(session: string, { touch: _, ...settings }: Readonly<S
  * their starting value, and content that no longer exists is dropped.
  */
 export function readSave(text: string, version: number, data: GameData, rng: Rng = Math.random): LoadedGame | null {
-  if (version > SAVE_VERSION) return null;
+  if (needsUpdate(text, version, data)) return null;
   try {
     const { session: state, settings = {} } = JSON.parse(text) as { session: Partial<Session>; settings?: Partial<SavedSettings> };
     if (!state?.classId || !state.position) return null;

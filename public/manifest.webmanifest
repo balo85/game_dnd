@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "La Reliquia del Focolare Infranto",
+  "short_name": "Focolare",
+  "description": "Un gioco di ruolo a turni per tutti: ritrova il Cuore di Aethel e salva Poggioquercia.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0814",
+  "theme_color": "#0a0814",
+  "categories": ["games"],
+  "icons": [
+    { "src": "assets/icons/icon_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon_maskable_512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
