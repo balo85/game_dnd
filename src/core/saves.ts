@@ -97,7 +97,7 @@ export class Saves {
     });
   }
 
-  /** Saves in the slot in use, if any, unless the player turned this off. It never stops the game: a problem becomes a notice. */
+  /** Saves in the slot in use, if any, unless the player turned this off. Called only when the hero reaches another place. It never stops the game: a problem becomes a notice. */
   auto(s: Session): void {
     const { active, cloud } = this;
     const text = sessionText(s);

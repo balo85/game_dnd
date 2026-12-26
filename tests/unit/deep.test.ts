@@ -22,10 +22,22 @@ describe('taming', () => {
   const by = (id: string) => Object.values(data.monsters).filter((m) => canTame(data.classes[id], m)).map((m) => m.type);
 
   it('follows the affinity of each class', () => {
-    expect(new Set(by('warrior'))).toEqual(new Set(['beast', 'construct']));
+    expect(new Set(by('warrior'))).toEqual(new Set(['beast', 'construct', 'giant']));
     expect(new Set(by('wizard'))).toEqual(new Set(['beast', 'elemental']));
-    expect(new Set(by('cleric'))).toEqual(new Set(['beast', 'undead']));
+    expect(new Set(by('cleric'))).toEqual(new Set(['beast', 'undead', 'fiend']));
     expect(by('commoner')).toEqual([]);
+  });
+
+  it('gives every class a beast from the first woods and a strong friend from level 6 or 7', () => {
+    const living = (levels: number[], id: string, beast: boolean) => Object.values(data.biomes).filter((b) => levels.includes(b.level ?? 0))
+      .flatMap((b) => b.generator!.spawn_pool.map((m) => data.monsters[m.monster])).filter((m) => canTame(data.classes[id], m) && (m.type === 'beast') === beast);
+    for (const id of ['warrior', 'wizard', 'cleric']) {
+      const early = living([1], id, true);
+      const late = living([6, 7], id, false);
+      expect(early.length, id).toBeGreaterThan(0);
+      expect(late.length, id).toBeGreaterThan(0);
+      expect(Math.min(...late.map((m) => m.stats.hp))).toBeGreaterThan(Math.max(...early.map((m) => m.stats.hp)) * 3);
+    }
   });
 
   it('gets easier as the monster weakens', () => {

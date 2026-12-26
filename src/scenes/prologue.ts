@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { Slide, SlideLayer } from '../core/context';
+import { currentSession } from '../core/session';
 import { StoryScreen } from '../ui/story';
 import { BackdropScene } from './base';
 
@@ -51,6 +52,8 @@ abstract class StoryScene extends BackdropScene {
 
   private finish(): void {
     if (this.busy) return;
+    // The epilogue ends in the village, away from the place of the last fight.
+    this.ctx.saves.auto(currentSession());
     this.fadeOut(() => this.scene.start('overworld'));
   }
 

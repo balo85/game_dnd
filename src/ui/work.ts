@@ -43,7 +43,7 @@ export abstract class WorkScreen<W extends Work> extends MenuScreen {
     this.el.setAttribute('role', 'dialog');
     this.el.setAttribute('aria-label', title);
     this.el.append(
-      h('header', 'work-head', {}, h('div', 'plate-line', {}, h('b', '', {}, title), this.timer), ...gauge,
+      h('header', 'work-head', {}, h('div', 'plate-line', {}, h('b', '', {}, title), this.timer), h('small', 'work-facts', {}, itemFacts(this.ctx.data.items[this.recipe.result_item_id])), ...gauge,
         h('div', 'plate-line', {}, this.ready), h('div', 'meter work-progress', {}, this.progress)),
       this.hint, ...stage, this.shelf, this.controls);
   }
@@ -194,7 +194,6 @@ export abstract class WorkScreen<W extends Work> extends MenuScreen {
     }
     const quality = qualityOf(score);
     const item = craft(this.session, this.ctx.data, this.recipe, score);
-    this.ctx.saves.auto(this.session);
     this.ctx.audio.playSfx(quality === 'masterwork' ? 'level_up' : quality === 'standard' ? 'key_item' : 'ui_locked');
     this.showResult(quality, itemIcon(this.ctx, item), h('p', '', {}, itemName(item), h('small', '', {}, itemFacts(item)), h('small', '', {}, t('ui.work.score', { score }))));
   }

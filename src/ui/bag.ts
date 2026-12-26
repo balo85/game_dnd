@@ -37,10 +37,10 @@ export abstract class ItemListScreen extends PageScreen {
     this.onFocus();
   }
 
-  protected entry(item: ItemDef, side: string, onClick: () => void, dim = false, facts = itemFacts(item)): HTMLButtonElement {
+  protected entry(item: ItemDef, side: string, onClick: () => void, dim = false, ...details: HTMLElement[]): HTMLButtonElement {
     const el = this.button(item.name_key, onClick, `btn-ability btn-item${dim ? ' dim' : ''}`);
     const users = itemUsers(this.ctx, item);
-    el.replaceChildren(itemIcon(this.ctx, item), h('span', '', {}, itemName(item), h('small', '', {}, facts), ...(item.rarity ? [h('small', `rarity ${item.rarity}`, {}, t(item.rarity === 'unique' ? 'ui.item.rarity.unique' : 'ui.item.rarity.rare'))] : []), ...(users ? [h('small', suits(this.session, item) ? 'users' : 'users unsuited', {}, users)] : [])), h('b', '', {}, side));
+    el.replaceChildren(itemIcon(this.ctx, item), h('span', '', {}, itemName(item), h('small', '', {}, itemFacts(item)), ...details, ...(item.rarity ? [h('small', `rarity ${item.rarity}`, {}, t(item.rarity === 'unique' ? 'ui.item.rarity.unique' : 'ui.item.rarity.rare'))] : []), ...(users ? [h('small', suits(this.session, item) ? 'users' : 'users unsuited', {}, users)] : [])), h('b', '', {}, side));
     return el;
   }
 

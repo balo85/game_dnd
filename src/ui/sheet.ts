@@ -1,7 +1,7 @@
 import type { GameContext } from '../core/context';
 import { t } from '../core/i18n';
-import { gearOf, maxHp, nextLevelXp, type Session } from '../core/session';
-import { armorClass } from '../rules/combat';
+import { gearOf, hasClass, maxHp, nextLevelXp, type Session } from '../core/session';
+import { armorClass, canTame } from '../rules/combat';
 import type { Ability, Slot } from '../rules/data';
 import { abilityModifier } from '../rules/dice';
 import { h } from './dom';
@@ -43,21 +43,34 @@ export class SheetScreen extends PageScreen {
 
   private stats(): HTMLElement {
     const { stats } = this.ctx.data.classes[this.session.classId];
-    return h('div', '', {}, this.pet(), h('dl', 'scores', {}, ...ABILITIES.map((a) => h('div', '', {}, h('dt', '', {}, t(`stat.${a}`)), h('dd', '', {}, String(stats[a]), h('b', '', {}, signedMod(abilityModifier(stats[a]))))))));
+    return h('div', '', {}, this.pet(), h('dl', 'scores', {}, ...ABILITIES.map((a) => h('div', '', {}, h('dt', '', {}, t(`stat.${a}`)), h('dd', '', {}, String(stats[a]), h('b', '', {}, signedMod(abilityModifier(stats[a]))))))), this.taming());
   }
 
-  /** The monster that fights beside the hero, or what the class can tame. */
+  /** The monster that fights beside the hero, or how to get one. */
   private pet(): HTMLElement {
-    const { classId, pet } = this.session;
-    const { classes, monsters } = this.ctx.data;
-    const types = classes[classId].tame_types.map((type) => t(`monster_type.${type}`)).join(', ');
-    if (!pet) return h('p', 'fact pet', {}, h('b', '', {}, t('ui.sheet.pet')), h('span', '', {}, types ? t('ui.sheet.no_pet', { types }) : t('ui.sheet.no_taming')));
+    const { pet } = this.session;
+    const { monsters } = this.ctx.data;
+    if (!pet) return h('p', 'fact pet', {}, h('b', '', {}, t('ui.sheet.pet')), h('span', '', {}, t(hasClass(this.session) ? 'ui.sheet.no_pet' : 'ui.sheet.no_taming')));
     const m = monsters[pet.monster];
     const hp = meter('hp');
     hp.set(pet.hp, m.stats.hp);
     return h('div', 'hero pet', {}, h('img', 'monster', { src: m.sprite, alt: '' }), h('div', '', {},
       h('div', 'plate-line', {}, h('b', '', {}, t(m.name_key)), h('span', '', {}, t('ui.hud.ac', { ac: m.stats.ac }))),
       hp.el, h('div', 'plate-line', {}, h('span', '', {}, t('ui.hud.hp', { hp: pet.hp, max: m.stats.hp })), h('span', '', {}, t(m.attacks[0].name_key), ' ', m.attacks[0].damage_dice, signedMod(m.attacks[0].damage_bonus)))));
+  }
+
+  /** Every monster the class can tame, by type, with the places where a hero with a class can meet it. */
+  private taming(): HTMLElement {
+    const { classes, monsters, biomes } = this.ctx.data;
+    const cls = classes[this.session.classId];
+    const friends = Object.values(monsters).filter((m) => canTame(cls, m));
+    if (!friends.length) return h('div');
+    const places = (id: string): string => Object.values(biomes).filter((b) => [...(b.grass_encounters?.pool ?? []), ...(b.generator?.spawn_pool ?? [])].some((m) => m.monster === id)).map((b) => t(b.name_key)).join(', ');
+    return h('div', 'taming', {}, h('h3', '', {}, t('ui.sheet.tamable')), ...cls.tame_types.flatMap((type) => {
+      const kin = friends.filter((m) => m.type === type);
+      if (!kin.length) return [];
+      return [h('dl', '', {}, h('dt', '', {}, t(`monster_type.${type}`)), ...kin.map((m) => h('dd', 'plate-line', {}, h('span', '', {}, t(m.name_key)), h('small', '', {}, places(m.id)))))];
+    }));
   }
 
   private equipment(): HTMLElement {

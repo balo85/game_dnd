@@ -27,7 +27,7 @@
     "equipment": { "weapon": "longsword", "chest": "chain_mail", "backpack": "adventurers_satchel" },
     "inventory": {},
     "coins": 15,
-    "tame_types": ["beast", "construct"],
+    "tame_types": ["beast", "construct", "giant"],
     "abilities": [
       {
         "id": "power_strike",
@@ -104,7 +104,7 @@
     "equipment": { "weapon": "mace", "chest": "chain_shirt", "backpack": "adventurers_satchel" },
     "inventory": {},
     "coins": 15,
-    "tame_types": ["beast", "undead"],
+    "tame_types": ["beast", "undead", "fiend"],
     "abilities": [
       {
         "id": "radiant_smite",

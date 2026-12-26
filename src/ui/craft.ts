@@ -40,7 +40,7 @@ export class CraftScreen extends ItemListScreen {
       const list = recipes.map((recipe) => {
         const item = data.items[recipe.result_item_id];
         const needs = recipe.ingredients.map((i) => t('ui.craft.need', { item: itemName(data.items[i.item_id]), have: session.inventory[i.item_id] ?? 0, qty: i.qty })).join(' · ');
-        return this.entry(item, '', () => this.make(recipe, item), craftBlock(session, data, recipe) !== null, needs);
+        return this.entry(item, '', () => this.make(recipe, item), craftBlock(session, data, recipe) !== null, h('small', 'needs', {}, needs));
       });
       entries.push(...list);
       return [h('h3', '', {}, t(TIERS[tier])), ...(gate ? [h('p', 'gate', {}, t('ui.craft.gate', { place: t(gate.name_key) }))] : []), h('div', 'list', {}, ...list)];
