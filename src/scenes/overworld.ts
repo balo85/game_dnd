@@ -93,7 +93,8 @@ export class OverworldScene extends GameScene {
     this.ctx.ui.reset(this.hud);
     this.ctx.audio.playMusic(this.biome.bgm);
     this.showSaves();
-    if (this.biome.hub) this.ctx.saves.auto(this.session);
+    // Only a journey saves: a fight, a defeat and a loaded game open the map again without one.
+    if (this.arriving) this.ctx.saves.auto(this.session);
     this.time.delayedCall(350, () => this.greet());
   }
 

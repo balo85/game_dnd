@@ -122,3 +122,32 @@ export async function openBench(page: Page, artisan?: string): Promise<void> {
     await expect(bench(page, artisan)).toBeVisible({ timeout: 2000 });
   }).toPass();
 }
+
+/** Signs in as a player with a verified address before the game loads. */
+export async function signedIn(page: Page, address = '/', email = 'ann@example.com'): Promise<void> {
+  await page.addInitScript((who) => {
+    if (!localStorage.getItem('fake-cloud')) localStorage.setItem('fake-cloud', JSON.stringify({ signedIn: who, offline: false, accounts: { [who]: { password: 'secret1', verified: true, slots: {} } } }));
+  }, email);
+  await page.goto(address);
+}
+
+/** The game in the first slot of the signed-in player, as the online service holds it. */
+export const stored = (page: Page) => page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('fake-cloud')!).accounts['ann@example.com'].slots['1'].state).session as { xp: number; beaten: string[]; position: { biome: string } });
+
+export async function openPause(page: Page): Promise<void> {
+  await expect(world(page).or(combat(page))).toBeVisible();
+  await expect(async () => {
+    if (!(await page.getByRole('dialog', { name: 'Pausa', exact: true }).count())) await page.keyboard.press('m');
+    await expect(page.getByRole('dialog', { name: 'Pausa', exact: true })).toBeVisible({ timeout: 2000 });
+  }).toPass();
+}
+
+/** Saves the game in progress from the pause menu, and stays on the list. */
+export async function saveAs(page: Page, slot: number, name: string): Promise<void> {
+  await openPause(page);
+  await page.getByRole('button', { name: 'Salva partita', exact: true }).click();
+  await page.locator('.slot').nth(slot).click();
+  await page.getByRole('textbox', { name: 'Nome della partita' }).fill(name);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.form-status')).toHaveText(`«${name}» è salvata.`);
+}

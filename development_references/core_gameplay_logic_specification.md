@@ -11,7 +11,7 @@ This document outlines the technical systems required to implement the browser-b
 * **Save slots:** Each account has **3 slots**. A save has a custom name (1 to 24 characters) and shows the date, class, level and place. Slots can be overwritten and deleted.
 * **Saving:** From the pause menu at any time, except during a fight. The game continues on the same tile, with the same generated map.
 * **Loading:** From the title screen and from the pause menu. Unsaved progress asks for confirmation.
-* **Auto-Save (Logged-in only):** Writes to the slot in use, after the first manual save or a load. Triggered upon entering a village/shrine, winning a combat (level-ups included) or finishing a crafting minigame. It can be turned off in the settings and is on by default.
+* **Auto-Save (Logged-in only):** Writes to the slot in use, after the first manual save or a load. Triggered only when the hero reaches another place, on foot, from the map or after the epilogue. Fights, crafting, a defeat and loading a game never save. It can be turned off in the settings and is on by default.
 * **Age:** The game is for players aged 10 and over. Under 14, an account needs the consent of a parent.
 * **Two devices:** A save never replaces one made elsewhere after the slot was last read. The auto-save stops with a notice, and the player chooses again from the slot list.
 * **Saved state:** The whole session with a version number, plus sound and speed settings. Touch controls depend on the device and are not saved.
@@ -67,6 +67,8 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
 * **Eligibility:**
   * All classes can tame monsters tagged `"type": "beast"`.
   * Classes can also tame specific bonus types listed in `classes.json` (e.g., Cleric can tame `"undead"`).
+  * Every class has a stronger friend waiting in a biome of level 6 or 7: the cave troll for the Warrior, the fire elemental for the Wizard, the hell hound for the Cleric.
+  * The character sheet lists every monster the class can tame, with its places.
 * **Capture Mechanic:**
   * Works like *Pokémon Red*: lowering the monster's HP increases the tame chance.
   * Roll `d20 + WIS/CHA mod` against target DC scaled by remaining HP%: `8 + 12 × HP%`, with the better of WIS and CHA. The item menu shows the chance. It is never below 5% or above 95%.
@@ -94,12 +96,13 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
 * **Player Defeat (`HP <= 0`):**
   * The screen fades out with a brief defeat message.
   * A small static screen shows a drawing of **Death** (*la Morte*), who says that the player's hour has not come yet, but that the way back to the world has a price.
-  * **Tribute:** Death takes **60%** of the pieces in the bag, rounded down. The screen lists what was taken, and *Torna nel mondo* closes it.
+  * **Tribute:** Death takes **60%** of the pieces in the bag, rounded down. The screen lists what was taken.
+  * **Choice:** the player either goes back to the last safe place, paying the tribute, or loads a saved game. A loaded game replaces the one in progress, so the tribute does not apply.
   * **Single pieces at random:** each piece is drawn on its own, whatever its slot or stack. A stack is usually thinned, not lost whole: 10 herbs can become 6. With 14 herbs, 5 potions and 1 dagger, Death takes 12 of the 20 pieces. With a single piece in the bag, it takes nothing.
   * Worn gear always stays, at 100%. Coins and Key Quest Items are not in the bag, so they stay too.
   * Player is transported back to the **Inn/Shrine** of the last visited safe hub (`player.last_safe_hub`).
   * Player HP and spell slots are restored to 100%.
-  * The arrival in the safe hub triggers the auto-save, when it is on. The saved game then already includes the tribute.
+  * Waking up in the safe hub never triggers the auto-save. The saved game stays as it was before the fight.
   * No permanent loss of character progression (worn gear, level and XP remain intact).
 
 ---

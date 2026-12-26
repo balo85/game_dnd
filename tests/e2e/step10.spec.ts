@@ -110,6 +110,9 @@ test('subjugate an undead and let the old friend go', async ({ page }, info) => 
   await page.keyboard.press('m');
   await page.locator('.screen-modal').getByRole('button', { name: 'Scheda' }).click();
   await expect(page.locator('.page .pet')).toContainText(/Ghoul|Spettro/);
+  await expect(page.locator('.taming')).toContainText('Lupo');
+  await expect(page.locator('.taming')).toContainText('Segugio infernale');
+  await page.locator('.taming').scrollIntoViewIfNeeded();
   await shot(page, info, 'sheet');
 });
 

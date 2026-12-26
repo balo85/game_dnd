@@ -41,6 +41,7 @@ test('brew a good potion by dragging and stirring in circles', async ({ page }, 
   await shot(page, info, 'bench');
   await openBench(page);
   await expect(bench(page)).toContainText('Erba rossa 6/1 · Acqua pura 5/1');
+  await expect(bench(page)).toContainText('Cura 2d4+2 PF');
   await page.waitForTimeout(100);
   await shot(page, info, 'recipes');
   await bench(page).getByRole('button', { name: /Pozione curativa maggiore/ }).click();

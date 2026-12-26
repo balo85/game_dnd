@@ -23,7 +23,7 @@ $$\text{Modifier} = \lfloor (\text{Score} - 10) / 2 \rfloor$$
 * **Role:** High-HP frontline tank and physical damage dealer.
 * **Base Stat Distribution:** STR 16 (+3), CON 15 (+2), DEX 13 (+1), WIS 10 (0), CHA 10 (0), INT 8 (-1).
 * **Hit Die:** `d10` (Level 1 HP = $10 + \text{CON mod}$).
-* **Taming Affinity:** Can tame **Beasts** (*Bestie*) + **Constructs/Animated Objects** (*Costrutti*) or **Humanoids/Mercenaries** (configurable via JSON tags).
+* **Taming Affinity:** Can tame **Beasts** (*Bestie*) + **Constructs/Animated Objects** (*Costrutti*) + **Giants** (*Giganti*, the cave troll of the Echoing Caverns).
 * **Starting Special Abilities (Level 1):**
   1. **Power Strike (*Colpo Potente*):** Sacrifices slight accuracy (-2 to hit) to add extra damage (`+1d6` physical) on a hit.
   2. **Second Wind (*Recuperare Energie*):** Bonus action/turn skill to heal `1d10 + Level` HP once per battle.
@@ -37,7 +37,7 @@ $$\text{Modifier} = \lfloor (\text{Score} - 10) / 2 \rfloor$$
 * **Role:** Elemental glass cannon exploiting enemy vulnerabilities.
 * **Base Stat Distribution:** INT 16 (+3), DEX 14 (+2), CON 13 (+1), WIS 12 (+1), CHA 10 (0), STR 8 (-1).
 * **Hit Die:** `d6` (Level 1 HP = $6 + \text{CON mod}$).
-* **Taming Affinity:** Can tame **Beasts** (*Bestie*) + **Elementals/Fey** (*Elementali / Folletti*).
+* **Taming Affinity:** Can tame **Beasts** (*Bestie*) + **Elementals/Fey** (*Elementali / Folletti*, the fire elemental of the Ashen Wastes).
 * **Starting Special Abilities (Level 1):**
   1. **Arcane Bolt (*Dardo Arcano*):** Elemental spell (Fire/Ice/Lightning) targeting enemy weaknesses. Deals `1d8 + INT mod` damage (bypasses high physical AC).
   2. **Mage Armor (*Armatura Magica*):** Sets base AC to $13 + \text{DEX mod}$ for the duration of the combat.
@@ -51,7 +51,7 @@ $$\text{Modifier} = \lfloor (\text{Score} - 10) / 2 \rfloor$$
 * **Role:** Versatile healer, anti-undead specialist, and durable support.
 * **Base Stat Distribution:** WIS 16 (+3), CON 14 (+2), STR 13 (+1), CHA 12 (+1), DEX 10 (0), INT 8 (-1).
 * **Hit Die:** `d8` (Level 1 HP = $8 + \text{CON mod}$).
-* **Taming Affinity:** Can tame **Beasts** (*Bestie*) + **Undead** (*Non Morti*, e.g., subjugating skeletons in the Swamp).
+* **Taming Affinity:** Can tame **Beasts** (*Bestie*) + **Undead** (*Non Morti*, e.g., subjugating skeletons in the Swamp) + **Fiends** (*Immondi*, the hell hound of the Ashen Wastes).
 * **Starting Special Abilities (Level 1):**
   1. **Radiant Smite (*Punizione Radiosa*):** Deals `1d6 + WIS mod` radiant damage; deals **double damage** to Undead.
   2. **Cure Wounds (*Cura Ferite*):** Restores `1d8 + WIS mod` HP to the player or active pet.

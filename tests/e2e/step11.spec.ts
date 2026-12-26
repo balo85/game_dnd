@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { combat, dismissMessages, enterVillage, fight, meetRat, position, press, shot, watchProblems, world } from './helpers';
+import { combat, dismissMessages, enterVillage, fight, meetRat, openPause, position, press, saveAs, shot, signedIn, stored, watchProblems, world } from './helpers';
 
 watchProblems();
 
@@ -14,36 +14,12 @@ const service = (page: Page, change: (store: any) => void) => page.evaluate((cod
   localStorage.setItem('fake-cloud', JSON.stringify(store));
 }, change.toString());
 
-/** Signs in as a player with a verified address before the game loads. */
-async function signedIn(page: Page, address = '/', email = 'ann@example.com'): Promise<void> {
-  await page.addInitScript((who) => {
-    if (!localStorage.getItem('fake-cloud')) localStorage.setItem('fake-cloud', JSON.stringify({ signedIn: who, offline: false, accounts: { [who]: { password: 'secret1', verified: true, slots: {} } } }));
-  }, email);
-  await page.goto(address);
-}
-
 /** Waits for the greeting of the place, then closes it. */
 async function greeted(page: Page): Promise<void> {
   await expect(page.locator('.screen-message')).toBeVisible();
   await dismissMessages(page);
 }
 
-async function openPause(page: Page): Promise<void> {
-  await expect(world(page).or(combat(page))).toBeVisible();
-  await expect(async () => {
-    if (!(await page_(page, 'Pausa').count())) await page.keyboard.press('m');
-    await expect(page_(page, 'Pausa')).toBeVisible({ timeout: 2000 });
-  }).toPass();
-}
-
-async function saveAs(page: Page, slot: number, name: string): Promise<void> {
-  await openPause(page);
-  await button(page, 'Salva partita').click();
-  await slots(page).nth(slot).click();
-  await page.getByRole('textbox', { name: 'Nome della partita' }).fill(name);
-  await page.keyboard.press('Enter');
-  await expect(page.locator('.form-status')).toHaveText(`«${name}» è salvata.`);
-}
 async function backToWorld(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
@@ -187,7 +163,7 @@ test('loading from the pause menu warns about unsaved progress', async ({ page }
   await expect.poll(() => position(page)).toEqual(start);
 });
 
-test('entering a safe place saves by itself in the slot in use', async ({ page }) => {
+test('reaching another place saves by itself in the slot in use', async ({ page }) => {
   await signedIn(page, '/?step=5&seed=7');
   await greeted(page);
   await saveAs(page, 0, 'Santuario');
@@ -198,13 +174,11 @@ test('entering a safe place saves by itself in the slot in use', async ({ page }
   await button(page, 'Viaggia qui').click();
   await expect(world(page)).toHaveAttribute('data-biome', 'village_outskirts');
   await expect(page.locator('.notices')).toContainText('Partita salvata');
-  const place = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('fake-cloud')!).accounts['ann@example.com'].slots['1'].state).session.position.biome);
-  expect(place).toBe('village_outskirts');
+  expect((await stored(page)).position.biome).toBe('village_outskirts');
 });
 
-test('a fight cannot be saved, but the victory saves by itself', async ({ page }) => {
+test('a fight cannot be saved, and the victory does not save by itself', async ({ page }) => {
   test.setTimeout(120_000);
-  const stored = () => page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('fake-cloud')!).accounts['ann@example.com'].slots['1'].state).session as { xp: number; beaten: string[] });
   await signedIn(page, '/?seed=3');
   await button(page, 'Nuova partita').click();
   await page.getByTestId('speed').click();
@@ -214,7 +188,7 @@ test('a fight cannot be saved, but the victory saves by itself', async ({ page }
   await dismissMessages(page);
   await saveAs(page, 0, 'Villaggio');
   await backToWorld(page);
-  expect(await stored()).toMatchObject({ xp: 0, beaten: [] });
+  expect(await stored(page)).toMatchObject({ xp: 0, beaten: [] });
   await meetRat(page);
   await expect(combat(page)).toBeVisible();
   // The menu of a fight has the settings only.
@@ -223,7 +197,8 @@ test('a fight cannot be saved, but the victory saves by itself', async ({ page }
   await expect(button(page, 'Salva partita')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await fight(page);
-  await expect.poll(async () => (await stored()).beaten).toEqual(['giant_rat']);
+  // Only a journey saves the victory.
+  expect(await stored(page)).toMatchObject({ xp: 0, beaten: [] });
 });
 
 test('a problem with the service is explained, and can be tried again', async ({ page }, info) => {

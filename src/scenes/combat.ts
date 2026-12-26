@@ -318,10 +318,13 @@ export class CombatScene extends BackdropScene {
       this.ctx.audio.playSfx('defeat');
       await this.screen.prompt(t('combat.defeat'));
       const taken = payDeath(s);
-      await new Promise<void>((resolve) => this.ctx.ui.push(new DeathScreen(this.ctx, taken, resolve)));
+      const choice = await new Promise<'back' | 'loaded'>((resolve) => this.ctx.ui.push(new DeathScreen(this.ctx, s, taken, resolve)));
+      if (choice === 'loaded') {
+        this.scene.start('overworld');
+        return;
+      }
       respawn(s, this.ctx.data);
     }
-    if (outcome === 'victory' || outcome === 'tamed') this.ctx.saves.auto(s);
     const cam = this.cameras.main;
     cam.once('camerafadeoutcomplete', () => this.scene.start(next));
     cam.fadeOut((outcome === 'defeat' ? 900 : 300) / this.ctx.settings.value.speed);
