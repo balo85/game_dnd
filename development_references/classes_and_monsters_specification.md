@@ -180,3 +180,8 @@ Whenever the player encounters a monster for the first time, its entry is unlock
 2. Core stats (HP, AC, Type) and **Weaknesses** (revealed once hit by that element or defeated).
 3. **Habitat** and **Social Structure** lore.
 4. **The Wise Monk's Note (*Nota del Saggio Monaco*):** A humorous, joke-like footnote written in the voice of a slightly exhausted monk (e.g., for a Goblin: *"They claim they collect shiny rocks for religious reasons. Brother Thomas lost his spectacles to one yesterday—clearly they are devout fans of optometry."*).
+5. The biome where the hero met it first.
+6. **Share the card (*Condividi scheda*):** Draws a 1080x1350 PNG on parchment with the sprite, the name, the biome of the first meeting and the monk's note.
+   * The device draws it, so it works offline and nothing goes to a server.
+   * The button opens the share sheet of the device, where the player picks WhatsApp, Instagram or another app. No web page can post to them directly.
+   * A browser that cannot share files offers only *Salva immagine*, which downloads the picture.

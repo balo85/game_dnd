@@ -44,7 +44,9 @@ for (const side of ['n', 'e', 's', 'w']) out(W.edge(side), `tiles/oakhaven/edge_
 out(W.tallGrass(), 'tiles/oakhaven/tall_grass'); out(W.scorched(), 'tiles/oakhaven/scorched'); out(W.tree(), 'tiles/oakhaven/tree'); out(W.fence(), 'tiles/oakhaven/fence');
 out(W.rubble(), 'tiles/oakhaven/rubble'); out(W.barricade(), 'tiles/oakhaven/barricade'); out(W.well(), 'tiles/oakhaven/well');
 for (const k of ['red', 'blue', 'brown']) out(W.building(k), `tiles/oakhaven/house_${k}`);
-out(W.building('temple'), 'tiles/oakhaven/temple'); out(W.battle(), 'tiles/oakhaven/battle');
+out(W.building('temple'), 'tiles/oakhaven/temple'); for (const k of ['red', 'blue', 'brown']) out(W.building(k, 'mended'), `tiles/oakhaven/house_${k}_mended`);
+out(W.building('temple', 'mended'), 'tiles/oakhaven/temple_mended'); out(W.building('temple', 'whole'), 'tiles/oakhaven/temple_whole'); out(W.well(true), 'tiles/oakhaven/well_mended'); out(W.flowerbed(), 'tiles/oakhaven/flowerbed');
+out(W.building('hall'), 'tiles/oakhaven/trophy_hall'); out(W.gravePlot(), 'tiles/oakhaven/grave_plot'); out(U.cardParchment(), 'ui/card_parchment'); out(W.battle(), 'tiles/oakhaven/battle');
 out(W.villagerSheet(), 'sprites/characters/villager');
 for (const n of [4, 6, 8, 10, 12, 20]) out(W.die(n), `ui/dice_d${n}`);
 

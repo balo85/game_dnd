@@ -3,6 +3,7 @@ import { generateMap, WILD_PREFIX } from '../rules/generate';
 import type { BiomeDef, ClassDef, Equipment, ItemDef, Line, MapDef, MonsterDef, NodeDef, PatternDef, PlaceDef, RecipeDef, Timed } from '../rules/data';
 import { sample, seededRng, type Rng } from '../rules/dice';
 import type { Direction } from './input';
+import type { Grave } from './memorial';
 import { readShortcuts } from './shortcuts';
 
 /** Content tables, indexed by id. */
@@ -54,6 +55,12 @@ export interface Session {
   defeated: string[];
   /** Monster ids met at least once. */
   unlockedBestiary: string[];
+  /** Repairs of the village the hero has already been told about. */
+  repairsSeen: number;
+  /** Biome where each monster was met first. */
+  metIn: Record<string, string>;
+  /** Pets that fell in battle, oldest first. */
+  graves: Grave[];
   /** Monster ids beaten at least once, which reveals all their weaknesses. */
   beaten: string[];
   /** Weaknesses found by hitting them, per monster id. */
@@ -73,7 +80,7 @@ export function createSession(data: GameData, rng: Rng = Math.random): Session {
   const start: Position = { biome: biome.id, ...data.maps[biome.map!].wake! };
   return {
     rng, classId: cls.id, level: 0, xp: 0, hp: classMaxHp(cls), inventory: { ...cls.inventory }, coins: 0, pet: null, equipment: { ...cls.equipment },
-    position: { ...start }, lastSafeHub: { ...start }, generated: null, gathered: [], spentPowers: [], questItems: [], completedBiomes: [], returns: {}, visited: [biome.id], defeated: [], unlockedBestiary: [], beaten: [], foundWeaknesses: {},
+    position: { ...start }, lastSafeHub: { ...start }, generated: null, gathered: [], spentPowers: [], questItems: [], completedBiomes: [], returns: {}, visited: [biome.id], defeated: [], unlockedBestiary: [], repairsSeen: 0, metIn: {}, graves: [], beaten: [], foundWeaknesses: {},
     knownPlaces: [biome.id], introSeen: false, summonsSeen: false, endingSeen: false, justRespawned: false,
   };
 }
@@ -127,6 +134,17 @@ function discoverNext(s: Session, data: GameData): void {
   if (next && !s.knownPlaces.includes(next)) s.knownPlaces.push(next);
 }
 
+/** Works done in the village: the people finish one for each biome the hero completes. */
+export const repairs = (s: Session): number => s.completedBiomes.length;
+
+/** Texts of the works finished since the hero last saw the village, and marks them as seen. */
+export function newRepairs(s: Session, map: MapDef): string[] {
+  const done = repairs(s);
+  const news = (map.repairs ?? []).slice(s.repairsSeen, done).map((r) => r.text_key);
+  if (map.repairs) s.repairsSeen = done;
+  return news;
+}
+
 /** The map the player is on. */
 export function currentMap(s: Session, data: GameData): MapDef {
   const biome = data.biomes[s.position.biome];
@@ -134,10 +152,12 @@ export function currentMap(s: Session, data: GameData): MapDef {
   const def = { ...data.maps[biome.map], ...(biome.legend ? { legend: biome.legend } : {}) };
   const { gate } = def;
   const now = hasClass(s) ? 'after_class' : 'before_class';
-  const present = <T extends Timed>(list: T[]): T[] => list.filter((e) => !e.when || e.when === now);
-  const map = { ...def, objects: present(def.objects), examine: present(def.examine), spawns: present(def.spawns), npcs: present(def.npcs) };
+  const works = repairs(s);
+  const present = <T extends Timed>(list: T[]): T[] => list.filter((e) => (!e.when || e.when === now) && works >= (e.from ?? 0) && works < (e.until ?? Infinity));
+  const map = { ...def, objects: present(def.objects), examine: present(def.examine), places: present(def.places ?? []), spawns: present(def.spawns), npcs: present(def.npcs) };
   if (!hasClass(s)) return harvested(s, map);
-  return harvested(s, { ...map, wake: def.inn ?? def.wake, rows: gate ? def.rows.map((r) => r.replaceAll(gate.tile, gate.open)) : def.rows });
+  const patch = (row: string, y: number): string => (def.patches ?? []).filter((p) => p.y === y && works >= p.from).reduce((r, p) => r.slice(0, p.x) + p.tile + r.slice(p.x + 1), row);
+  return harvested(s, { ...map, wake: def.inn ?? def.wake, rows: def.rows.map((r, y) => patch(gate ? r.replaceAll(gate.tile, gate.open) : r, y)) });
 }
 
 /** The map without the gathering nodes already used up. */

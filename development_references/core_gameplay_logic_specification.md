@@ -83,7 +83,7 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
 * **Combat Behavior:** The pet automatically takes a turn right after the player, attacking the enemy or using its basic move.
   * Enemies aim at the pet with 35% of their attacks.
   * Pets heal with potions, *Cure Wounds*, *Divine Intervention*, rest and respawn.
-* **Permadeath for Pets:** If a pet's HP drops to `0`, it is **permanently removed** from the player's party.
+* **Permadeath for Pets:** If a pet's HP drops to `0`, it is **permanently removed** from the player's party. A gravestone in the village cemetery remembers it (section 4.2).
 
 ---
 
@@ -92,6 +92,26 @@ Combat runs on a dedicated state machine: `INIT -> PLAYER_TURN -> RESOLVE_ACTION
 * Malakor has three phases: staff and ash bolts, a mantle of bones with higher AC and life drain, then the corrupted Heart with two attacks per turn. At the start of the last one the player and the pet recover up to half of their maximum HP.
 * Nobody can flee from a boss or tame it. A defeat sends the hero to the last shrine, and the fight starts again from the first phase.
 * The victory gives the **Heart of Aethel**, plays the epilogue, and opens free roam from the village. Malakor does not come back.
+
+---
+
+## 4.2 The Village Changes with the Journey
+* **Repairs:** The fires go out when the hero takes a class. After that, each completed biome repairs one thing. The order is in `repairs` in `maps/oakhaven.json`:
+  1. Ottavio's shop.
+  2. The inn, and the scorched ground west of the square.
+  3. The alchemist's shop.
+  4. The tannery, and the scorched ground east of the square.
+  5. The forge.
+  6. The Magic Emporium, and the scorched ground by the south-east fence.
+  7. The well.
+  8. The bell tower of the temple.
+  9. The temple. The violet portal closes because the Heart of Aethel is back.
+* On the next visit a notice names the finished work, or counts them when there are several. Map content uses `from` and `until` with the number of completed biomes, and `patches` replaces single tiles. Repairs never change which tiles are walkable.
+* **Hall of Trophies (*Sala dei Trofei*):** Shows the nine Key Quest Items in the order of the journey. A missing relic is blurred and has no name. A recovered one opens a page with its biome, its story and a note from the monk. The hall opens when the hero has a class.
+* **Cemetery (*Cimitero degli Amici*):** Has eight plots, and the newest graves show a stone on the map. The page lists every grave, the newest first.
+  * A grave holds the monster, a fancy name, an epitaph by the monk, the biome and the foe. Names and epitaphs are picked at random and do not repeat until all were used.
+  * The save keeps the newest 200 graves.
+  * Replacing a pet with another makes no grave.
 
 ---
 

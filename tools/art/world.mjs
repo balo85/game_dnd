@@ -4,6 +4,7 @@ import { house, temple, sky, hills } from './scenery.mjs';
 
 const T = 32;
 const WARM = { m: [0.92, 0.7, 0.7], add: [16, 4, 10] };
+const MENDED = { m: [1, 0.94, 0.9], add: [6, 3, 4] };
 const GRASS = pal('1f3f28 2c5a30 3f7638 5a9444 7db052');
 const DIRT = pal('5a4030 7a5a3e 9a7650 b89468 d0b080');
 const WOOD = pal('2e1c14 4a2e1e 6d452a 8f6038 b07c4c');
@@ -104,22 +105,60 @@ export function barricade() {
   return graded(img.outline(INK));
 }
 
-export function well() {
+/** Well of the square. The mended one has a clean stone, bright water and a blue roof. */
+export function well(mended = false) {
   const img = new Img(64, 76);
   img.fill(img.mask().ell(32, 64, 28, 10), hex('#2a1c1c'));
   img.fill(img.mask().ell(32, 46, 25, 12).poly([[7, 46], [57, 46], [57, 60], [7, 60]]).ell(32, 60, 25, 12), (x, y) => ramp(STONE, 0.8 - x / 90 - ((y + 2) % 7 === 0 || (x + (Math.floor((y + 2) / 7) % 2) * 5) % 10 === 0 ? 0.35 : 0), x, y));
-  img.fill(img.mask().ell(32, 46, 25, 12), (x, y) => ramp(STONE, 0.95 - Math.abs(x - 26) / 60, x, y)); img.fill(img.mask().ell(32, 47, 19, 8), hex('#0c1430')); img.fill(img.mask().ell(30, 50, 12, 3), hex('#3a68a8'));
+  img.fill(img.mask().ell(32, 46, 25, 12), (x, y) => ramp(STONE, 0.95 - Math.abs(x - 26) / 60, x, y)); img.fill(img.mask().ell(32, 47, 19, 8), hex(mended ? '#2458a8' : '#0c1430')); img.fill(img.mask().ell(30, 50, 12, 3), hex(mended ? '#78ccf8' : '#3a68a8'));
   for (const x of [8, 52]) img.rect(x, 18, 4, 32, (px) => WOOD[px === x ? 4 : 2]);
   img.rect(8, 24, 48, 3, WOOD[3]); img.rect(31, 27, 1, 12, hex('#d8c090')); img.part(img.mask().poly([[27, 38], [37, 38], [35, 46], [29, 46]]), WOOD);
-  img.fill(img.mask().poly([[2, 20], [14, 3], [50, 3], [62, 20]]), (x, y) => ramp(pal('4e1d1c 7c2e26 a8452f cf6a3e'), 0.8 - (y % 5 === 4 ? 0.5 : 0) - x / 150, x, y));
-  return graded(img.outline(INK));
+  img.fill(img.mask().poly([[2, 20], [14, 3], [50, 3], [62, 20]]), (x, y) => ramp(mended ? pal('1f2c48 2f4568 44648c 6488ac') : pal('4e1d1c 7c2e26 a8452f cf6a3e'), 0.8 - (y % 5 === 4 ? 0.5 : 0) - x / 150, x, y));
+  return mended ? img.outline(INK).grade(MENDED.m, MENDED.add) : graded(img.outline(INK));
 }
 
-export function building(kind) {
-  const amb = WARM;
-  if (kind === 'temple') { const img = new Img(160, 196); temple(img, amb, 5, 192, true); return img; }
+/** Buildings of the village, burnt or `mended`. The mended temple still has the portal inside, the `whole` one does not. */
+export function building(kind, state = 'burnt') {
+  const amb = state === 'burnt' ? WARM : MENDED;
+  if (kind === 'temple') { const img = new Img(160, 196); temple(img, amb, 5, 192, state === 'burnt', state !== 'whole'); return img; }
+  if (kind === 'hall') return hall();
   const img = new Img(110, 110);
-  house(img, amb, { x: 15, base: 108, w: 80, h: 38, rh: 42, roof: kind, seed: { red: 13, blue: 15, brown: 5 }[kind], gable: kind === 'red', burnt: true });
+  house(img, amb, { x: 15, base: 108, w: 80, h: 38, rh: 42, roof: kind, seed: { red: 13, blue: 15, brown: 5 }[kind], gable: kind === 'red', burnt: state === 'burnt' });
+  return img;
+}
+
+/** Hall of trophies: a stone front with columns and a golden cup over the door. */
+function hall() {
+  const img = new Img(110, 112), cols = pal('5a4a58 8c7c84 b8a8a4 dcd0c0 f4ecd8'), gold = pal('8a5010 d89020 ffd050 fff4b0');
+  const st = (t, x, y) => ramp(cols, t + (noise(x / 4, y / 3, 6) - 0.5) * 0.25, x, y, 0.6);
+  img.rect(12, 56, 86, 46, (x, y) => st(0.45 - (y % 7 === 0 || (x + Math.floor(y / 7) * 6) % 12 === 0 ? 0.2 : 0), x, y));
+  img.fill(img.mask().poly([[3, 56], [55, 16], [107, 56]]), (x, y) => ramp(pal('1c2c5c 2c4a8c 4470b8 78a4e0'), 0.75 - x / 260 - (y % 5 === 0 ? 0.3 : 0), x, y));
+  img.fill(img.mask().poly([[17, 54], [55, 25], [93, 54]]), (x, y) => st(0.8, x, y)); img.rect(4, 54, 102, 5, (x, y) => st(y === 54 ? 1 : 0.7, x, y));
+  img.part(img.mask().poly([[47, 34], [63, 34], [60, 43], [57, 46], [57, 49], [61, 52], [49, 52], [53, 49], [53, 46], [50, 43]]), gold); img.rect(44, 35, 3, 6, gold[1]); img.rect(63, 35, 3, 6, gold[1]);
+  img.rect(44, 70, 22, 32, WOOD[0]); img.fill(img.mask().ell(55, 71, 11, 7), WOOD[0]); img.rect(46, 71, 18, 31, (x) => (x === 54 || x === 55 ? WOOD[0] : WOOD[x % 4 === 0 ? 1 : 3])); img.rect(51, 86, 2, 3, gold[2]); img.rect(58, 86, 2, 3, gold[2]);
+  for (const x of [15, 32, 70, 87]) { img.rect(x, 59, 8, 42, (px, y) => st(1 - (px - x) / 10, px, y)); img.rect(x - 2, 59, 12, 3, cols[4]); img.rect(x - 2, 98, 12, 4, cols[3]); }
+  for (let i = 0; i < 2; i++) img.rect(8 - i * 3, 102 + i * 4, 94 + i * 6, 4, (x, y) => st(y === 102 + i * 4 ? 1 : 0.6, x, y));
+  return img.outline(INK);
+}
+
+/** Bed of flowers between stones, planted over scorched ground. */
+export function flowerbed() {
+  const img = new Img(T, T);
+  img.part(img.mask().ell(16, 20, 14, 9), pal('4a4a58 7a7888 a8a6b4 d0ced8'), { tex: 0.4, scale: 3 });
+  img.part(img.mask().ell(16, 19, 11, 6.5), pal('3a2618 5c3e26 7c5836'), { tex: 0.5, scale: 2 });
+  for (const [x, y, c] of [[9, 14, '#f0506a'], [15, 11, '#ffd050'], [21, 13, '#b070e0'], [12, 18, '#f4f0ff'], [18, 17, '#f0506a'], [23, 18, '#ffd050'], [15, 22, '#b070e0']]) {
+    img.rect(x, y + 2, 1, 4, hex('#3e7a3c')); img.set(x + 1, y + 4, hex('#5a9444'));
+    img.rect(x - 1, y - 1, 3, 3, hex(c)); img.set(x, y, hex('#fff8d0'));
+  }
+  return img;
+}
+
+/** Empty plot of the cemetery: turned earth with a few flowers, between low stones. */
+export function gravePlot() {
+  const img = new Img(T, T);
+  img.part(img.mask().ell(16, 21, 11, 6), pal('3a2618 5c3e26 7c5836 a07a4c'), { tex: 0.5, scale: 2 });
+  for (const [x, y, c] of [[9, 18, '#f4f0ff'], [15, 22, '#ffd050'], [22, 19, '#e080b0'], [18, 16, '#f4f0ff']]) { img.rect(x, y + 2, 1, 3, hex('#3e6a3c')); img.rect(x - 1, y, 3, 2, hex(c)); img.set(x, y + 1, hex('#c06020')); }
+  for (const [x, y] of [[3, 25], [27, 25], [4, 15], [26, 14]]) img.rect(x, y, 3, 2, hex('#a4a4b0'));
   return img;
 }
 

@@ -1,5 +1,5 @@
 // 9-slice frames, touch controls, icons and key badges.
-import { Img, pal, hex, ramp, glyphs, noise } from './lib.mjs';
+import { Img, pal, hex, ramp, glyphs, noise, fbm } from './lib.mjs';
 
 const GOLD = pal('5a3414 9a6420 d8a03a ffdc7a fff6c8');
 const NIGHT = pal('0c1026 141a3a 1e2850 2c3a6a');
@@ -69,6 +69,21 @@ export const icons = {
 };
 function speaker(i) { i.rect(3, 9, 4, 6, L); i.fill(i.mask().poly([[6, 9], [12, 4], [12, 20], [6, 15]]), L); i.rect(3, 14, 4, 1, O); }
 export function icon(name) { const i = new Img(24, 24); icons[name](i); return i.outline(K); }
+
+/** Old parchment with a red double border, behind the picture of a monster to share. */
+export function cardParchment() {
+  const W = 216, H = 270, i = new Img(W, H), paper = pal('8a6234 b88c50 d8b274 ecd09a f8e6bc'), red = hex('#8a2a2c');
+  i.rect(0, 0, W, H, hex('#1a1020'));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const edge = Math.min(x, y, W - 1 - x, H - 1 - y);
+    if (edge < 2 + noise(x / 5, y / 5, 9) * 4) continue;
+    i.set(x, y, ramp(paper, 0.84 + (fbm(x / 30, y / 30, 5) - 0.5) * 0.45 - (edge < 14 ? (14 - edge) * 0.05 : 0), x, y, 0.6));
+  }
+  for (const [d, t] of [[10, 2], [14, 1]]) { i.rect(d, d, W - 2 * d, t, red); i.rect(d, H - d - t, W - 2 * d, t, red); i.rect(d, d, t, H - 2 * d, red); i.rect(W - d - t, d, t, H - 2 * d, red); }
+  for (const x of [12, W - 13]) for (const y of [12, H - 13]) i.fill(i.mask().poly([[x - 6, y], [x, y - 6], [x + 6, y], [x, y + 6]]), red);
+  for (const y of [163, 239]) { i.rect(40, y, W - 80, 1, red); i.fill(i.mask().poly([[W / 2 - 4, y + 0.5], [W / 2, y - 3], [W / 2 + 4, y + 0.5], [W / 2, y + 4]]), red); }
+  return i;
+}
 
 export function backpack() {
   const i = new Img(24, 24), c = pal('4a2814 7a4420 b06a32 e0a052');

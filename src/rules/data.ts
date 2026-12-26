@@ -87,6 +87,8 @@ export interface LootEntry { item_id: string; chance: number; min: number; max: 
 export interface MonsterDef {
   id: string;
   name_key: string;
+  /** The name inside a sentence, with its article. */
+  foe_key: string;
   type: string;
   biome: string[];
   tamable: boolean;
@@ -144,6 +146,8 @@ export interface ItemDef {
   stack?: number;
   /** Bag slots a backpack adds. */
   slots?: number;
+  /** Shown in the hall of trophies. Only relics have it. */
+  trophy?: { story_key: string; monk_note_key: string };
   /** Classes trained to use it. Weapons and armor always have it. Everyone when absent. */
   classes?: string[];
 }
@@ -256,8 +260,13 @@ export interface Spot { x: number; y: number; facing: 'up' | 'down' | 'left' | '
 /** Tiles that lead to the neighbouring place of the journey. */
 export interface ExitDef { x: number; y: number; w: number; h: number; to: 'previous' | 'next' }
 
-/** Present only before or after the class choice. */
-export interface Timed { when?: 'before_class' | 'after_class' }
+/** Present only before or after the class choice, and only while the repairs of the village are in this range. */
+export interface Timed {
+  when?: 'before_class' | 'after_class';
+  /** First repair that shows it, and first repair that takes it away. */
+  from?: number;
+  until?: number;
+}
 
 export interface MapDef {
   tile_size: number;
@@ -278,6 +287,12 @@ export interface MapDef {
   quest_item?: { item: string; x: number; y: number };
   objects: (Timed & { key: string; x: number; y: number })[];
   examine: (Timed & { x: number; y: number; w: number; h: number; text_key: string })[];
+  /** What the villagers repair, one work for each biome the hero completes. */
+  repairs?: { text_key: string }[];
+  /** Tiles that a repair replaces. */
+  patches?: { x: number; y: number; from: number; tile: string }[];
+  /** Solid tiles that open a page. */
+  places?: (Timed & { x: number; y: number; w: number; h: number; opens: 'trophies' | 'graves' })[];
   spawns: (Timed & { id: string; monster: string; x: number; y: number; weakened?: boolean })[];
   npcs: NpcDef[];
 }

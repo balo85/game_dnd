@@ -1,6 +1,6 @@
 [
   {
-    "id": "giant_rat", "name_key": "monster.giant_rat.name", "type": "beast", "biome": ["village_outskirts"],
+    "id": "giant_rat", "name_key": "monster.giant_rat.name", "foe_key": "monster.giant_rat.foe", "type": "beast", "biome": ["village_outskirts"],
     "tamable": true, "tame_required_class": [], "sprite": "assets/sprites/monsters/giant_rat.png",
     "stats": { "hp": 7, "ac": 13, "speed": 30, "str": 7, "dex": 16, "con": 11, "int": 2, "wis": 10, "cha": 4 },
     "attacks": [{ "id": "rat_bite", "name_key": "attack.rat_bite", "type": "physical", "damage_dice": "1d4", "damage_bonus": 3, "to_hit_bonus": 5 }],
@@ -8,7 +8,7 @@
     "bestiary": { "habitat_key": "bestiary.giant_rat.habitat", "social_key": "bestiary.giant_rat.social", "monk_note_key": "bestiary.giant_rat.monk_note" }
   },
   {
-    "id": "goblin_scavenger", "name_key": "monster.goblin_scavenger.name", "type": "humanoid", "biome": ["village_outskirts", "whispering_woods"],
+    "id": "goblin_scavenger", "name_key": "monster.goblin_scavenger.name", "foe_key": "monster.goblin_scavenger.foe", "type": "humanoid", "biome": ["village_outskirts", "whispering_woods"],
     "tamable": false, "tame_required_class": [], "sprite": "assets/sprites/monsters/goblin_scavenger.png",
     "stats": { "hp": 6, "ac": 12, "speed": 30, "str": 8, "dex": 14, "con": 10, "int": 10, "wis": 8, "cha": 8 },
     "attacks": [{ "id": "rusty_dagger", "name_key": "attack.rusty_dagger", "type": "physical", "damage_dice": "1d4", "damage_bonus": 1, "to_hit_bonus": 2 }],
@@ -16,7 +16,7 @@
     "bestiary": { "habitat_key": "bestiary.goblin_scavenger.habitat", "social_key": "bestiary.goblin_scavenger.social", "monk_note_key": "bestiary.goblin_scavenger.monk_note" }
   },
   {
-    "id": "wolf", "name_key": "monster.wolf.name", "type": "beast", "biome": ["village_outskirts", "whispering_woods"],
+    "id": "wolf", "name_key": "monster.wolf.name", "foe_key": "monster.wolf.foe", "type": "beast", "biome": ["village_outskirts", "whispering_woods"],
     "tamable": true, "tame_required_class": [], "sprite": "assets/sprites/monsters/wolf.png",
     "stats": { "hp": 8, "ac": 11, "speed": 40, "str": 14, "dex": 15, "con": 12, "int": 3, "wis": 12, "cha": 6 },
     "attacks": [{ "id": "wolf_bite", "name_key": "attack.wolf_bite", "type": "physical", "damage_dice": "1d4", "damage_bonus": 1, "to_hit_bonus": 3 }],
@@ -24,7 +24,7 @@
     "bestiary": { "habitat_key": "bestiary.wolf.habitat", "social_key": "bestiary.wolf.social", "monk_note_key": "bestiary.wolf.monk_note" }
   },
   {
-    "id": "wild_boar", "name_key": "monster.wild_boar.name", "type": "beast", "biome": ["whispering_woods"],
+    "id": "wild_boar", "name_key": "monster.wild_boar.name", "foe_key": "monster.wild_boar.foe", "type": "beast", "biome": ["whispering_woods"],
     "tamable": true, "tame_required_class": [], "sprite": "assets/sprites/monsters/wild_boar.png",
     "stats": { "hp": 8, "ac": 11, "speed": 40, "str": 13, "dex": 11, "con": 14, "int": 2, "wis": 9, "cha": 5 },
     "attacks": [{ "id": "boar_gore", "name_key": "attack.boar_gore", "type": "physical", "damage_dice": "1d4", "damage_bonus": 1, "to_hit_bonus": 2 }],
@@ -32,7 +32,7 @@
     "bestiary": { "habitat_key": "bestiary.wild_boar.habitat", "social_key": "bestiary.wild_boar.social", "monk_note_key": "bestiary.wild_boar.monk_note" }
   },
   {
-    "id": "bandit", "name_key": "monster.bandit.name", "type": "humanoid", "biome": ["sunlit_meadows"],
+    "id": "bandit", "name_key": "monster.bandit.name", "foe_key": "monster.bandit.foe", "type": "humanoid", "biome": ["sunlit_meadows"],
     "tamable": false, "tame_required_class": [], "sprite": "assets/sprites/monsters/bandit.png",
     "stats": { "hp": 9, "ac": 12, "speed": 30, "str": 11, "dex": 12, "con": 12, "int": 10, "wis": 10, "cha": 10 },
     "attacks": [{ "id": "scimitar", "name_key": "attack.scimitar", "type": "physical", "damage_dice": "1d4", "damage_bonus": 1, "to_hit_bonus": 3 }, { "id": "light_crossbow", "name_key": "attack.light_crossbow", "type": "physical", "damage_dice": "1d6", "damage_bonus": 0, "to_hit_bonus": 3 }],
@@ -40,7 +40,7 @@
     "bestiary": { "habitat_key": "bestiary.bandit.habitat", "social_key": "bestiary.bandit.social", "monk_note_key": "bestiary.bandit.monk_note" }
   },
   {
-    "id": "giant_centipede", "name_key": "monster.giant_centipede.name", "type": "beast", "biome": ["sunlit_meadows"],
+    "id": "giant_centipede", "name_key": "monster.giant_centipede.name", "foe_key": "monster.giant_centipede.foe", "type": "beast", "biome": ["sunlit_meadows"],
     "tamable": true, "tame_required_class": [], "sprite": "assets/sprites/monsters/giant_centipede.png",
     "stats": { "hp": 7, "ac": 13, "speed": 30, "str": 5, "dex": 14, "con": 12, "int": 1, "wis": 7, "cha": 3 },
     "attacks": [{ "id": "centipede_bite", "name_key": "attack.centipede_bite", "type": "physical", "damage_dice": "1d4", "damage_bonus": 2, "to_hit_bonus": 3 }],
@@ -48,7 +48,7 @@
     "bestiary": { "habitat_key": "bestiary.giant_centipede.habitat", "social_key": "bestiary.giant_centipede.social", "monk_note_key": "bestiary.giant_centipede.monk_note" }
   },
   {
-    "id": "giant_wasp", "name_key": "monster.giant_wasp.name", "type": "beast", "biome": ["sunlit_meadows"],
+    "id": "giant_wasp", "name_key": "monster.giant_wasp.name", "foe_key": "monster.giant_wasp.foe", "type": "beast", "biome": ["sunlit_meadows"],
     "tamable": true, "tame_required_class": [], "sprite": "assets/sprites/monsters/giant_wasp.png",
     "stats": { "hp": 10, "ac": 12, "speed": 50, "str": 10, "dex": 14, "con": 10, "int": 1, "wis": 10, "cha": 3 },
     "attacks": [{ "id": "wasp_sting", "name_key": "attack.wasp_sting", "type": "physical", "damage_dice": "1d4", "damage_bonus": 1, "to_hit_bonus": 3, "extra_dice": "1d4" }],
@@ -57,7 +57,7 @@
   },
   {
     "id": "skeleton",
-    "name_key": "monster.skeleton.name",
+    "name_key": "monster.skeleton.name", "foe_key": "monster.skeleton.foe",
     "type": "undead",
     "biome": ["mire_of_sighs"],
     "tamable": true,
@@ -79,7 +79,7 @@
   },
   {
     "id": "zombie",
-    "name_key": "monster.zombie.name",
+    "name_key": "monster.zombie.name", "foe_key": "monster.zombie.foe",
     "type": "undead",
     "biome": ["mire_of_sighs"],
     "tamable": true,
@@ -97,7 +97,7 @@
   },
   {
     "id": "giant_toad",
-    "name_key": "monster.giant_toad.name",
+    "name_key": "monster.giant_toad.name", "foe_key": "monster.giant_toad.foe",
     "type": "beast",
     "biome": ["mire_of_sighs"],
     "tamable": true,
@@ -128,7 +128,7 @@
   },
   {
     "id": "ghoul",
-    "name_key": "monster.ghoul.name",
+    "name_key": "monster.ghoul.name", "foe_key": "monster.ghoul.foe",
     "type": "undead",
     "biome": ["cursed_graveyard"],
     "tamable": true,
@@ -154,7 +154,7 @@
   },
   {
     "id": "specter",
-    "name_key": "monster.specter.name",
+    "name_key": "monster.specter.name", "foe_key": "monster.specter.foe",
     "type": "undead",
     "biome": ["cursed_graveyard", "malakor_citadel"],
     "tamable": true,
@@ -180,7 +180,7 @@
   },
   {
     "id": "animated_bones",
-    "name_key": "monster.animated_bones.name",
+    "name_key": "monster.animated_bones.name", "foe_key": "monster.animated_bones.foe",
     "type": "construct",
     "biome": ["cursed_graveyard"],
     "tamable": true,
@@ -202,7 +202,7 @@
   },
   {
     "id": "giant_scorpion",
-    "name_key": "monster.giant_scorpion.name",
+    "name_key": "monster.giant_scorpion.name", "foe_key": "monster.giant_scorpion.foe",
     "type": "beast",
     "biome": ["dune_sea"],
     "tamable": true,
@@ -234,7 +234,7 @@
   },
   {
     "id": "mummy",
-    "name_key": "monster.mummy.name",
+    "name_key": "monster.mummy.name", "foe_key": "monster.mummy.foe",
     "type": "undead",
     "biome": ["dune_sea"],
     "tamable": true,
@@ -263,7 +263,7 @@
   },
   {
     "id": "yeti",
-    "name_key": "monster.yeti.name",
+    "name_key": "monster.yeti.name", "foe_key": "monster.yeti.foe",
     "type": "monstrosity",
     "biome": ["frostpeak_pass"],
     "tamable": false,
@@ -288,7 +288,7 @@
   },
   {
     "id": "winter_wolf",
-    "name_key": "monster.winter_wolf.name",
+    "name_key": "monster.winter_wolf.name", "foe_key": "monster.winter_wolf.foe",
     "type": "beast",
     "biome": ["frostpeak_pass"],
     "tamable": true,
@@ -311,7 +311,7 @@
   },
   {
     "id": "kobold",
-    "name_key": "monster.kobold.name",
+    "name_key": "monster.kobold.name", "foe_key": "monster.kobold.foe",
     "type": "dragon",
     "biome": ["echoing_caverns"],
     "tamable": false,
@@ -333,7 +333,7 @@
   },
   {
     "id": "gray_ooze",
-    "name_key": "monster.gray_ooze.name",
+    "name_key": "monster.gray_ooze.name", "foe_key": "monster.gray_ooze.foe",
     "type": "ooze",
     "biome": ["echoing_caverns"],
     "tamable": false,
@@ -355,7 +355,7 @@
   },
   {
     "id": "cave_troll",
-    "name_key": "monster.cave_troll.name",
+    "name_key": "monster.cave_troll.name", "foe_key": "monster.cave_troll.foe",
     "type": "giant",
     "biome": ["echoing_caverns"],
     "tamable": true,
@@ -382,7 +382,7 @@
   },
   {
     "id": "fire_elemental",
-    "name_key": "monster.fire_elemental.name",
+    "name_key": "monster.fire_elemental.name", "foe_key": "monster.fire_elemental.foe",
     "type": "elemental",
     "biome": ["ashen_wastes"],
     "tamable": true,
@@ -411,7 +411,7 @@
   },
   {
     "id": "hell_hound",
-    "name_key": "monster.hell_hound.name",
+    "name_key": "monster.hell_hound.name", "foe_key": "monster.hell_hound.foe",
     "type": "fiend",
     "biome": ["ashen_wastes", "malakor_citadel"],
     "tamable": true,
@@ -441,7 +441,7 @@
   },
   {
     "id": "cult_fanatic",
-    "name_key": "monster.cult_fanatic.name",
+    "name_key": "monster.cult_fanatic.name", "foe_key": "monster.cult_fanatic.foe",
     "type": "humanoid",
     "biome": ["ashen_wastes", "malakor_citadel"],
     "tamable": false,
@@ -474,7 +474,7 @@
   },
   {
     "id": "animated_armor",
-    "name_key": "monster.animated_armor.name",
+    "name_key": "monster.animated_armor.name", "foe_key": "monster.animated_armor.foe",
     "type": "construct",
     "biome": ["malakor_citadel"],
     "tamable": true,
@@ -496,7 +496,7 @@
   },
   {
     "id": "malakor",
-    "name_key": "monster.malakor.name",
+    "name_key": "monster.malakor.name", "foe_key": "monster.malakor.foe",
     "type": "humanoid",
     "biome": ["malakor_citadel"],
     "tamable": false,
