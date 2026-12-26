@@ -148,6 +148,12 @@ export class Img {
     }
     return this;
   }
+  /** Copy with every pixel repeated `n` times, so the edges stay sharp. */
+  enlarge(n) {
+    const big = new Img(this.w * n, this.h * n);
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.alpha(x, y)) big.rect(x * n, y * n, n, n, this.get(x, y), this.alpha(x, y) / 255);
+    return big;
+  }
   /** Dithered radial light, brightest in the middle. */
   glow(cx, cy, r, cols, strength = 1, ry = r) {
     for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {

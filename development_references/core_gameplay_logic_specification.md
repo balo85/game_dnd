@@ -7,13 +7,16 @@ This document outlines the technical systems required to implement the browser-b
 ## 1. Authentication, Persistence & Guest Mode
 * **Startup Menu:** Presents two clear entry options:
   1. **Login / Register (Persistent Save):** Google or email and password, through Firebase (see `release_hosting_and_auth_analysis.md`). Once signed in, the menu offers *Carica partita*, *Nuova partita* and *Account*.
-  2. **Play as Guest (*Gioca come Ospite*):** Launches immediately with **no save persistence** (in-memory state only; displays a subtle warning before closing/reloading). A guest can sign in from the pause menu and save the game in progress.
-* **Save slots:** Each account has **3 slots**. A save has a custom name (1 to 24 characters) and shows the date, class, level and place. Slots can be overwritten and deleted.
+  2. **Play as Guest (*Gioca come Ospite*):** Launches immediately. Saved games stay on the device. A guest can sign in from the title or from the saved games, and then move them to the account.
+* **Save slots:** Each account has **3 slots**, and so does a guest on each device. A save has a custom name (1 to 24 characters) and shows the date, class, level and place. Slots can be overwritten and deleted.
 * **Saving:** From the pause menu at any time, except during a fight. The game continues on the same tile, with the same generated map.
 * **Loading:** From the title screen and from the pause menu. Unsaved progress asks for confirmation.
-* **Auto-Save (Logged-in only):** Writes to the slot in use, after the first manual save or a load. Triggered only when the hero reaches another place, on foot, from the map or after the epilogue. Fights, crafting, a defeat and loading a game never save. It can be turned off in the settings and is on by default.
+* **Auto-Save:** Writes to the slot in use, after the first manual save or a load. Triggered only when the hero reaches another place, on foot, from the map or after the epilogue. Fights, crafting, a defeat and loading a game never save. It can be turned off in the settings and is on by default.
 * **Age:** The game is for players aged 10 and over. Under 14, an account needs the consent of a parent.
-* **Two devices:** A save never replaces one made elsewhere after the slot was last read. The auto-save stops with a notice, and the player chooses again from the slot list.
+* **Offline:** Every save goes to the device first, then to the account. Without a network it waits as *Da sincronizzare*, and goes online when the game is open and the network is back. Registration and the first sign-in need the network.
+* **Two devices:** A save never replaces one made elsewhere after the slot was last read. When a slot changed on both sides, the list shows *Due versioni* and the player picks the one to keep.
+* **Sign-out:** The games of the account leave the device. The ones not uploaded yet stay hidden until the same player signs in again.
+* **Older version of the game:** A save records the build that wrote it. When it holds content that an older build does not know, that build asks for the update and does not open it.
 * **Saved state:** The whole session with a version number, plus sound and speed settings. Touch controls depend on the device and are not saved.
 
 ---
@@ -173,4 +176,4 @@ Since the Cooking Mama-style crafting minigames rely on mobile actions, the `Cra
 ### 8.4 Combat & Menu UI Adaptation
 * **Combat Screen:** Action buttons (`Attack`, `Ability`, `Item`, `Flee`) use large, thumb-friendly touch targets (minimum `48x48px`) in a clean `2x2` grid matching classic *Pokémon Red* layout on mobile, and support both direct mouse clicking and keyboard selection on desktop.
 * **Dice Roll Overlay:** Centered semi-transparent modal displaying the animated D20/damage dice over the battlefield, scaled proportionally to the viewport without clipping.
-* **PWA Support (Recommended):** Include a `manifest.json` so mobile browser users can "Add to Home Screen" for a full-screen, address-bar-free experience.
+* **Installable and offline:** The game installs from the browser and opens full screen. After the first visit the whole game is on the device and the title shows *Pronto anche offline*. A new version downloads in the background: the title shows *Aggiornamento pronto*, and the player opens it with a tap or by closing and opening the game again. It never changes during a game.

@@ -58,7 +58,7 @@ export class FirebaseCloud implements Cloud {
 
   get user(): CloudUser | null {
     const { currentUser: u } = this.auth;
-    return u && { email: u.email ?? '', verified: u.emailVerified };
+    return u && { id: u.uid, email: u.email ?? '', verified: u.emailVerified };
   }
 
   signInWithGoogle(): Promise<void> {

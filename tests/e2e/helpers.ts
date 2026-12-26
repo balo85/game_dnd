@@ -142,6 +142,9 @@ export async function openPause(page: Page): Promise<void> {
   }).toPass();
 }
 
+/** Outcome of the last request on the page in front. A page below it can have one too. */
+export const outcome = (page: Page) => page.locator('.screen:not([inert]) .form-status');
+
 /** Saves the game in progress from the pause menu, and stays on the list. */
 export async function saveAs(page: Page, slot: number, name: string): Promise<void> {
   await openPause(page);
@@ -149,5 +152,5 @@ export async function saveAs(page: Page, slot: number, name: string): Promise<vo
   await page.locator('.slot').nth(slot).click();
   await page.getByRole('textbox', { name: 'Nome della partita' }).fill(name);
   await page.keyboard.press('Enter');
-  await expect(page.locator('.form-status')).toHaveText(`«${name}» è salvata.`);
+  await expect(outcome(page)).toHaveText(`«${name}» è salvata.`);
 }

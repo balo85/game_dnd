@@ -8,6 +8,8 @@ import type { AssetManifest, GameContext, StoryData } from './core/context';
 import { loadLocale, t } from './core/i18n';
 import { InputManager } from './core/input';
 import { STAGE_WIDTH } from './core/layout';
+import { DeviceSaves } from './core/local-saves';
+import { OfflineCopy } from './core/offline';
 import { Saves } from './core/saves';
 import { SettingsStore } from './core/settings';
 import type { GameData } from './core/session';
@@ -69,10 +71,13 @@ async function start(root: HTMLElement): Promise<void> {
   const audio = new AudioManager(settings, assets);
   const shell = new Shell(root, settings, input);
   const ui = new UiStack(shell.uiRoot);
-  const saves = new Saves(openCloud, data, settings);
-  const ctx: GameContext = { assets, prologue, epilogue, data, settings, input, audio, ui, saves };
+  const saves = new Saves(openCloud, new DeviceSaves(), data, settings);
+  const offline = new OfflineCopy();
+  const ctx: GameContext = { assets, prologue, epilogue, data, settings, input, audio, ui, saves, offline };
   // The account screen reports a failed connection and tries again.
   saves.connect().catch((e: unknown) => console.warn('Online service not available', e));
+  // The games saved without a network go to the account as soon as there is one.
+  window.addEventListener('online', () => void saves.connect().then(() => saves.sync()).catch(() => {}));
   window.addEventListener('beforeunload', (e) => { if (saves.unsaved) e.preventDefault(); });
 
   input.pressed.on((e) => {
@@ -101,6 +106,8 @@ async function start(root: HTMLElement): Promise<void> {
     ui.update((delta / 1000) * settings.value.speed);
   });
   shell.resized.on((l) => game.scale.resize(STAGE_WIDTH, l.height));
+  // In the browser tests only the ones about the offline copy pay for its download.
+  if (import.meta.env.MODE !== 'test' || readShortcuts().has('offline')) void offline.start(audio.musicExt);
 }
 
 void start(document.getElementById('app')!);

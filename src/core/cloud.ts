@@ -11,12 +11,12 @@ export interface SaveContent { name: string; version: number; state: string }
 export interface SaveSlot extends SaveContent { slot: SlotId; savedAt: number }
 
 /** `verified` is false until the player opens the link sent to their address. */
-export interface CloudUser { email: string; verified: boolean }
+export interface CloudUser { id: string; email: string; verified: boolean }
 
 /** Problems the player reads about, as `error.cloud.<code>`. */
 export const PROBLEMS = [
   'wrong_credentials', 'email_in_use', 'weak_password', 'invalid_email', 'too_many', 'disabled', 'popup_blocked', 'domain', 'recent_login',
-  'unverified', 'not_listed', 'conflict', 'quota', 'offline', 'unknown',
+  'unverified', 'not_listed', 'conflict', 'quota', 'offline', 'storage', 'unknown',
 ] as const;
 export type CloudErrorCode = (typeof PROBLEMS)[number] | 'popup_closed';
 

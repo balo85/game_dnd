@@ -22,6 +22,9 @@ out(S.templeInterior(), 'cutscene/temple_interior');
 out(S.flames(32, 48, 8, 5), 'cutscene/flame_large'); out(S.flames(16, 24, 8, 9), 'cutscene/flame_small');
 out(S.portal(), 'cutscene/portal');
 out(S.heart(), 'cutscene/heart_of_aethel');
+out(S.appIcon(64, S.heart()).enlarge(3), 'icons/icon_192'); out(S.appIcon(64, S.heart()).enlarge(8), 'icons/icon_512');
+// Launchers cut this one to their own shape, so the relic stays well inside.
+out(S.appIcon(128, S.heart().enlarge(2)).enlarge(4), 'icons/icon_maskable_512');
 out(S.glowDisc(160, pal('ff7a2a ffc050 fff0b0')), 'cutscene/glow_warm'); out(S.glowDisc(200, pal('5a1aa0 a040e0 f0a0ff')), 'cutscene/glow_portal');
 out(new Img(2, 2).rect(0, 0, 2, 2, [255, 255, 255]), 'cutscene/spark'); out(S.glowDisc(64, pal('ffffff ffffff')), 'cutscene/mist');
 out(F.malakor(false), 'cutscene/malakor'); out(F.malakor(true), 'cutscene/malakor_reach'); out(F.villagerBack(), 'cutscene/villager_back');

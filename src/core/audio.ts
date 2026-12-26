@@ -15,7 +15,8 @@ export class AudioManager {
   private settings: SettingsStore;
   private music: Record<string, string>;
   private sfx: Record<string, string>;
-  private musicExt = new Audio().canPlayType('audio/ogg; codecs="opus"') ? '.ogg' : '.mp3';
+  /** Extension of the music files this browser plays. */
+  readonly musicExt = new Audio().canPlayType('audio/ogg; codecs="opus"') ? '.ogg' : '.mp3';
 
   constructor(settings: SettingsStore, files: { music: Record<string, string>; sfx: Record<string, string> }) {
     this.settings = settings;

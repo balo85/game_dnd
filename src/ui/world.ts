@@ -176,7 +176,6 @@ export class PauseScreen extends MenuScreen {
 
 /** What the player loses by leaving now. */
 function quitText({ saves }: GameContext): string {
-  if (!saves.user) return 'ui.quit.body';
   return saves.unsaved ? 'ui.quit.body_unsaved' : 'ui.quit.body_saved';
 }
 

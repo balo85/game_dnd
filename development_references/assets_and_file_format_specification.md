@@ -107,6 +107,7 @@ To maintain crisp full-color pixel art across mobile and desktop screens without
   * `btn_a.png`, `btn_b.png` (minimum logical size `64x64px` with transparent padding for easy thumb accuracy).
   * `icon_menu.png`, `icon_speed_1x.png`, `icon_speed_2x.png`, `icon_sound_on.png`, `icon_sound_off.png`.
 * **Desktop Key Badges (`/assets/ui/keys/`):** Small pixel-art icons (`key_wasd.png`, `key_space.png`, `key_esc.png`) shown as non-intrusive hints in desktop mode.
+* **App Icons (`/assets/icons/`):** `icon_192.png`, `icon_512.png` and `icon_maskable_512.png`, used by `public/manifest.webmanifest`. `npm run assets:art` draws them from the relic. In the maskable one the relic stays well inside, because each launcher cuts its own shape.
 * **Device Detection:** Use CSS media queries (`@media (pointer: coarse)` vs `@media (pointer: fine)`) combined with viewport aspect ratio checks to toggle virtual controls and adjust font scaling (`clamp()`).
 
 ---

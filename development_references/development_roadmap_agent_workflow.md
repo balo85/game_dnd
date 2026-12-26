@@ -70,5 +70,13 @@ This document defines the mandatory implementation sequence for building the gam
 * **Approved backend (2026-12-24):** Firebase on the free Spark plan. Firebase Authentication handles Google and email/password sign-in, and Cloud Firestore stores the saves. See `release_hosting_and_auth_analysis.md`.
 * **Approved hosting (2026-12-24):** Cloudflare Pages on the free plan.
 
+### Rework after Step 11: Saves, Companions and Offline Play (requested 2026-12-26)
+* Save by itself only when the hero reaches another place. A defeat never saves (`core_gameplay_logic_specification.md`, section 1).
+* After a defeat, let the player go back to the last safe place or load a saved game.
+* In the shops, the recipes and the crafting minigames, show in a few words what each item does.
+* List in the character sheet the monsters the class can tame. Beasts are for every class, and each class has one strong companion from biome 6 or 7 (`classes_and_monsters_specification.md`).
+* Make the game installable and playable offline, with updates that wait for the player (`release_hosting_and_auth_analysis.md`).
+* Save on the device first and align with the account later. Guests can save too, and move their games to an account (`core_gameplay_logic_specification.md`, section 1).
+
 ### Step 12: Finalization & Polish
 * Complete any remaining edge cases, balance passes, translation/i18n checks, audio polish, UI responsiveness audits on mobile and desktop, and final QA sign-off.

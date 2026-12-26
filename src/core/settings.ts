@@ -18,7 +18,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   musicOn: true, musicVolume: 0.7, sfxOn: true, sfxVolume: 0.8, speed: 1, touch: 'auto', autoSave: true,
 };
 
-/** In-memory settings. Guests have no persistence, so nothing is written to storage. */
+/** In-memory settings. They are stored with each saved game. */
 export class SettingsStore {
   readonly changed = new Emitter<Readonly<Settings>>();
   private state: Settings = { ...DEFAULT_SETTINGS };

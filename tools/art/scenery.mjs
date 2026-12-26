@@ -288,4 +288,10 @@ export function heart() {
   return img.outline(hex('#4a0c1c'));
 }
 
+/** Icon of the installed game, `size` pixels wide: the relic on the night sky. */
+export function appIcon(size, relic) {
+  const img = new Img(size, size).rect(0, 0, size, size, hex('#0a0814')).glow(size / 2, size / 2, size * 0.6, pal('2a1030 6a2030 c0502a'), 0.8);
+  return img.blit(relic, (size - relic.w) / 2, (size - relic.h) / 2);
+}
+
 export function glowDisc(size, cols) { return new Img(size, size).glow(size / 2, size / 2, size / 2, cols); }

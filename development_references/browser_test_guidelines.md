@@ -28,7 +28,9 @@ Examples: `2x types the story twice as fast` in `tests/e2e/step1.spec.ts` and th
 
 ## Accounts and saves
 
-The browser tests never call Firebase. The test build uses the stand-in in `src/core/cloud-fake.ts`, which keeps accounts and saves in local storage. `signedIn` in `tests/e2e/step11.spec.ts` starts with a verified account, and `service` changes the data as another device would.
+The browser tests never call Firebase. The test build uses the stand-in in `src/core/cloud-fake.ts`, which keeps accounts and saves in local storage. `signedIn` in `tests/e2e/helpers.ts` starts with a verified account, and `service` changes the data as another device would.
+
+The test build downloads the offline copy only when the address has `?offline`. A test that cuts the network needs it: open the title with `?offline` and wait for *Pronto anche offline* first, as in `tests/e2e/step12.spec.ts`.
 
 The stand-in does not check the Firestore rules. After a change to `firestore.rules`, run the rules tests described in `release_hosting_and_auth_analysis.md`.
 

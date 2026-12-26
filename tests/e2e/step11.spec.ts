@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { combat, dismissMessages, enterVillage, fight, meetRat, openPause, position, press, saveAs, shot, signedIn, stored, watchProblems, world } from './helpers';
+import { combat, dismissMessages, enterVillage, fight, meetRat, openPause, outcome, position, press, saveAs, shot, signedIn, stored, watchProblems, world } from './helpers';
 
 watchProblems();
 
@@ -43,14 +43,14 @@ test('a new player signs up, verifies the address and signs out', async ({ page 
   await expect(email).toHaveValue('wasd.mzxif@example.com');
   await page.getByLabel('Password').fill('abc');
   await page.keyboard.press('Enter');
-  await expect(page.locator('.form-status')).toContainText('almeno 6 caratteri');
+  await expect(outcome(page)).toContainText('almeno 6 caratteri');
   await page.getByLabel('Password').fill('secret1');
   await button(page, "Crea l'account").click();
 
   await expect(page_(page, 'Account')).toContainText('wasd.mzxif@example.com');
   await shot(page, info, 'verify');
   await button(page, 'Ho aperto il link').click();
-  await expect(page.locator('.form-status')).toContainText('non è ancora verificato');
+  await expect(outcome(page)).toContainText('non è ancora verificato');
   await service(page, (s) => { s.accounts['wasd.mzxif@example.com'].verified = true; });
   await button(page, 'Ho aperto il link').click();
   await expect(page.locator('.screen-title')).toBeVisible();
@@ -66,7 +66,7 @@ test('a new player signs up, verifies the address and signs out', async ({ page 
   await email.fill('wasd.mzxif@example.com');
   await page.getByLabel('Password').fill('wrong');
   await page_(page, 'Accedi').getByRole('button', { name: 'Accedi', exact: true }).click();
-  await expect(page.locator('.form-status')).toHaveText('Email o password non corrette.');
+  await expect(outcome(page)).toHaveText('Email o password non corrette.');
   await shot(page, info, 'sign-in-error');
   await button(page, 'Accedi con Google').click();
   await expect(button(page, 'Carica partita')).toBeVisible();
@@ -120,7 +120,7 @@ test('three games are saved, loaded, replaced and deleted', async ({ page }, inf
   await button(page, 'Carica partita').click();
   await expect(slots(page).first()).toContainText('Prima');
   await slots(page).nth(1).click();
-  await expect(page.locator('.form-status')).toHaveText("Qui non c'è nessuna partita.");
+  await expect(outcome(page)).toHaveText("Qui non c'è nessuna partita.");
   await slots(page).first().click();
   await expect(world(page)).toHaveAttribute('data-biome', 'whispering_woods');
   expect(await position(page)).toEqual(start);
@@ -133,13 +133,19 @@ test('a guest signs in during the game and keeps playing it', async ({ page }, i
   await openPause(page);
   await shot(page, info, 'pause');
   await button(page, 'Salva partita').click();
-  await expect(page_(page, 'Serve un account')).toBeVisible();
-  await button(page, 'Accedi').click();
-  await button(page, 'Accedi con Google').click();
-  await expect(slots(page)).toHaveCount(3);
+  await expect(page_(page, 'Salva partita')).toContainText('restano su questo dispositivo');
+  await shot(page, info, 'saves-guest');
   await slots(page).first().click();
   await button(page, 'Salva').click();
   await expect(slots(page).first()).toContainText('Partita 1');
+  await button(page, 'Accedi').click();
+  await button(page, 'Accedi con Google').click();
+  await expect(page_(page, 'Portare qui le tue partite?')).toBeVisible();
+  await shot(page, info, 'adopt');
+  await button(page, 'Sposta le partite').click();
+  await expect(slots(page).first()).toContainText('Partita 1');
+  await expect(button(page, 'Accedi')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('fake-cloud')!).accounts['google@example.com'].slots['1']?.name)).toBe('Partita 1');
   await backToWorld(page);
   await expect(world(page)).toHaveAttribute('data-biome', 'village_outskirts');
 });
@@ -204,7 +210,7 @@ test('a fight cannot be saved, and the victory does not save by itself', async (
 test('a problem with the service is explained, and can be tried again', async ({ page }, info) => {
   await signedIn(page, '/', 'stranger@example.com');
   await button(page, 'Carica partita').click();
-  await expect(page.locator('.form-status')).toContainText('non è ancora abilitato');
+  await expect(outcome(page)).toContainText('non è ancora abilitato');
   await shot(page, info, 'not-listed');
   await service(page, (s) => { s.accounts['ann@example.com'] = { password: '', verified: true, slots: {} }; s.signedIn = 'ann@example.com'; });
   await button(page, 'Riprova').click();
@@ -218,7 +224,7 @@ test('a slot changed by another device is not overwritten', async ({ page }) => 
   await slots(page).first().click();
   await service(page, (s) => { Object.assign(s.accounts['ann@example.com'].slots['1'], { name: 'Telefono', savedAt: Date.now() + 5000 }); });
   await button(page, 'Sovrascrivi').click();
-  await expect(page.locator('.form-status')).toContainText('questo posto è cambiato', { ignoreCase: true });
+  await expect(outcome(page)).toContainText('questo posto è cambiato', { ignoreCase: true });
   await expect(slots(page).first()).toContainText('Telefono');
 });
 
